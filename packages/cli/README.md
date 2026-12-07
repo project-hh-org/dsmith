@@ -107,7 +107,7 @@ The difference in token usage is +91.8 points (95% CI +85.9 to +97.0). This is o
 
 ## Privacy and security
 
-dsmith collects nothing: no telemetry, analytics or accounts. It reads and writes only inside the repository you run it in, and the MCP server makes no network requests. See the [privacy policy](https://github.com/project-hh-org/dsmith/blob/main/PRIVACY.md) and [security policy](https://github.com/project-hh-org/dsmith/blob/main/SECURITY.md).
+dsmith collects nothing: no telemetry, analytics or accounts. It reads and writes only inside the repository you run it in, and the MCP server makes no network requests. See the [privacy policy](https://s3.ap-northeast-2.amazonaws.com/dsmith.project-hh.com/privacy.html) and [security policy](https://github.com/project-hh-org/dsmith/blob/main/SECURITY.md).
 
 ## Links
 

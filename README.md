@@ -355,4 +355,4 @@ node packages/cli/dist/bin.js audit --root fixtures/tailwind-app
 
 ## 개인정보·보안
 
-dsmith는 텔레메트리·분석·계정이 없고, 코드나 결과를 어디에도 보내지 않는다 — [PRIVACY.md](PRIVACY.md). 취약점 신고는 [SECURITY.md](SECURITY.md).
+dsmith는 텔레메트리·분석·계정이 없고, 코드나 결과를 어디에도 보내지 않는다 — [개인정보 처리방침](https://s3.ap-northeast-2.amazonaws.com/dsmith.project-hh.com/privacy.html) ([PRIVACY.md](PRIVACY.md)). 취약점 신고는 [SECURITY.md](SECURITY.md).
