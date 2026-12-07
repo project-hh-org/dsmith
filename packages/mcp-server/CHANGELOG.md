@@ -1,5 +1,15 @@
 # @dsmith-dev/mcp-server
 
+## 0.6.2
+
+### Patch Changes
+
+- [#13](https://github.com/project-hh-org/dsmith/pull/13) [`fb8355b`](https://github.com/project-hh-org/dsmith/commit/fb8355beccb41835d349ca4194d4e0580718e4b6) Thanks [@dahee90522](https://github.com/dahee90522)! - npm 패키지 README에 실행 방법(`npx -y dsmith mcp`)·MCP 클라이언트 설정·도구 여섯 개와 네 힌트 표·보안 안내를 추가. 루트에 SECURITY.md 추가. 개발 의존성 vitest를 3.2.7 → 4.1.12로 올려 GHSA-82fw-gwwq-j7x9(@vitest/mocker 경로 순회)를 해소.
+- Updated dependencies []:
+  - @dsmith-dev/core@0.6.2
+  - @dsmith-dev/detect@0.6.2
+  - @dsmith-dev/extractor-api@0.6.2
+
 ## 0.6.1
 
 ### Patch Changes
