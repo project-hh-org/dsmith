@@ -1,6 +1,6 @@
 {
   "name": "@dsmith-dev/extractor-inline-style",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "dsmith extractor for JSX inline style objects",
   "keywords": ["design-system", "dsmith", "extractor", "inline-style", "jsx"],
   "license": "MIT",
