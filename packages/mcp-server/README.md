@@ -52,6 +52,7 @@ Every response is capped at about 1,500 estimated tokens. Lists continue with `n
 
 - No write tools. Decisions are recorded only by a person, with `dsmith decide`.
 - No network access and no credentials. Inputs are length-limited.
+- No telemetry or data collection. See the [privacy policy](https://s3.ap-northeast-2.amazonaws.com/dsmith.project-hh.com/privacy.html).
 - Report vulnerabilities as described in [SECURITY.md](https://github.com/project-hh-org/dsmith/blob/main/SECURITY.md).
 
 ## Library use

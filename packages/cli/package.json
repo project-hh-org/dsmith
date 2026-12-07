@@ -1,8 +1,8 @@
 {
   "name": "dsmith",
   "version": "0.6.2",
-  "description": "Design-system lifecycle CLI: detect, audit, install AI tool commands and an MCP server (install, mcp), record component decisions (decide)",
-  "keywords": ["design-system", "design-tokens", "cli", "audit", "dsmith"],
+  "description": "Find hardcoded colors, spacing, radius and font sizes, draft design tokens, migrate to token references, and keep AI-written code on your design system. CLI + MCP server.",
+  "keywords": ["design-system", "design-tokens", "css-variables", "tailwindcss", "react", "react-native", "styled-components", "emotion", "mui", "eslint", "codemod", "mcp", "model-context-protocol", "ai-agents", "cli", "dsmith"],
   "license": "MIT",
   "author": "Dahee Hwang <dahee@project-hh.com>",
   "homepage": "https://github.com/project-hh-org/dsmith#readme",
