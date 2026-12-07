@@ -46,7 +46,7 @@
   "devDependencies": {
     "@types/picomatch": "^4.0.3",
     "eslint": "^10.14.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   },
   "scripts": {
     "build": "tsc -b",
