@@ -1,5 +1,7 @@
 # dsmith
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/dsmith-dev-mcp-server-1q5e02?v=aee609dbebbef2decfcabf4d58f91471)](https://m8ven.ai/mcp/dsmith-dev-mcp-server-1q5e02?s=readme)
+
 도구 이름: dsmith (DS + smith — 디자인 시스템을 만들고 다듬는 도구). npm: `dsmith`, 스코프 `@dsmith-dev/*`.
 
 운영 중인 코드베이스를 대상으로 디자인시스템(DS)을 진단 → 생성 → 정리 → 운영 → AI 연동까지 끌고 가는 CLI.
