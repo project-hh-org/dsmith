@@ -352,3 +352,7 @@ node packages/cli/dist/bin.js audit --root fixtures/tailwind-app
 3. 패키지 구성은 `packages/extractor-css`를 따른다(`package.json`의 `exports`·`scripts`, `tsconfig.json`의 `references`).
 4. `packages/cli/src/registry.ts`에 `이름: () => extractor` 한 줄을 더한다(`packages/cli/package.json` 의존성과 `tsconfig.json` 참조도 함께). `metas()`가 메타(`signals` 포함)를 detect에 넘기고, `signals`가 맞은 방식 중 레지스트리에 있는 것만 `activeExtractors`로 켜진다. core·detect 소스는 고치지 않는다.
 5. `fixtures/<name>-app`을 만들고 `packages/cli/test/e2e.test.ts`에 `describe` 블록과 리포트 스냅샷을 더한다.
+
+## 개인정보·보안
+
+dsmith는 텔레메트리·분석·계정이 없고, 코드나 결과를 어디에도 보내지 않는다 — [PRIVACY.md](PRIVACY.md). 취약점 신고는 [SECURITY.md](SECURITY.md).
