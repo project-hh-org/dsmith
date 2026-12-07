@@ -1,5 +1,15 @@
 # @dsmith-dev/mcp-server
 
+## 0.6.1
+
+### Patch Changes
+
+- [`c690680`](https://github.com/project-hh-org/dsmith/commit/c690680b45b64144810f55a4f40f09a6ecbd6b58) Thanks [@dahee90522](https://github.com/dahee90522)! - MCP 도구 여섯 개의 tool annotations에 네 힌트(readOnlyHint·destructiveHint·idempotentHint·openWorldHint)를 모두 명시적 boolean으로 선언 — 힌트가 빠지거나 boolean이 아닌 도구를 거절하는 디렉터리 검증(OpenAI·M8ven)을 통과한다.
+- Updated dependencies []:
+  - @dsmith-dev/core@0.6.1
+  - @dsmith-dev/detect@0.6.1
+  - @dsmith-dev/extractor-api@0.6.1
+
 ## 0.6.0
 
 ### Patch Changes

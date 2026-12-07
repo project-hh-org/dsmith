@@ -1,5 +1,14 @@
 # @dsmith-dev/guard
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @dsmith-dev/core@0.6.1
+  - @dsmith-dev/detect@0.6.1
+  - @dsmith-dev/extractor-api@0.6.1
+
 ## 0.6.0
 
 ### Patch Changes
