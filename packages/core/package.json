@@ -43,7 +43,7 @@
     "@types/babel__traverse": "^7.28.0",
     "@types/culori": "^2.1.1",
     "@types/picomatch": "^4.0.3",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   },
   "scripts": {
     "build": "tsc -b",

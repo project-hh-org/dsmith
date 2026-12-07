@@ -43,7 +43,7 @@
     "@dsmith-dev/extractor-tailwind": "workspace:*",
     "@dsmith-dev/migrate": "workspace:*",
     "tailwindcss": "4.3.3",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   },
   "scripts": {
     "build": "tsc -b",
