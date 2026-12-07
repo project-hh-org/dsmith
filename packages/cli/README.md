@@ -7,6 +7,8 @@
 [![node](https://img.shields.io/node/v/dsmith.svg)](https://www.npmjs.com/package/dsmith)
 [![M8ven Score](https://m8ven.ai/badge/mcp/project-hh-org/dsmith)](https://m8ven.ai/mcp/project-hh-org/dsmith?s=readme)
 
+Website: https://dsmith.project-hh.com
+
 dsmith is a CLI for codebases that already ship. It reads your repository, measures how many colors, spacing, radius and font-size values are hardcoded, drafts design tokens from what it finds, rewrites those values as token references, and blocks new hardcoded values in CI. It also gives AI coding agents the rules and lookups they need to use your tokens and components instead of inventing new ones.
 
 ```sh
@@ -107,10 +109,11 @@ The difference in token usage is +91.8 points (95% CI +85.9 to +97.0). This is o
 
 ## Privacy and security
 
-dsmith collects nothing: no telemetry, analytics or accounts. It reads and writes only inside the repository you run it in, and the MCP server makes no network requests. See the [privacy policy](https://s3.ap-northeast-2.amazonaws.com/dsmith.project-hh.com/privacy.html) and [security policy](https://github.com/project-hh-org/dsmith/blob/main/SECURITY.md).
+dsmith collects nothing: no telemetry, analytics or accounts. It reads and writes only inside the repository you run it in, and the MCP server makes no network requests. See the [privacy policy](https://dsmith.project-hh.com/privacy.html) and [security policy](https://github.com/project-hh-org/dsmith/blob/main/SECURITY.md).
 
 ## Links
 
+- [Website](https://dsmith.project-hh.com)
 - [Full documentation (Korean)](https://github.com/project-hh-org/dsmith#readme)
 - [Changelog](https://github.com/project-hh-org/dsmith/blob/main/packages/cli/CHANGELOG.md)
 - [Issues](https://github.com/project-hh-org/dsmith/issues)

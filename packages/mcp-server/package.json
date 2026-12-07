@@ -5,7 +5,7 @@
   "keywords": ["design-system", "dsmith", "mcp", "model-context-protocol", "ai-agent"],
   "license": "MIT",
   "author": "Dahee Hwang <dahee@project-hh.com>",
-  "homepage": "https://github.com/project-hh-org/dsmith#readme",
+  "homepage": "https://dsmith.project-hh.com",
   "repository": {
     "type": "git",
     "url": "https://github.com/project-hh-org/dsmith.git",
