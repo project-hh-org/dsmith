@@ -41,6 +41,26 @@ describe("서버 골격", () => {
     ]);
   });
 
+  it("여섯 도구 모두 MCP 힌트 네 개(readOnly·destructive·idempotent·openWorld)를 명시적 boolean으로 낸다", async () => {
+    const { client } = await withDs();
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual([...TOOL_NAMES].sort());
+    for (const tool of tools) {
+      const annotations = tool.annotations as Record<string, unknown> | undefined;
+      expect(annotations, tool.name).toBeDefined();
+      for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"]) {
+        expect(typeof annotations?.[hint], `${tool.name}.${hint}`).toBe("boolean");
+      }
+      // 여섯 도구는 레포 파일만 읽는 조회 도구다: 읽기 전용·비파괴·멱등·닫힌 세계
+      expect(annotations, tool.name).toMatchObject({
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      });
+    }
+  });
+
   it("listTools에 이 Task의 세 도구가 있고 설명이 있다", async () => {
     const { client } = await withDs();
     const { tools } = await client.listTools();

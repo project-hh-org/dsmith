@@ -4,7 +4,7 @@
 //   https://github.com/modelcontextprotocol/typescript-sdk
 //   https://ts.sdk.modelcontextprotocol.io/v2/
 import { createHash } from "node:crypto";
-import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
+import { McpServer, type CallToolResult, type ToolAnnotations } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { DEFAULT_TOKEN_BUDGET, clipJson, clipMessage, paginate, shrinkToBudget, toText, type Page } from "./budget.js";
@@ -29,6 +29,20 @@ const MAX_CURSOR = 64;
  * 서버 instructions에도 한 번 들어가므로 나머지 도구에는 반복하지 않는다 — tools/list 크기를 줄인다.
  */
 const DS_PREFIX = `${DS_RULE_LINE}\n`;
+
+/**
+ * MCP 도구 힌트 네 개를 여섯 도구 모두에 명시적 boolean으로 선언한다 —
+ * 디렉터리 검증(OpenAI·M8ven)은 힌트가 빠지거나 boolean이 아니면 도구를 거절한다.
+ * 여섯 도구는 이 레포의 파일만 읽는 조회 도구다: 소스 파일을 쓰거나 지우지 않고(readOnlyHint true·destructiveHint false),
+ * 같은 인자로 다시 불러도 새로 바뀌는 것이 없으며(idempotentHint true), 레포 밖 네트워크나 외부 엔터티에 닿지 않는다(openWorldHint false).
+ * 첫 호출에서 `.dsmith/index.json`·`detect.json`이 없을 때만 인덱스 캐시를 만든다(소스는 그대로).
+ */
+const READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const satisfies ToolAnnotations;
 
 /** 모든 응답의 마지막 방어선: 상한을 넘는 본문은 잘라서 `truncated: true`로 보낸다. */
 function okWith(value: unknown, budget: number): CallToolResult {
@@ -64,7 +78,6 @@ function stampOf(ws: Workspace, ...args: unknown[]): string {
 export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
   const budget = deps.tokenBudget ?? DEFAULT_TOKEN_BUDGET;
   const server = new McpServer({ name: "dsmith", version: deps.version }, { instructions: DS_RULE_LINE });
-  const readOnly = { readOnlyHint: true, openWorldHint: false };
 
   let opening: Promise<WorkspaceHandle> | undefined;
   const workspace = async (): Promise<Workspace> => {
@@ -90,7 +103,7 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
         DS_PREFIX +
         "Map a raw style value (#3B82F6, 13px, var(--x)) to the closest design token (source says where the token came from: token-file, catalog or proposal). distance is oklch ΔE_ok for colors and px for lengths; confidence is high for ΔE < 0.005 or 0px, medium for ΔE < 0.03 or ≤ 2px, else low. Pass property (padding, border-radius, ...) to compare only that category. Use before writing any hardcoded color or spacing.",
       inputSchema: z.object({ raw: z.string().min(1).max(MAX_TEXT), property: z.string().max(MAX_PROPERTY).optional() }),
-      annotations: readOnly,
+      annotations: READ_ONLY_ANNOTATIONS,
     },
     (args) => guarded(async () => resolveToken(await workspace(), args)),
   );
@@ -105,7 +118,7 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
         filename: z.string().max(MAX_TEXT).optional(),
         cursor: z.string().max(MAX_CURSOR).optional(),
       }),
-      annotations: readOnly,
+      annotations: READ_ONLY_ANNOTATIONS,
     },
     (args) =>
       guarded(async () => {
@@ -129,7 +142,7 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
         limit: z.number().int().min(1).max(50).optional(),
         cursor: z.string().max(MAX_CURSOR).optional(),
       }),
-      annotations: readOnly,
+      annotations: READ_ONLY_ANNOTATIONS,
     },
     (args) =>
       guarded(async () => {
@@ -146,7 +159,7 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
         DS_PREFIX +
         "Get a component's props (with allowed values), variants, usage count and definition file from this repo. When the repo has a catalog (dsmith ai), the answer comes from it (source catalog: also description, deprecated, one usage example, origin); otherwise from the usage index and the definition file (source index). When several modules export the same name, returns the one chosen with decide, else the design-system or catalog one, else the most used (isDs and decided say which; the rest are in otherModules). status scaffold (with a note) means an unimplemented shell made by dsmith init. Use before using or changing a component.",
       inputSchema: z.object({ name: z.string().min(1).max(MAX_TEXT), module: z.string().max(MAX_TEXT).optional() }),
-      annotations: readOnly,
+      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args): Promise<CallToolResult> => {
       try {
@@ -166,7 +179,7 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
       description:
         "Explain a duplicate or locally redefined component, or a token-cluster (kind token-cluster: options are near-identical color hex values to merge into one token; recommendation is by usage; ruleCheck is n/a): options, differences, impact of each choice and a recommendation. impact.byOption[x] = call sites and files that would have to change if x is chosen (not x's usage; usage is options[].usageCount). ruleCheck.tokenUsageRate[x] = share of the rated styles in x's definition file that already use a token; null = nothing rated. ruleCheck.tokenMatchRate[x] (only when the repo has token files) = share of those styles that use a token or hardcode a value within close range of one. Use when several components do the same job and you must pick one.",
       inputSchema: z.object({ item: z.string().min(1).max(MAX_TEXT), kind: z.enum(["duplicate", "local-definition", "token-cluster"]).optional() }),
-      annotations: readOnly,
+      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args): Promise<CallToolResult> => {
       try {
@@ -186,7 +199,7 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
       description:
         "List duplicate or locally redefined components and token-cluster color groups (kind token-cluster; options are hex values) that still need a decision, and the ones already decided (those carry chosen = the picked option id; stale = true means the options changed since, so decide again). Use to see which choices are open before building UI.",
       inputSchema: z.object({ status: z.enum(["pending", "decided"]).optional(), cursor: z.string().max(MAX_CURSOR).optional() }),
-      annotations: readOnly,
+      annotations: READ_ONLY_ANNOTATIONS,
     },
     (args) =>
       guarded(async () => {
