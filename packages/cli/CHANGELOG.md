@@ -1,5 +1,27 @@
 # dsmith
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies [[`c690680`](https://github.com/project-hh-org/dsmith/commit/c690680b45b64144810f55a4f40f09a6ecbd6b58)]:
+  - @dsmith-dev/mcp-server@0.6.1
+  - @dsmith-dev/agent-skill@0.6.1
+  - @dsmith-dev/catalog@0.6.1
+  - @dsmith-dev/core@0.6.1
+  - @dsmith-dev/detect@0.6.1
+  - @dsmith-dev/extractor-api@0.6.1
+  - @dsmith-dev/extractor-css@0.6.1
+  - @dsmith-dev/extractor-emotion@0.6.1
+  - @dsmith-dev/extractor-inline-style@0.6.1
+  - @dsmith-dev/extractor-mui-sx@0.6.1
+  - @dsmith-dev/extractor-react-native@0.6.1
+  - @dsmith-dev/extractor-styled@0.6.1
+  - @dsmith-dev/extractor-tailwind@0.6.1
+  - @dsmith-dev/guard@0.6.1
+  - @dsmith-dev/init@0.6.1
+  - @dsmith-dev/migrate@0.6.1
+
 ## 0.6.0
 
 ### Minor Changes

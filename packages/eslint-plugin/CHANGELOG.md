@@ -1,5 +1,20 @@
 # @dsmith-dev/eslint-plugin
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @dsmith-dev/core@0.6.1
+  - @dsmith-dev/extractor-api@0.6.1
+  - @dsmith-dev/extractor-css@0.6.1
+  - @dsmith-dev/extractor-emotion@0.6.1
+  - @dsmith-dev/extractor-inline-style@0.6.1
+  - @dsmith-dev/extractor-mui-sx@0.6.1
+  - @dsmith-dev/extractor-react-native@0.6.1
+  - @dsmith-dev/extractor-styled@0.6.1
+  - @dsmith-dev/extractor-tailwind@0.6.1
+
 ## 0.6.0
 
 ### Minor Changes
