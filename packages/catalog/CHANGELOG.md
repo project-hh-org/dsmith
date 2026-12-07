@@ -1,5 +1,13 @@
 # @dsmith-dev/catalog
 
+## 0.6.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @dsmith-dev/core@0.6.2
+  - @dsmith-dev/detect@0.6.2
+
 ## 0.6.1
 
 ### Patch Changes
