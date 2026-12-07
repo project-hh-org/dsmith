@@ -1,5 +1,12 @@
 # @dsmith-dev/core
 
+## 0.6.3
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @dsmith-dev/extractor-api@0.6.3
+
 ## 0.6.2
 
 ### Patch Changes
