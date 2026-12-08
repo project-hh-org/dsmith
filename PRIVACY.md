@@ -4,7 +4,7 @@ Last updated: 2026-12-08
 
 This policy covers the `dsmith` CLI, the dsmith MCP server (`dsmith mcp`, `@dsmith-dev/mcp-server`) and the other `@dsmith-dev/*` packages, published by project-hh.com.
 
-The published version of this policy is at https://s3.ap-northeast-2.amazonaws.com/dsmith.project-hh.com/privacy.html.
+The published version of this policy is at https://dsmith.project-hh.com/privacy.html.
 
 ## What we collect
 

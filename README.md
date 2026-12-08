@@ -4,6 +4,8 @@
 
 도구 이름: dsmith (DS + smith — 디자인 시스템을 만들고 다듬는 도구). npm: `dsmith`, 스코프 `@dsmith-dev/*`.
 
+웹사이트: https://dsmith.project-hh.com
+
 운영 중인 코드베이스를 대상으로 디자인시스템(DS)을 진단 → 생성 → 정리 → 운영 → AI 연동까지 끌고 가는 CLI.
 
 ![dsmith 흐름: 기존 코드의 하드코딩을 감지·집계하고, 토큰 초안을 만들고, AGENTS.md로 AI 에이전트에 규칙을 전달하고, CI에서 새 하드코딩을 막는다](docs/assets/dsmith-flow.gif)
@@ -355,4 +357,4 @@ node packages/cli/dist/bin.js audit --root fixtures/tailwind-app
 
 ## 개인정보·보안
 
-dsmith는 텔레메트리·분석·계정이 없고, 코드나 결과를 어디에도 보내지 않는다 — [개인정보 처리방침](https://s3.ap-northeast-2.amazonaws.com/dsmith.project-hh.com/privacy.html) ([PRIVACY.md](PRIVACY.md)). 취약점 신고는 [SECURITY.md](SECURITY.md).
+dsmith는 텔레메트리·분석·계정이 없고, 코드나 결과를 어디에도 보내지 않는다 — [개인정보 처리방침](https://dsmith.project-hh.com/privacy.html) ([PRIVACY.md](PRIVACY.md)). 취약점 신고는 [SECURITY.md](SECURITY.md).
