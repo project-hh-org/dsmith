@@ -1,5 +1,13 @@
 # @dsmith-dev/extractor-emotion
 
+## 0.6.5
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @dsmith-dev/extractor-api@0.6.5
+  - @dsmith-dev/extractor-styled@0.6.5
+
 ## 0.6.4
 
 ### Patch Changes
