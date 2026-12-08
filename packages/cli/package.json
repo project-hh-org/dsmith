@@ -1,6 +1,6 @@
 {
   "name": "dsmith",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "description": "Find hardcoded colors, spacing, radius and font sizes, draft design tokens, migrate to token references, and keep AI-written code on your design system. CLI + MCP server.",
   "keywords": ["design-system", "design-tokens", "css-variables", "tailwindcss", "react", "react-native", "styled-components", "emotion", "mui", "eslint", "codemod", "mcp", "model-context-protocol", "ai-agents", "cli", "dsmith"],
   "license": "MIT",
