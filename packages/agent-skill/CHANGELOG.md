@@ -1,5 +1,13 @@
 # @dsmith-dev/agent-skill
 
+## 0.6.4
+
+### Patch Changes
+
+- [#17](https://github.com/project-hh-org/dsmith/pull/17) [`e7a567c`](https://github.com/project-hh-org/dsmith/commit/e7a567c419469e4c233a4bb76b6350d0b8c1afbd) Thanks [@dahee90522](https://github.com/dahee90522)! - npm 홈페이지를 https://dsmith.project-hh.com 으로 바꾸고, 개인정보 처리방침 링크를 새 도메인(https://dsmith.project-hh.com/privacy.html)으로 옮김.
+- Updated dependencies [[`e7a567c`](https://github.com/project-hh-org/dsmith/commit/e7a567c419469e4c233a4bb76b6350d0b8c1afbd)]:
+  - @dsmith-dev/core@0.6.4
+
 ## 0.6.3
 
 ### Patch Changes
