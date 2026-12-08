@@ -1,16 +1,54 @@
+<div align="center">
+
 # dsmith
 
+**AI가 디자인시스템을 지키게 하는 CLI.** 하드코딩된 색·간격·모서리·글자 크기를 찾아 디자인 토큰으로 바꾸고, AI 에이전트와 CI가 새 하드코딩을 들이지 않게 막는다.
+
+[![npm](https://img.shields.io/npm/v/dsmith?label=npm&color=cb3837)](https://www.npmjs.com/package/dsmith)
+[![npm downloads](https://img.shields.io/npm/dm/dsmith?color=cb3837)](https://www.npmjs.com/package/dsmith)
+[![CI](https://github.com/project-hh-org/dsmith/actions/workflows/ci.yml/badge.svg)](https://github.com/project-hh-org/dsmith/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Node](https://img.shields.io/node/v/dsmith)](https://www.npmjs.com/package/dsmith)
+<br>
 [![M8ven Score](https://m8ven.ai/badge/mcp/project-hh-org/dsmith)](https://m8ven.ai/mcp/project-hh-org/dsmith?s=readme)
+[![Agensi skill](https://img.shields.io/badge/Agensi-skill%20·%20free-6d28d9)](https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system)
+[![MCP server](https://img.shields.io/badge/MCP-server-000000)](#ai-도구-연결)
 
-도구 이름: dsmith (DS + smith — 디자인 시스템을 만들고 다듬는 도구). npm: `dsmith`, 스코프 `@dsmith-dev/*`.
+[웹사이트](https://dsmith.project-hh.com) · [npm](https://www.npmjs.com/package/dsmith) · [Agensi](https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system) · [M8ven](https://m8ven.ai/mcp/project-hh-org/dsmith) · [개인정보 처리방침](https://dsmith.project-hh.com/privacy.html)
 
-웹사이트: https://dsmith.project-hh.com
-
-운영 중인 코드베이스를 대상으로 디자인시스템(DS)을 진단 → 생성 → 정리 → 운영 → AI 연동까지 끌고 가는 CLI.
+</div>
 
 ![dsmith 흐름: 기존 코드의 하드코딩을 감지·집계하고, 토큰 초안을 만들고, AGENTS.md로 AI 에이전트에 규칙을 전달하고, CI에서 새 하드코딩을 막는다](docs/assets/dsmith-flow.gif)
 
 <sub>그림의 파일 이름과 코드는 예시다. 원본 애니메이션: [docs/assets/dsmith-flow.html](docs/assets/dsmith-flow.html)</sub>
+
+## 빠른 시작
+
+설치 없이 npm 배포본을 바로 실행한다(Node 20 이상).
+
+```
+npx dsmith audit      # 하드코딩 값 진단 → .dsmith/reports/
+npx dsmith init       # 토큰 초안(W3C JSON·CSS 변수·TS 상수)
+npx dsmith install    # AGENTS.md에 DS 규칙 → AI 에이전트가 토큰을 쓴다
+npx dsmith migrate    # 하드코딩 → 토큰 치환 계획(--apply로 적용)
+npx dsmith guard init --ci github   # PR에서 새 하드코딩 막기
+```
+
+`pnpm dlx dsmith …`도 된다. 기본 `install`만으로 같은 프롬프트에서 AI가 쓴 스타일 값의 토큰 사용률이 4.8% → 96.5%가 됐다([벤치마크](#벤치마크)).
+
+## 어디서 쓸 수 있나
+
+| 채널 | 무엇 | 링크 |
+| --- | --- | --- |
+| npm | CLI `dsmith`와 `@dsmith-dev/*` 패키지(ESLint 플러그인·MCP 서버·core 등) | [npmjs.com/package/dsmith](https://www.npmjs.com/package/dsmith) · [@dsmith-dev/eslint-plugin](https://www.npmjs.com/package/@dsmith-dev/eslint-plugin) |
+| Agensi | AI 에이전트 스킬 마켓플레이스에 무료 스킬로 등록 — 에이전트가 디자인시스템을 지키게 하는 절차 | [dsmith: keep AI agents on your design system](https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system) |
+| M8ven | MCP 서버 신뢰 점수(Trust Index) 등재 — 위 배지가 현재 등급 | [m8ven.ai/mcp/project-hh-org/dsmith](https://m8ven.ai/mcp/project-hh-org/dsmith) |
+| MCP | Claude Code·Codex·Cursor·Gemini CLI에 `npx dsmith install --mcp`로 등록하는 stdio 서버(도구 6개) | [AI 도구 연결](#ai-도구-연결) |
+| 웹사이트 | 소개 페이지(한/영) | [dsmith.project-hh.com](https://dsmith.project-hh.com) |
+
+## 명령
+
+도구 이름: dsmith (DS + smith — 디자인 시스템을 만들고 다듬는 도구). 운영 중인 코드베이스를 대상으로 디자인시스템(DS)을 진단 → 생성 → 정리 → 운영 → AI 연동까지 끌고 간다.
 
 ```
 detect    # 레포를 읽어 스타일링 방식·DS 유무·시작 상태 판별 → .dsmith/detect.json
@@ -25,12 +63,6 @@ guard     # 하드코딩이 다시 늘지 않게 ESLint 규칙·PR diff 검사 �
 ```
 
 > **상태:** 구현: `detect`·`audit`·`install`·`mcp`·`decide`·`init`·`ai`·`migrate`·`guard`. 계획: `usage`(사용량 대시보드) — [설계 스펙](docs/superpowers/specs/2026-10-31-ds-cli-design.md) 참고.
-
-npm에 배포돼 있어 설치 없이 실행할 수 있다.
-
-```
-npx dsmith audit        # 또는: pnpm dlx dsmith audit
-```
 
 이 레포를 개발할 때는 빌드한 바이너리를 직접 실행한다. 배포는 릴리스 PR(`chore: 버전 올림`)을 머지하면 GitHub Actions가 자동으로 하며, 절차는 [docs/release.md](docs/release.md)에 있다.
 
