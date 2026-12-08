@@ -351,7 +351,7 @@ describe("runInit: 결정 뒤 재실행 (골격 재생성)", () => {
     const index = (await readIndex(root)) as Index;
     const record = listDecisions(index, await readDecisions(root)).find((i) => i.item === item && i.kind === "duplicate");
     const options = (record as { options: string[] }).options;
-    const recommended = read(root, `design-system/components/${item}.tsx`).split("\n")[0]?.match(/추천: (.+?),/)?.[1];
+    const recommended = read(root, `design-system/components/${item}.tsx`).split("\n")[0]?.match(/recommended: (.+?),/)?.[1];
     const other = options.find((o) => o !== recommended) as string;
     await chooseDecision(root, index, item, other, { kind: "duplicate" });
     return other;
@@ -361,13 +361,13 @@ describe("runInit: 결정 뒤 재실행 (골격 재생성)", () => {
     const root = await legacyDemo(true);
     await run(root, { all: true });
     const before = read(root, "design-system/components/Badge.tsx");
-    expect(before.split("\n")[0]).toContain("결정 전");
+    expect(before.split("\n")[0]).toContain("not decided yet");
     const other = await pickOther(root, "Badge");
     const r = await run(root);
     const badge = r.scaffolds.find((s) => s.name === "Badge");
     expect(badge).toMatchObject({ status: "updated", basis: "decided", from: other });
     const after = read(root, "design-system/components/Badge.tsx");
-    expect(after.split("\n")[0]).toBe(`// dsmith init 스캐폴드 — Badge (결정: ${other})`);
+    expect(after.split("\n")[0]).toBe(`// dsmith init scaffold: Badge (decided: ${other})`);
     expect(after).not.toBe(before);
     expect(r.warnings).toEqual([]);
     // 한 번 더 돌려도 변하지 않는다

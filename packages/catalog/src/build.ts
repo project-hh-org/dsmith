@@ -18,6 +18,7 @@ import { catalogFromDir } from "./local.js";
 import { compareCodeUnits } from "./names.js";
 import { catalogFromPackage } from "./npm.js";
 import { findStories, storyExample } from "./stories.js";
+import { t } from "@dsmith-dev/core";
 
 export interface BuildCatalogOptions {
   root: string;
@@ -33,7 +34,7 @@ export interface BuildCatalogResult {
   warnings: string[];
 }
 
-const NO_DS_ERROR = "DS를 찾지 못함: detect.ds가 none이고 init 산출도 없음 — 먼저 `dsmith init`";
+const NO_DS_ERROR = t("No design system found: detect.ds is none and there is no dsmith init output. Run `dsmith init` first", "DS를 찾지 못함: detect.ds가 none이고 init 산출도 없음 — 먼저 `dsmith init`");
 
 async function attachExamples(root: string, dir: string, components: CatalogComponent[]): Promise<void> {
   const stories = await findStories(root, dir);
@@ -95,7 +96,7 @@ export async function buildCatalog(opts: BuildCatalogOptions): Promise<BuildCata
 
   if (from !== "ds") {
     if (initDir === null) {
-      if (from === "init") warnings.push("init 산출 디렉터리를 찾지 못함 — 먼저 `dsmith init`");
+      if (from === "init") warnings.push(t("dsmith init output directory not found. Run `dsmith init` first", "init 산출 디렉터리를 찾지 못함 — 먼저 `dsmith init`"));
     } else {
       const compDir = initDir === "." ? "components" : `${initDir}/components`;
       const res = await catalogFromDir(root, compDir, "init", index);
@@ -112,7 +113,7 @@ export async function buildCatalog(opts: BuildCatalogOptions): Promise<BuildCata
   const read = await readCatalogTokens(root, tokenFiles, { jsFiles: await readableJsThemeFiles(root, ds) });
   const tokens: CatalogToken[] = read.tokens;
   warnings.push(...read.warnings);
-  for (const f of read.ignored) warnings.push(`토큰 파일 형식을 읽지 않음(건너뜀): ${f}`);
+  for (const f of read.ignored) warnings.push(t(`Token file format not supported (skipped): ${f}`, `토큰 파일 형식을 읽지 않음(건너뜀): ${f}`));
 
   const rank = (c: CatalogComponent): number => (c.origin === "init" ? 1 : 0);
   components.sort((a, b) => rank(a) - rank(b) || compareCodeUnits(a.name, b.name) || compareCodeUnits(a.module, b.module));

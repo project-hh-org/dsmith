@@ -203,7 +203,7 @@ describe("AGENTS.md DS 섹션의 MCP·슬래시 명령 참조는 설치한 표�
     await install();
     expect(dsSection()).not.toMatch(TOOL_REFS);
     expect(dsSection()).not.toContain("MCP");
-    expect(dsSection()).toContain("토큰 파일에서 가장 가까운 토큰");
+    expect(dsSection()).toContain("find the closest token in the token files");
     expect(dsSection()).toContain(".dsmith/catalog.json");
   });
 
@@ -212,8 +212,8 @@ describe("AGENTS.md DS 섹션의 MCP·슬래시 명령 참조는 설치한 표�
     const r = await install({ mcp: true, skills: true });
     expect(r.ds).toMatchObject({ status: "ok", outcome: "updated" });
     expect(dsSection()).toContain("MCP `resolve_token`");
-    expect(dsSection()).toContain("`search_component`·`get_component`");
-    expect(dsSection()).toContain("`/ds-check`(또는 MCP `lint_snippet`)");
+    expect(dsSection()).toContain("`search_component` and `get_component`");
+    expect(dsSection()).toContain("`/ds-check` (or MCP `lint_snippet`)");
   });
 
   it("--mcp만: 도구는 가리키지만 /ds-check는 없다. --dry-run도 같은 diff를 미리 보인다", async () => {
@@ -241,8 +241,8 @@ describe("AGENTS.md DS 섹션의 MCP·슬래시 명령 참조는 설치한 표�
     await install({ tools: ["agents-md"], mcp: true });
     const mcpOnly = fs.readFileSync(path.join(repo, "AGENTS.md"), "utf-8");
     expect(mcpOnly).toContain("<!-- dsmith:start -->");
-    expect(mcpOnly).toContain("MCP 서버 dsmith");
-    expect(mcpOnly).not.toContain("| 명령 |");
+    expect(mcpOnly).toContain("Tools of the dsmith MCP server");
+    expect(mcpOnly).not.toContain("| Command |");
     expect(mcpOnly).not.toContain("| `/ds-");
     await install({ tools: ["agents-md"], mcp: true, skills: true });
     expect(fs.readFileSync(path.join(repo, "AGENTS.md"), "utf-8")).toContain("| `/ds-check` |");

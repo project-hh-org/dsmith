@@ -3,6 +3,7 @@ import path from "node:path";
 import type { CatalogComponent, CatalogSource, Index } from "@dsmith-dev/core";
 import { componentsFromDts } from "./dts.js";
 import { toCatalogProp } from "./names.js";
+import { t } from "@dsmith-dev/core";
 
 export interface PackageTypes {
   /** 타입 엔트리(절대 경로) */
@@ -87,8 +88,8 @@ export async function catalogFromPackage(
       source,
       warnings: [
         installed
-          ? `node_modules/${pkg}의 타입 엔트리를 찾지 못함`
-          : `node_modules/${pkg} 없음 — 의존성 설치 후 다시 실행`,
+          ? t(`Type entry of node_modules/${pkg} not found`, `node_modules/${pkg}의 타입 엔트리를 찾지 못함`)
+          : t(`node_modules/${pkg} is missing. Install dependencies and run again`, `node_modules/${pkg} 없음 — 의존성 설치 후 다시 실행`),
       ],
     };
   }
@@ -115,7 +116,7 @@ export async function catalogFromPackage(
   const none = components.filter((c) => c.propsStatus === "none").map((c) => c.name);
   if (none.length > 0) {
     const shown = none.slice(0, 10).join(", ");
-    warnings.push(`props 미추출 ${none.length}: ${shown}${none.length > 10 ? ` 외 ${none.length - 10}` : ""}`);
+    warnings.push(t(`Props not extracted for ${none.length}: ${shown}${none.length > 10 ? ` and ${none.length - 10} more` : ""}`, `props 미추출 ${none.length}: ${shown}${none.length > 10 ? ` 외 ${none.length - 10}` : ""}`));
   }
   return { components, source, warnings };
 }

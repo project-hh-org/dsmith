@@ -20,6 +20,7 @@ import {
 import { runAi } from "@dsmith-dev/catalog";
 import { regionKey, safeWrite, type PlannedWrite, type WriteOutcome } from "@dsmith-dev/core";
 import { cliVersion } from "../version.js";
+import { t as tr } from "@dsmith-dev/core";
 
 export interface InstallOptions {
   root: string;
@@ -83,10 +84,11 @@ export type DsOutcome =
   | { status: "skipped"; reason: string };
 
 /** 스킵된 표면 안내(기본 설치). 근거는 README `## 벤치마크`와 benchmarks/results/2026-11-08-legacy-demo-sameday.md */
-export const SURFACES_SKIPPED_REASON = "벤치마크: AGENTS.md만 있을 때 토큰 사용률이 가장 높았음";
+export const SURFACES_SKIPPED_REASON = (): string =>
+  tr("in benchmarks, token use was highest with AGENTS.md alone", "벤치마크: AGENTS.md만 있을 때 토큰 사용률이 가장 높았음");
 
-const CODEX_DUPLICATE_REASON = "config.toml에 dsmith가 관리하지 않는 [mcp_servers.dsmith]가 있음";
-const CODEX_INLINE_REASON = "config.toml이 mcp_servers를 인라인 테이블로 정의해 [mcp_servers.dsmith]를 추가할 수 없음";
+const CODEX_DUPLICATE_REASON = tr("config.toml has an [mcp_servers.dsmith] that dsmith does not manage", "config.toml에 dsmith가 관리하지 않는 [mcp_servers.dsmith]가 있음");
+const CODEX_INLINE_REASON = tr("config.toml defines mcp_servers as an inline table, so [mcp_servers.dsmith] cannot be added", "config.toml이 mcp_servers를 인라인 테이블로 정의해 [mcp_servers.dsmith]를 추가할 수 없음");
 
 // --- Codex config.toml: dsmith 마커 블록 밖의 [mcp_servers.dsmith] 점검 -------------------------------------------
 
@@ -152,7 +154,7 @@ export function foreignDsmithMcpTable(text: string): "table" | "inline" | null {
 function validateTools(tools: readonly string[]): AiTool[] {
   for (const t of tools) {
     if (!(AI_TOOLS as readonly string[]).includes(t)) {
-      throw new Error(`알 수 없는 AI 도구: ${JSON.stringify(t)} (허용: ${AI_TOOLS.join(", ")})`);
+      throw new Error(tr(`unknown AI tool: ${JSON.stringify(t)} (allowed: ${AI_TOOLS.join(", ")})`, `알 수 없는 AI 도구: ${JSON.stringify(t)} (허용: ${AI_TOOLS.join(", ")})`));
     }
   }
   return tools as AiTool[];
@@ -282,8 +284,8 @@ async function ensureDsSection(a: {
   enabled: boolean;
   notes: string[];
 }): Promise<DsOutcome> {
-  if (!a.enabled) return { status: "skipped", reason: "건너뜀 요청" };
-  if (a.scope === "global") return { status: "skipped", reason: "--global은 레포의 AGENTS.md를 쓰지 않음" };
+  if (!a.enabled) return { status: "skipped", reason: tr("skip requested", "건너뜀 요청") };
+  if (a.scope === "global") return { status: "skipped", reason: tr("--global does not write the repo's AGENTS.md", "--global은 레포의 AGENTS.md를 쓰지 않음") };
   try {
     const r = await runAi({
       root: a.root,
@@ -293,16 +295,16 @@ async function ensureDsSection(a: {
       ...(a.dryRun ? { dryRun: true } : {}),
       ...(a.force ? { force: true } : {}),
     });
-    a.notes.push(...r.notes, ...r.warnings.map((w) => `경고: ${w}`));
+    a.notes.push(...r.notes, ...r.warnings.map((w) => tr(`Warning: ${w}`, `경고: ${w}`)));
     const outcome = r.outcomes[0];
-    if (outcome === undefined) return { status: "skipped", reason: r.warnings[0] ?? "AGENTS.md DS 섹션을 만들 컴포넌트가 없음" };
+    if (outcome === undefined) return { status: "skipped", reason: r.warnings[0] ?? tr("no components to build the AGENTS.md DS section from", "AGENTS.md DS 섹션을 만들 컴포넌트가 없음") };
     if (outcome.status.startsWith("skipped")) {
-      a.notes.push(`${outcome.file}의 DS 섹션을 건너뜀: ${outcome.reason ?? outcome.status} (--force로 덮어쓰기)`);
+      a.notes.push(tr(`Skipped the DS section in ${outcome.file}: ${outcome.reason ?? outcome.status} (--force overwrites)`, `${outcome.file}의 DS 섹션을 건너뜀: ${outcome.reason ?? outcome.status} (--force로 덮어쓰기)`));
     }
     return { status: "ok", file: outcome.file, outcome: outcome.status, components: r.components, catalogFile: r.catalogFile };
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
-    a.notes.push(`AGENTS.md DS 섹션을 만들지 못함: ${reason}. \`${DEFAULT_CLI} audit\` → \`init\` → \`ai\` 뒤 다시 실행하세요.`);
+    a.notes.push(tr(`Could not build the AGENTS.md DS section: ${reason}. Run \`${DEFAULT_CLI} audit\` → \`init\` → \`ai\`, then run again.`, `AGENTS.md DS 섹션을 만들지 못함: ${reason}. \`${DEFAULT_CLI} audit\` → \`init\` → \`ai\` 뒤 다시 실행하세요.`));
     return { status: "skipped", reason };
   }
 }
@@ -321,7 +323,7 @@ export async function runInstall(opts: InstallOptions): Promise<InstallResult> {
   if (opts.mcpCommand === undefined && version === "0.0.0" && (surfaces.mcp || surfaces.skills)) {
     const bin = fileURLToPath(new URL("../bin.js", import.meta.url));
     throw new Error(
-      `로컬 개발 빌드(0.0.0)에는 npx로 받을 배포판이 없습니다. 이 빌드를 쓰려면 --mcp-command 를 주세요: --mcp-command "node ${bin}"`,
+      tr(`A local development build (0.0.0) has no published package for npx. To use this build, pass --mcp-command: --mcp-command "node ${bin}"`, `로컬 개발 빌드(0.0.0)에는 npx로 받을 배포판이 없습니다. 이 빌드를 쓰려면 --mcp-command 를 주세요: --mcp-command "node ${bin}"`),
     );
   }
   const mcp = opts.mcpCommand !== undefined ? parseMcpCommand(opts.mcpCommand) : defaultMcpLaunch(version);
@@ -330,7 +332,7 @@ export async function runInstall(opts: InstallOptions): Promise<InstallResult> {
   const notes: string[] = [];
   if (opts.mcpCommand !== undefined && scope === "repo" && (surfaces.mcp || surfaces.skills)) {
     notes.push(
-      `경고: --mcp-command(${cli})의 경로는 이 컴퓨터에만 있습니다. 슬래시 명령·AGENTS.md·MCP 설정 등 레포에 쓰는 파일에 이 경로가 들어가므로 커밋하면 다른 사람 환경에서 동작하지 않습니다. 커밋하지 마세요.`,
+      tr(`Warning: the --mcp-command path (${cli}) exists only on this computer. It goes into files written to the repo (slash commands, AGENTS.md, MCP config), so they will not work for anyone else if committed. Do not commit them.`, `경고: --mcp-command(${cli})의 경로는 이 컴퓨터에만 있습니다. 슬래시 명령·AGENTS.md·MCP 설정 등 레포에 쓰는 파일에 이 경로가 들어가므로 커밋하면 다른 사람 환경에서 동작하지 않습니다. 커밋하지 마세요.`),
     );
   }
 
@@ -377,7 +379,7 @@ export async function runInstall(opts: InstallOptions): Promise<InstallResult> {
   const manifestShown = displayPath(manifestFile, root, home);
   if (!(await manifestIsReadable(manifestFile))) {
     notes.push(
-      `경고: ${manifestShown}을 읽을 수 없어 비어 있는 것으로 봅니다. 내용이 같은 기존 파일은 그대로 채택하고, 다른 파일은 건너뜁니다(--force로 덮어쓰기).`,
+      tr(`Warning: cannot read ${manifestShown}, treating it as empty. Existing files with the same content are adopted as they are; others are skipped (--force overwrites).`, `경고: ${manifestShown}을 읽을 수 없어 비어 있는 것으로 봅니다. 내용이 같은 기존 파일은 그대로 채택하고, 다른 파일은 건너뜁니다(--force로 덮어쓰기).`),
     );
   }
 
@@ -429,10 +431,10 @@ export async function runInstall(opts: InstallOptions): Promise<InstallResult> {
     if (snippet === null) return;
     const intro =
       pre === undefined
-        ? `${o.file}을 건너뛰어 dsmith MCP 항목이 등록되지 않았습니다. 직접 추가하세요:`
+        ? tr(`${o.file} was skipped, so the dsmith MCP entry was not registered. Add it yourself:`, `${o.file}을 건너뛰어 dsmith MCP 항목이 등록되지 않았습니다. 직접 추가하세요:`)
         : pre.inline
-          ? `${o.file}의 mcp_servers가 인라인 테이블이라 쓰지 않았습니다. 테이블 안에 직접 추가하세요:`
-          : `${o.file}에 dsmith가 관리하지 않는 항목이 있어 쓰지 않았습니다. 아래 내용과 같은지 확인하세요:`;
+          ? tr(`mcp_servers in ${o.file} is an inline table, so it was not written. Add this inside the table yourself:`, `${o.file}의 mcp_servers가 인라인 테이블이라 쓰지 않았습니다. 테이블 안에 직접 추가하세요:`)
+          : tr(`${o.file} has an entry that dsmith does not manage, so it was not written. Check that it matches this:`, `${o.file}에 dsmith가 관리하지 않는 항목이 있어 쓰지 않았습니다. 아래 내용과 같은지 확인하세요:`);
     notes.push(`${intro}\n${snippet.replace(/^/gm, "  ")}`);
   });
 
@@ -474,30 +476,30 @@ function toolLabel(tool: AiTool, r: InstallResult): string {
   const labels = r.detection?.evidence[tool] ?? [];
   const repo = labels.filter((l) => !l.startsWith("~/"));
   const home = labels.filter((l) => l.startsWith("~/"));
-  const parts = [...(repo.length > 0 ? [`레포: ${repo.join(", ")}`] : []), ...(home.length > 0 ? [`홈: ${home.join(", ")}`] : [])];
+  const parts = [...(repo.length > 0 ? [tr(`repo: ${repo.join(", ")}`, `레포: ${repo.join(", ")}`)] : []), ...(home.length > 0 ? [tr(`home: ${home.join(", ")}`, `홈: ${home.join(", ")}`)] : [])];
   if (parts.length === 0 && tool === "agents-md" && r.detection !== null && !r.detection.defaulted && r.tools.includes("codex")) {
-    parts.push("codex와 함께");
+    parts.push(tr("with codex", "codex와 함께"));
   }
   return parts.length === 0 ? tool : `${tool} (${parts.join("; ")})`;
 }
 
 function registeredLine(r: InstallResult): string {
-  const tagged = (t: AiTool, label: string): string => (r.unsupported.includes(t) ? `${label} [미지원]` : label);
+  const tagged = (t: AiTool, label: string): string => (r.unsupported.includes(t) ? tr(`${label} [unsupported]`, `${label} [미지원]`) : label);
   const plain = r.tools.map((t) => tagged(t, t)).join(", ");
-  if (r.selection === "all") return `등록: ${plain} (--all)`;
+  if (r.selection === "all") return tr(`Registered: ${plain} (--all)`, `등록: ${plain} (--all)`);
   if (r.selection === "tool") {
-    const paired = r.tools.includes("codex") && r.tools.includes("agents-md") ? ", agents-md는 codex와 함께" : "";
-    return `등록: ${plain} (--tool 지정${paired})`;
+    const paired = r.tools.includes("codex") && r.tools.includes("agents-md") ? tr(", agents-md with codex", ", agents-md는 codex와 함께") : "";
+    return tr(`Registered: ${plain} (--tool${paired})`, `등록: ${plain} (--tool 지정${paired})`);
   }
   if (r.detection?.defaulted === true) {
-    return `등록: ${plain} (감지: ${r.scope === "global" ? "홈에 " : ""}흔적 없음 → 기본값)`;
+    return tr(`Registered: ${plain} (detected: no traces${r.scope === "global" ? " in home" : ""} → defaults)`, `등록: ${plain} (감지: ${r.scope === "global" ? "홈에 " : ""}흔적 없음 → 기본값)`);
   }
-  return `등록: ${r.tools.map((t) => tagged(t, toolLabel(t, r))).join(", ")}`;
+  return tr(`Registered: ${r.tools.map((t) => tagged(t, toolLabel(t, r))).join(", ")}`, `등록: ${r.tools.map((t) => tagged(t, toolLabel(t, r))).join(", ")}`);
 }
 
 /** 이번 실행이 설치한 것(사람이 읽는 이름). 쓰지 않기로 한 DS 섹션(테스트 전용)은 적지 않는다. */
 function installedNames(r: InstallResult): string[] {
-  return [...(r.ds.status === "ok" ? ["AGENTS.md DS 섹션"] : []), ...(r.surfaces.mcp ? ["MCP 서버"] : []), ...(r.surfaces.skills ? ["슬래시 명령"] : [])];
+  return [...(r.ds.status === "ok" ? [tr("AGENTS.md DS section", "AGENTS.md DS 섹션")] : []), ...(r.surfaces.mcp ? [tr("MCP server", "MCP 서버")] : []), ...(r.surfaces.skills ? [tr("slash commands", "슬래시 명령")] : [])];
 }
 
 /** 이전 설치의 파일이 남아 있어 "기본으로 설치하지 않음"이 사실이 아닌 표면 */
@@ -513,7 +515,11 @@ export function keptSurfacesLine(r: InstallResult): string | null {
   const k = keptKinds(r);
   const kept = [...(k.mcp ? [["MCP", "--mcp"]] : []), ...(k.skills ? [["슬래시 명령", "--skills"]] : [])] as [string, string][];
   if (kept.length === 0) return null;
-  return `기존 ${kept.map(([n]) => n).join("·")} 파일은 그대로 둠(갱신하지 않음) — 새 문구로 갱신하려면 ${kept.map(([, f]) => f).join(" ")}`;
+  const flags = kept.map(([, f]) => f).join(" ");
+  return tr(
+    `Existing ${kept.map(([n]) => (n === "MCP" ? "MCP" : "slash command")).join(" and ")} files were left as they are (not updated). To update them to the new text, pass ${flags}`,
+    `기존 ${kept.map(([n]) => n).join("·")} 파일은 그대로 둠(갱신하지 않음) — 새 문구로 갱신하려면 ${flags}`,
+  );
 }
 
 /** MCP·슬래시 명령을 기본으로 설치하지 않는다는 한 줄. 둘 다 켰거나 이전 설치의 파일이 있으면(그건 `keptSurfacesLine`) 그 표면은 뺀다. 남은 게 없으면 null. */
@@ -524,36 +530,40 @@ export function skippedSurfacesLine(r: InstallResult): string | null {
     ...(r.surfaces.skills || k.skills ? [] : [["슬래시 명령", "--skills"]]),
   ] as [string, string][];
   if (skipped.length === 0) return null;
-  const names = skipped.map(([n]) => n).join("·");
   const flags = skipped.map(([, f]) => f).join("·");
+  const enNames = skipped.map(([n]) => (n === "MCP" ? "MCP" : "slash commands")).join(" and ");
+  const koNames = skipped.map(([n]) => n).join("·");
   const topic = skipped.length === 1 && skipped[0]?.[0] === "MCP" ? "는" : "은"; // 받침: MCP는, 슬래시 명령은
-  return `${names}${topic} 기본으로 설치하지 않음(${SURFACES_SKIPPED_REASON}) — 필요하면 ${flags}`;
+  return tr(
+    `${enNames} not installed by default (${SURFACES_SKIPPED_REASON()}). Add ${flags.replace("·", " ")} if you need them`,
+    `${koNames}${topic} 기본으로 설치하지 않음(${SURFACES_SKIPPED_REASON()}) — 필요하면 ${flags}`,
+  );
 }
 
 /** 설치한 도구마다 어떻게 시작하는지. 같은 방법끼리 묶는다. */
 function nextLines(r: InstallResult): string[] {
-  if (r.dryRun) return ["다음: --dry-run 없이 다시 실행하면 위 내용을 씁니다"];
-  if (r.allSkillsSkipped === true) return ["다음: 건너뜀 사유를 해결한 뒤 다시 실행"];
+  if (r.dryRun) return [tr("Next: run again without --dry-run to write the above", "다음: --dry-run 없이 다시 실행하면 위 내용을 씁니다")];
+  if (r.allSkillsSkipped === true) return [tr("Next: fix the skip reasons and run again", "다음: 건너뜀 사유를 해결한 뒤 다시 실행")];
   if (!r.surfaces.mcp && !r.surfaces.skills) {
     return r.ds.status === "ok"
-      ? ["다음: AI 도구를 다시 열면 AGENTS.md의 DS 규칙을 읽습니다"]
-      : ["다음: 위 할 일을 확인하세요"];
+      ? [tr("Next: reopen your AI tool and it will read the DS rules in AGENTS.md", "다음: AI 도구를 다시 열면 AGENTS.md의 DS 규칙을 읽습니다")]
+      : [tr("Next: check the to-do items above", "다음: 위 할 일을 확인하세요")];
   }
   const active = r.tools.filter((t) => !r.unsupported.includes(t));
-  if (!r.surfaces.skills) return ["다음: AI 도구를 다시 열고 MCP 서버(dsmith)를 승인하세요"];
+  if (!r.surfaces.skills) return [tr("Next: reopen your AI tool and approve the MCP server (dsmith)", "다음: AI 도구를 다시 열고 MCP 서버(dsmith)를 승인하세요")];
   const slash = active.filter((t) => t === "claude-code" || t === "cursor" || t === "gemini");
   const groups: { tools: AiTool[]; text: string }[] = [];
-  if (slash.length > 0) groups.push({ tools: slash, text: "/ds 로 시작" });
-  if (active.includes("codex")) groups.push({ tools: ["codex"], text: "$ds 로 시작 (또는 /skills 에서 ds 선택)" });
+  if (slash.length > 0) groups.push({ tools: slash, text: tr("start with /ds", "/ds 로 시작") });
+  if (active.includes("codex")) groups.push({ tools: ["codex"], text: tr("start with $ds (or pick ds in /skills)", "$ds 로 시작 (또는 /skills 에서 ds 선택)") });
   if (active.includes("agents-md")) {
-    groups.push({ tools: ["agents-md"], text: `AGENTS.md 섹션에 적힌 대로 \`${r.cli} …\` 호출` });
+    groups.push({ tools: ["agents-md"], text: tr(`call \`${r.cli} …\` as the AGENTS.md section describes`, `AGENTS.md 섹션에 적힌 대로 \`${r.cli} …\` 호출`) });
   }
   const [only] = groups;
-  if (only === undefined) return ["다음: 이 범위에서 쓴 파일이 없습니다 — 위 할 일을 확인하세요"];
+  if (only === undefined) return [tr("Next: no files were written in this scope; check the to-do items above", "다음: 이 범위에서 쓴 파일이 없습니다 — 위 할 일을 확인하세요")];
   if (groups.length === 1) {
-    return [only.tools[0] === "agents-md" ? `다음: ${only.text}` : `다음: AI 도구를 다시 열고 ${only.text}`];
+    return [only.tools[0] === "agents-md" ? tr(`Next: ${only.text}`, `다음: ${only.text}`) : tr(`Next: reopen your AI tool and ${only.text}`, `다음: AI 도구를 다시 열고 ${only.text}`)];
   }
-  return ["다음: AI 도구를 다시 열고", ...groups.map((g) => `- ${g.tools.join(", ")}: ${g.text}`)];
+  return [tr("Next: reopen your AI tool and", "다음: AI 도구를 다시 열고"), ...groups.map((g) => `- ${g.tools.join(", ")}: ${g.text}`)];
 }
 
 /** 사람이 읽는 요약. 등록한 도구와 근거, 파일 개수, 건너뜀 사유, 할 일, 다음 단계. */
@@ -561,46 +571,46 @@ export function formatInstallSummary(r: InstallResult): string {
   const count = (...statuses: WriteOutcome["status"][]): number => r.outcomes.filter((o) => statuses.includes(o.status)).length;
   const skipped = r.outcomes.filter((o) => o.status.startsWith("skipped"));
   const lines: string[] = [];
-  if (r.dryRun) lines.push("(dry-run — 아무것도 쓰지 않음)");
+  if (r.dryRun) lines.push(tr("(dry-run: nothing written)", "(dry-run — 아무것도 쓰지 않음)"));
   // DS 섹션도 못 쓰고 표면도 켜지 않았다 — 기본 install이 분석 결과 없는 레포에서 하는 일. 종료 코드는 0이니 첫 줄에서 분명히 말한다.
-  else if (r.ds.status === "skipped" && r.outcomes.length === 0) lines.push("아무것도 쓰지 않음 — AGENTS.md DS 섹션을 만들 수 없고 MCP·슬래시 명령도 요청하지 않았음");
+  else if (r.ds.status === "skipped" && r.outcomes.length === 0) lines.push(tr("Nothing written: the AGENTS.md DS section could not be built, and neither MCP nor slash commands were requested", "아무것도 쓰지 않음 — AGENTS.md DS 섹션을 만들 수 없고 MCP·슬래시 명령도 요청하지 않았음"));
   // `등록:`은 이번 실행이 AI 도구에 쓴 표면(MCP·슬래시 명령)이 있을 때만 — AGENTS.md DS 섹션만 쓴 실행은 도구에 등록한 것이 없다.
   lines.push(
     ...(r.surfaces.mcp || r.surfaces.skills ? [registeredLine(r)] : []),
-    ...(installedNames(r).length > 0 ? [`설치: ${installedNames(r).join(" · ")}`] : []),
-    `파일: 생성 ${count("created")} · 변경 ${count("updated")} · 유지 ${count("unchanged")} · 건너뜀 ${skipped.length}`,
+    ...(installedNames(r).length > 0 ? [tr(`Installed: ${installedNames(r).join(" · ")}`, `설치: ${installedNames(r).join(" · ")}`)] : []),
+    tr(`Files: created ${count("created")} · updated ${count("updated")} · unchanged ${count("unchanged")} · skipped ${skipped.length}`, `파일: 생성 ${count("created")} · 변경 ${count("updated")} · 유지 ${count("unchanged")} · 건너뜀 ${skipped.length}`),
   );
   if (r.ds.status === "ok") {
     const label: Record<WriteOutcome["status"], string> = {
-      created: "생성",
-      updated: "변경",
-      unchanged: "유지",
-      "skipped-modified": "건너뜀",
-      "skipped-unowned": "건너뜀",
-      "skipped-invalid": "건너뜀",
-      "skipped-exists": "건너뜀",
+      created: tr("created", "생성"),
+      updated: tr("updated", "변경"),
+      unchanged: tr("unchanged", "유지"),
+      "skipped-modified": tr("skipped", "건너뜀"),
+      "skipped-unowned": tr("skipped", "건너뜀"),
+      "skipped-invalid": tr("skipped", "건너뜀"),
+      "skipped-exists": tr("skipped", "건너뜀"),
     };
-    lines.push(`AGENTS.md DS 섹션: ${label[r.ds.outcome]} (${r.ds.file}, 컴포넌트 ${r.ds.components}개)`);
-  } else if (r.ds.reason !== "건너뜀 요청") {
-    lines.push(`AGENTS.md DS 섹션: 쓰지 않음 — ${r.ds.reason}`);
+    lines.push(tr(`AGENTS.md DS section: ${label[r.ds.outcome]} (${r.ds.file}, ${r.ds.components} components)`, `AGENTS.md DS 섹션: ${label[r.ds.outcome]} (${r.ds.file}, 컴포넌트 ${r.ds.components}개)`));
+  } else if (r.ds.reason !== tr("skip requested", "건너뜀 요청")) {
+    lines.push(tr(`AGENTS.md DS section: not written: ${r.ds.reason}`, `AGENTS.md DS 섹션: 쓰지 않음 — ${r.ds.reason}`));
   }
   const keptLine = keptSurfacesLine(r);
   if (keptLine !== null) lines.push(keptLine);
   const skippedLine = skippedSurfacesLine(r);
   if (skippedLine !== null) lines.push(skippedLine);
-  for (const o of skipped) lines.push(`건너뜀: ${o.file} — ${o.reason ?? o.status}`);
+  for (const o of skipped) lines.push(tr(`Skipped: ${o.file}: ${o.reason ?? o.status}`, `건너뜀: ${o.file} — ${o.reason ?? o.status}`));
   if (skipped.some((o) => o.status === "skipped-modified" || o.status === "skipped-unowned")) {
-    lines.push("건너뛴 파일은 --force로 덮어쓰기");
+    lines.push(tr("Overwrite skipped files with --force", "건너뛴 파일은 --force로 덮어쓰기"));
   }
   if (r.dryRun) {
     for (const o of r.outcomes) {
       // 건너뛸 영역은 실제로 쓰이지 않으므로 diff 대신 사유만 보인다.
-      if (o.status.startsWith("skipped")) lines.push("", `${o.file} (건너뜀 예정: ${o.reason ?? o.status})`);
+      if (o.status.startsWith("skipped")) lines.push("", tr(`${o.file} (would skip: ${o.reason ?? o.status})`, `${o.file} (건너뜀 예정: ${o.reason ?? o.status})`));
       else if (o.diff !== undefined && o.diff !== "") lines.push("", o.diff.trimEnd());
     }
   }
   const notes = [...new Set(r.notes)];
-  if (notes.length > 0) lines.push("", "할 일:", ...notes.map((n) => `- ${n.replace(/\n/g, "\n  ")}`), "");
+  if (notes.length > 0) lines.push("", tr("To do:", "할 일:"), ...notes.map((n) => `- ${n.replace(/\n/g, "\n  ")}`), "");
   lines.push(...nextLines(r));
   return lines.join("\n");
 }

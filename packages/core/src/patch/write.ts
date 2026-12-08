@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { atomicWrite } from "../fs/safe-write.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 /** hex sha256. 원문 그대로(BOM·CRLF 정규화 없음 — 바이트 일치가 목적) */
 export const sha256Text = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
@@ -23,23 +24,23 @@ export async function writePatchedFile(
 ): Promise<{ written: boolean; reason?: string }> {
   const rootAbs = path.resolve(root);
   const abs = path.resolve(rootAbs, file);
-  if (!inside(rootAbs, abs)) return { written: false, reason: "root 밖 경로" };
+  if (!inside(rootAbs, abs)) return { written: false, reason: t("path outside root", "root 밖 경로") };
   try {
-    if ((await fs.lstat(abs)).isSymbolicLink()) return { written: false, reason: "심볼릭 링크" };
+    if ((await fs.lstat(abs)).isSymbolicLink()) return { written: false, reason: t("symbolic link", "심볼릭 링크") };
     const realRoot = await fs.realpath(rootAbs);
     const realDir = await fs.realpath(path.dirname(abs));
-    if (realDir !== realRoot && !inside(realRoot, realDir)) return { written: false, reason: "root 밖 경로" };
+    if (realDir !== realRoot && !inside(realRoot, realDir)) return { written: false, reason: t("path outside root", "root 밖 경로") };
     const bytes = await fs.readFile(abs);
     const current = createHash("sha256").update(bytes).digest("hex");
-    if (current !== expectedSha) return { written: false, reason: "계획 뒤 파일이 바뀜" };
+    if (current !== expectedSha) return { written: false, reason: t("file changed after planning", "계획 뒤 파일이 바뀜") };
     try {
       new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
     } catch {
-      return { written: false, reason: "UTF-8이 아닌 파일" };
+      return { written: false, reason: t("not a UTF-8 file", "UTF-8이 아닌 파일") };
     }
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") return { written: false, reason: "파일이 없음" };
-    return { written: false, reason: `파일을 확인할 수 없음: ${(err as Error).message}` };
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return { written: false, reason: t("file is missing", "파일이 없음") };
+    return { written: false, reason: t(`cannot check file: ${(err as Error).message}`, `파일을 확인할 수 없음: ${(err as Error).message}`) };
   }
   await atomicWrite(abs, content);
   return { written: true };

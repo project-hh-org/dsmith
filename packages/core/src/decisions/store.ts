@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { atomicWrite } from "../fs/safe-write.js";
 import type { DecisionRecord, DecisionsFile } from "./model.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 const DECISIONS_DIR = ".dsmith";
 const DECISIONS_FILE = "decisions.json";
@@ -20,17 +21,17 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /** 기록 하나의 모양 검사. 문제가 없으면 null, 있으면 사유. */
 function recordProblem(value: unknown): string | null {
-  if (!isPlainObject(value)) return "객체가 아님";
-  if (typeof value.item !== "string" || value.item === "") return "item은 비지 않은 문자열이어야 함";
-  if (typeof value.kind !== "string" || !KINDS.includes(value.kind)) return `kind는 ${KINDS.join(" | ")} 중 하나여야 함`;
-  if (typeof value.status !== "string" || !STATUSES.includes(value.status)) return `status는 ${STATUSES.join(" | ")} 중 하나여야 함`;
-  if (!Array.isArray(value.options) || !value.options.every((o) => typeof o === "string")) return "options는 문자열 배열이어야 함";
+  if (!isPlainObject(value)) return t("not an object", "객체가 아님");
+  if (typeof value.item !== "string" || value.item === "") return t("item must be a non-empty string", "item은 비지 않은 문자열이어야 함");
+  if (typeof value.kind !== "string" || !KINDS.includes(value.kind)) return t(`kind must be one of ${KINDS.join(" | ")}`, `kind는 ${KINDS.join(" | ")} 중 하나여야 함`);
+  if (typeof value.status !== "string" || !STATUSES.includes(value.status)) return t(`status must be one of ${STATUSES.join(" | ")}`, `status는 ${STATUSES.join(" | ")} 중 하나여야 함`);
+  if (!Array.isArray(value.options) || !value.options.every((o) => typeof o === "string")) return t("options must be an array of strings", "options는 문자열 배열이어야 함");
   for (const key of ["chosen", "note", "decidedAt"] as const) {
-    if (value[key] !== undefined && typeof value[key] !== "string") return `${key}는 문자열이어야 함`;
+    if (value[key] !== undefined && typeof value[key] !== "string") return t(`${key} must be a string`, `${key}는 문자열이어야 함`);
   }
   if (value.mapping !== undefined) {
     if (!isPlainObject(value.mapping) || !Object.values(value.mapping).every((v) => typeof v === "string")) {
-      return "mapping은 문자열 값의 객체여야 함";
+      return t("mapping must be an object of string values", "mapping은 문자열 값의 객체여야 함");
     }
   }
   return null;
@@ -49,14 +50,14 @@ export async function readDecisions(root: string): Promise<DecisionsFile> {
   try {
     parsed = JSON.parse(text);
   } catch (err) {
-    throw new Error(`${DISPLAY_PATH}를 읽을 수 없습니다: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(t(`cannot read ${DISPLAY_PATH}: ${err instanceof Error ? err.message : String(err)}`, `${DISPLAY_PATH}를 읽을 수 없습니다: ${err instanceof Error ? err.message : String(err)}`));
   }
   if (!isPlainObject(parsed) || parsed.version !== 1 || !Array.isArray(parsed.items)) {
-    throw new Error(`${DISPLAY_PATH}의 모양이 올바르지 않습니다: { "version": 1, "items": [...] } 이어야 합니다`);
+    throw new Error(t(`${DISPLAY_PATH} has the wrong shape: it must be { "version": 1, "items": [...] }`, `${DISPLAY_PATH}의 모양이 올바르지 않습니다: { "version": 1, "items": [...] } 이어야 합니다`));
   }
   for (const [i, record] of parsed.items.entries()) {
     const problem = recordProblem(record);
-    if (problem !== null) throw new Error(`${DISPLAY_PATH}의 items[${i}]가 올바르지 않습니다: ${problem}`);
+    if (problem !== null) throw new Error(t(`${DISPLAY_PATH} items[${i}] is invalid: ${problem}`, `${DISPLAY_PATH}의 items[${i}]가 올바르지 않습니다: ${problem}`));
   }
   return parsed as unknown as DecisionsFile;
 }

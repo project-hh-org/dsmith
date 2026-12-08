@@ -8,6 +8,7 @@ import type { Statement } from "@babel/types";
 import { parseTsx, readComponentDoc, type ComponentDoc, type ComponentProps } from "@dsmith-dev/core";
 import { propsOfDeclaration, stripTypeParameters, type DtsSource } from "./dts-props.js";
 import { isComponentName } from "./names.js";
+import { t } from "@dsmith-dev/core";
 
 export interface DtsComponent {
   name: string;
@@ -68,7 +69,7 @@ async function load(ctx: Ctx, file: string): Promise<DtsSource | null> {
     const body = parseTsx(code, file).program.body;
     entry = { code, plain: stripTypeParameters(code, body), file, body };
   } catch {
-    ctx.warnings.push(`선언 파일을 읽을 수 없음: ${path.relative(ctx.packageRoot, file).split(path.sep).join("/")}`);
+    ctx.warnings.push(t(`Cannot read declaration file: ${path.relative(ctx.packageRoot, file).split(path.sep).join("/")}`, `선언 파일을 읽을 수 없음: ${path.relative(ctx.packageRoot, file).split(path.sep).join("/")}`));
   }
   ctx.codes.set(file, entry);
   return entry;
@@ -142,11 +143,11 @@ async function exportsOf(ctx: Ctx, file: string, hop: number, stack: string[]): 
       const target = await resolveSpecifier(ctx, file, stmt.source.value);
       if (!target) continue;
       if (stack.includes(target)) {
-        ctx.warnings.push(`순환 re-export: ${rel(ctx, file)} → ${rel(ctx, target)}`);
+        ctx.warnings.push(t(`Circular re-export: ${rel(ctx, file)} → ${rel(ctx, target)}`, `순환 re-export: ${rel(ctx, file)} → ${rel(ctx, target)}`));
         continue;
       }
       if (hop + 1 > ctx.maxHops) {
-        ctx.warnings.push(`re-export ${ctx.maxHops}홉 초과: ${rel(ctx, file)} → ${rel(ctx, target)} 건너뜀`);
+        ctx.warnings.push(t(`Re-export chain longer than ${ctx.maxHops} hops: skipped ${rel(ctx, file)} → ${rel(ctx, target)}`, `re-export ${ctx.maxHops}홉 초과: ${rel(ctx, file)} → ${rel(ctx, target)} 건너뜀`));
         continue;
       }
       const inner = await exportsOf(ctx, target, hop + 1, [...stack, target]);

@@ -156,7 +156,7 @@ describe("codex", () => {
 
   it("{{args}}를 자리표시자 `<사용자가 함께 준 인자, 없으면 생략>`으로 치환한다", () => {
     const sample = out.writes.find((w) => w.file.includes("ds-sample"));
-    expect(sample?.content).toContain("<사용자가 함께 준 인자, 없으면 생략>");
+    expect(sample?.content).toContain("<arguments the user gave, omit if none>");
     expect(sample?.content).not.toContain("{{args}}");
   });
 
@@ -209,7 +209,7 @@ describe("cursor", () => {
   });
 
   it("{{args}}를 자리표시자 `<명령 뒤에 적은 내용, 없으면 생략>`으로 치환한다", () => {
-    expect(out.writes[0]?.content).toContain("<명령 뒤에 적은 내용, 없으면 생략>");
+    expect(out.writes[0]?.content).toContain("<text after the command, omit if none>");
   });
 });
 
@@ -269,23 +269,23 @@ describe("agents-md", () => {
   it("슬래시 없을 때 열: cli 항목 → npx 명령, mcp만 → MCP 서버 필요, 없음 → 아직 없음", () => {
     const content = renderers["agents-md"].render(FIXTURES, repoCtx).writes[0]?.content ?? "";
     expect(content).toContain("`npx dsmith audit --json`");
-    expect(content).toContain("MCP 서버 필요");
-    expect(content).toContain("아직 없음");
+    expect(content).toContain("needs the MCP server");
+    expect(content).toContain("not available yet");
   });
 
   it("MCP만 설치하면(슬래시 명령 없음) 명령 표를 쓰지 않고 MCP 서버 안내와 규칙만 둔다", () => {
     const content = renderers["agents-md"].render(FIXTURES, { ...repoCtx, include: { mcp: true, skills: false } }).writes[0]?.content ?? "";
-    expect(content).toContain("MCP 서버 dsmith");
+    expect(content).toContain("Tools of the dsmith MCP server");
     expect(content).toContain("`resolve_token`");
-    expect(content).not.toContain("| 명령 |");
+    expect(content).not.toContain("| Command |");
     expect(content).not.toMatch(/^\| `\//m);
-    expect(content).not.toContain("슬래시");
+    expect(content).not.toMatch(/slash/i);
   });
 
   it("슬래시 명령만 설치하면 표는 있고 MCP 서버 줄·resolve_token 규칙은 없다", () => {
     const content = renderers["agents-md"].render(FIXTURES, { ...repoCtx, include: { mcp: false, skills: true } }).writes[0]?.content ?? "";
-    expect(content).toContain("| 명령 |");
-    expect(content).not.toContain("MCP 서버 dsmith");
+    expect(content).toContain("| Command |");
+    expect(content).not.toContain("Tools of the dsmith MCP server");
     expect(content).not.toContain("`resolve_token`");
   });
 });
@@ -319,7 +319,7 @@ describe("실제 명령 9개 렌더 불변식", () => {
     expect(rows).toHaveLength(9);
     expect(content).toContain("resolve_token, lint_snippet, search_component, get_component, explain_decision, list_decisions");
     expect(content).toContain("npx -y dsmith@0.2 mcp");
-    expect(content).toContain('npx dsmith decide --item "<이름>" --choose "<id>"');
+    expect(content).toContain('npx dsmith decide --item "<name>" --choose "<id>"');
   });
 
   it("모든 write는 절대 경로이고 file/block/json-key 영역만 쓴다", async () => {
@@ -420,7 +420,7 @@ describe("ctx.cli (로컬 빌드로 CLI 호출 치환)", () => {
     expect(skill?.content).toContain(`\`${DEV} audit --json $ARGUMENTS\``);
     const agents = renderers["agents-md"].render(commands, devCtx).writes[0]?.content ?? "";
     expect(agents).toContain(`\`${DEV} detect --json\``);
-    expect(agents).toContain(`\`${DEV} decide --item "<이름>" --choose "<id>"\``);
+    expect(agents).toContain(`\`${DEV} decide --item "<name>" --choose "<id>"\``);
     // MCP 등록은 ctx.mcp를 따른다(cli와 독립)
     expect(agents).toContain("npx -y dsmith@0.2 mcp");
   });
@@ -500,8 +500,8 @@ describe("ctx.include (설치할 표면 선택)", () => {
 
   it("agents-md 블록: mcp를 끄면 MCP 서버 줄과 resolve_token 규칙이 빠진다", () => {
     const [w] = renderers["agents-md"].render(FIXTURES, { ...repoCtx, include: skillsOnly }).writes;
-    expect(w?.content).toContain("| 명령 | 하는 일 | 슬래시 없을 때 |");
-    expect(w?.content).not.toContain("MCP 서버 dsmith");
+    expect(w?.content).toContain("| Command | What it does | Without slash commands |");
+    expect(w?.content).not.toContain("Tools of the dsmith MCP server");
     expect(w?.content).not.toContain("resolve_token");
     const [full] = renderers["agents-md"].render(FIXTURES, repoCtx).writes;
     expect(full?.content).toContain("resolve_token");

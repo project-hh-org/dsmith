@@ -38,6 +38,7 @@ import { buildExtractors } from "../registry.js";
 import { cliVersion } from "../version.js";
 import { computeAudit, runAudit } from "./audit.js";
 import { revertRenamePrefix, runRenamePrefix } from "./rename-prefix.js";
+import { t } from "@dsmith-dev/core";
 
 export interface MigrateCommandOptions {
   root: string;
@@ -71,7 +72,7 @@ const CATEGORIES = ["color", "spacing", "radius", "font-size"] as const;
 
 function oneOf<T extends string>(flag: string, value: string | undefined, allowed: readonly T[]): T | undefined {
   if (value === undefined) return undefined;
-  if (!(allowed as readonly string[]).includes(value)) throw new Error(`${flag}는 ${allowed.join(" | ")} 중 하나여야 합니다: ${value}`);
+  if (!(allowed as readonly string[]).includes(value)) throw new Error(t(`${flag} must be one of ${allowed.join(" | ")}: ${value}`, `${flag}는 ${allowed.join(" | ")} 중 하나여야 합니다: ${value}`));
   return value as T;
 }
 
@@ -101,18 +102,18 @@ async function loadState(root: string): Promise<{ detect: DetectResult; index: I
   const detect = await readDetect(root);
   const index = await readIndex(root);
   if (detect !== null && index !== null) return { detect, index };
-  process.stderr.write("인덱스가 없어 audit을 먼저 실행함\n");
+  process.stderr.write(t("No index, so running audit first\n", "인덱스가 없어 audit을 먼저 실행함\n"));
   await runAudit(root);
   const d = await readDetect(root);
   const i = await readIndex(root);
-  if (d === null || i === null) throw new Error("audit 뒤에도 .dsmith/detect.json·index.json을 읽을 수 없음");
+  if (d === null || i === null) throw new Error(t("cannot read .dsmith/detect.json and index.json even after audit", "audit 뒤에도 .dsmith/detect.json·index.json을 읽을 수 없음"));
   return { detect: d, index: i };
 }
 
 /** 컴포넌트 편집이 있을 때만 붙는 ` · 컴포넌트 import N · prop M · 주석 K` */
 function componentPart(applied: ApplyResult): string {
   if (applied.components + applied.props + applied.annotations === 0) return "";
-  return ` · 컴포넌트 import ${applied.components} · prop ${applied.props}${applied.annotations > 0 ? ` · 지역 정의 주석 ${applied.annotations}` : ""}`;
+  return t(` · component imports ${applied.components} · props ${applied.props}${applied.annotations > 0 ? ` · local-definition comments ${applied.annotations}` : ""}`, ` · 컴포넌트 import ${applied.components} · prop ${applied.props}${applied.annotations > 0 ? ` · 지역 정의 주석 ${applied.annotations}` : ""}`);
 }
 
 /** 계획에 준 범위 플래그를 적용 안내에 되풀이할 문자열(`--close --files "…" --category … --only … --max-files …`) */
@@ -127,16 +128,16 @@ function scopeFlagsOf(opts: MigrateCommandOptions, category: string | undefined,
 }
 
 function formatList(items: Awaited<ReturnType<typeof listMigrations>>): string {
-  if (items.length === 0) return "마이그레이션 기록 없음";
+  if (items.length === 0) return t("No migration records", "마이그레이션 기록 없음");
   return items
-    .map((m) => `${m.id}  ${m.status}  ${m.close ? "close" : "-"}  파일 ${m.summary.files} · 치환 ${m.summary.tokens}${m.summary.components > 0 ? ` · 컴포넌트 ${m.summary.components}` : ""}${m.branch === undefined ? "" : ` · 브랜치 ${m.branch}`}`)
+    .map((m) => t(`${m.id}  ${m.status}  ${m.close ? "close" : "-"}  files ${m.summary.files} · replacements ${m.summary.tokens}${m.summary.components > 0 ? ` · components ${m.summary.components}` : ""}${m.branch === undefined ? "" : ` · branch ${m.branch}`}`, `${m.id}  ${m.status}  ${m.close ? "close" : "-"}  파일 ${m.summary.files} · 치환 ${m.summary.tokens}${m.summary.components > 0 ? ` · 컴포넌트 ${m.summary.components}` : ""}${m.branch === undefined ? "" : ` · 브랜치 ${m.branch}`}`))
     .join("\n");
 }
 
 function formatRevert(r: RevertResult): string {
   const count = (s: RevertResult["files"][number]["status"]): number => r.files.filter((f) => f.status === s).length;
   const lines = [
-    `되돌림: ${r.id} — 되돌린 파일 ${count("reverted")} · 이미 원본 ${count("already-original")} · 건너뜀(적용 뒤 수정됨) ${count("skipped-modified")} · 없음 ${count("missing")}`,
+    t(`Reverted: ${r.id}: reverted files ${count("reverted")} · already original ${count("already-original")} · skipped (modified after apply) ${count("skipped-modified")} · missing ${count("missing")}`, `되돌림: ${r.id} — 되돌린 파일 ${count("reverted")} · 이미 원본 ${count("already-original")} · 건너뜀(적용 뒤 수정됨) ${count("skipped-modified")} · 없음 ${count("missing")}`),
   ];
   for (const f of r.files) if (f.status === "skipped-modified" || f.status === "missing") lines.push(`  ${f.file}: ${f.status}${f.reason === undefined ? "" : ` (${f.reason})`}`);
   return lines.join("\n");
@@ -151,7 +152,7 @@ export async function runMigrateCommand(opts: MigrateCommandOptions): Promise<Mi
   } catch (err) {
     if (live.branch === null) throw err;
     const message = err instanceof Error ? err.message : String(err);
-    throw new Error(`${message}\n브랜치 ${live.branch.name}가 만들어져 체크아웃된 상태로 남아 있음(base: ${live.branch.base}) — 변경을 확인한 뒤 직접 정리하세요`);
+    throw new Error(t(`${message}\nBranch ${live.branch.name} was created and is still checked out (base: ${live.branch.base}). Review the changes and clean up yourself`, `${message}\n브랜치 ${live.branch.name}가 만들어져 체크아웃된 상태로 남아 있음(base: ${live.branch.base}) — 변경을 확인한 뒤 직접 정리하세요`));
   }
 }
 
@@ -162,12 +163,12 @@ async function runMigrate(opts: MigrateCommandOptions, live: { branch: { name: s
   let maxFiles: number | undefined;
   if (opts.maxFiles !== undefined) {
     maxFiles = Number(opts.maxFiles);
-    if (!Number.isInteger(maxFiles) || maxFiles < 1) throw new Error(`--max-files는 1 이상의 정수여야 합니다: ${opts.maxFiles}`);
+    if (!Number.isInteger(maxFiles) || maxFiles < 1) throw new Error(t(`--max-files must be an integer of 1 or more: ${opts.maxFiles}`, `--max-files는 1 이상의 정수여야 합니다: ${opts.maxFiles}`));
   }
   const modes = [opts.list === true, opts.revert !== undefined, opts.apply === true].filter(Boolean).length;
-  if (modes > 1) throw new Error("--list, --revert <id>, --apply는 함께 쓸 수 없습니다");
-  if (opts.branch !== undefined && opts.apply !== true) throw new Error("--branch는 --apply와 함께 씁니다");
-  if (opts.withTokens === true && opts.branch === undefined) throw new Error("--with-tokens는 --branch와 함께 씁니다");
+  if (modes > 1) throw new Error(t("--list, --revert <id> and --apply cannot be combined", "--list, --revert <id>, --apply는 함께 쓸 수 없습니다"));
+  if (opts.branch !== undefined && opts.apply !== true) throw new Error(t("--branch goes with --apply", "--branch는 --apply와 함께 씁니다"));
+  if (opts.withTokens === true && opts.branch === undefined) throw new Error(t("--with-tokens goes with --branch", "--with-tokens는 --branch와 함께 씁니다"));
 
   if (opts.renamePrefix === true) return runRenamePrefix(opts, root, live);
 
@@ -228,7 +229,7 @@ async function runMigrate(opts: MigrateCommandOptions, live: { branch: { name: s
   if (plan.files.length === 0) {
     return {
       json: { plan, projected, applied: null, actual: null },
-      text: `${formatPlanSummary(plan, projected, { hint: false })}\n적용할 치환이 없음`,
+      text: t(`${formatPlanSummary(plan, projected, { hint: false })}\nNothing to apply`, `${formatPlanSummary(plan, projected, { hint: false })}\n적용할 치환이 없음`),
     };
   }
 
@@ -246,7 +247,7 @@ async function runMigrate(opts: MigrateCommandOptions, live: { branch: { name: s
         withTokens: opts.withTokens === true,
       },
     );
-    if (!check.ok) throw new Error(`--branch를 쓸 수 없음: ${check.reason}`);
+    if (!check.ok) throw new Error(t(`cannot use --branch: ${check.reason}`, `--branch를 쓸 수 없음: ${check.reason}`));
     tokenCommitFiles = check.include ?? [];
     await createBranch(root, opts.branch);
     live.branch = { name: opts.branch, base: check.base };
@@ -263,7 +264,7 @@ async function runMigrate(opts: MigrateCommandOptions, live: { branch: { name: s
       await abandonBranch(root, branch.base, branch.name);
       live.branch = null;
       // 기록이 없앤 브랜치를 가리키지 않게 한다
-      const note = `적용된 파일이 없어 브랜치 ${branch.name}를 만들지 않음(${branch.base}로 복귀)`;
+      const note = t(`No files were applied, so branch ${branch.name} was not created (back on ${branch.base})`, `적용된 파일이 없어 브랜치 ${branch.name}를 만들지 않음(${branch.base}로 복귀)`);
       const record = await readMigration(root, applied.id);
       if (record !== null) {
         record.branch = null;
@@ -275,7 +276,7 @@ async function runMigrate(opts: MigrateCommandOptions, live: { branch: { name: s
     } else if (failedFiles > 0) {
       // 부분 실패는 커밋하지 않는다: 브랜치와 적용된 변경을 그대로 남기고 사람이 확인한다
       branchLines.push(
-        `일부 파일(${failedFiles}개)을 적용하지 못해 커밋하지 않음 — 브랜치 ${branch.name}에 적용된 변경 ${appliedPaths.length}개 파일이 커밋되지 않은 채 남아 있음. 확인한 뒤 직접 커밋하거나 \`dsmith migrate --revert ${applied.id}\`로 되돌리세요`,
+        t(`Not committed because ${failedFiles} files could not be applied. The changes to ${appliedPaths.length} files remain uncommitted on branch ${branch.name}. Review them, then commit yourself or undo with \`dsmith migrate --revert ${applied.id}\``, `일부 파일(${failedFiles}개)을 적용하지 못해 커밋하지 않음 — 브랜치 ${branch.name}에 적용된 변경 ${appliedPaths.length}개 파일이 커밋되지 않은 채 남아 있음. 확인한 뒤 직접 커밋하거나 \`dsmith migrate --revert ${applied.id}\`로 되돌리세요`),
       );
     } else {
       try {
@@ -286,17 +287,17 @@ async function runMigrate(opts: MigrateCommandOptions, live: { branch: { name: s
           record.branch = branch;
           await writeMigration(root, record);
         }
-        branchLines.push(`브랜치 ${branch.name}에 커밋 ${sha.slice(0, 7)} — PR은 직접 여세요`);
-        if (tokenCommitFiles.length > 0) branchLines.push(`토큰 파일 ${tokenCommitFiles.length}개를 함께 커밋: ${tokenCommitFiles.join(", ")}`);
+        branchLines.push(t(`Committed ${sha.slice(0, 7)} on branch ${branch.name}. Open the PR yourself`, `브랜치 ${branch.name}에 커밋 ${sha.slice(0, 7)} — PR은 직접 여세요`));
+        if (tokenCommitFiles.length > 0) branchLines.push(t(`Also committed ${tokenCommitFiles.length} token files: ${tokenCommitFiles.join(", ")}`, `토큰 파일 ${tokenCommitFiles.length}개를 함께 커밋: ${tokenCommitFiles.join(", ")}`));
       } catch (err) {
         exitCode = 1;
-        branchLines.push(`커밋하지 못함: ${(err as Error).message} — 브랜치 ${branch.name}에 변경이 커밋되지 않은 채 남아 있음`);
+        branchLines.push(t(`Could not commit: ${(err as Error).message}. The changes remain uncommitted on branch ${branch.name}`, `커밋하지 못함: ${(err as Error).message} — 브랜치 ${branch.name}에 변경이 커밋되지 않은 채 남아 있음`));
       }
     }
   }
   const { result: auditAfter } = await runAudit(root);
   const indexAfter = await readIndex(root);
-  if (indexAfter === null) throw new Error("audit 뒤에도 .dsmith/index.json을 읽을 수 없음");
+  if (indexAfter === null) throw new Error(t("cannot read .dsmith/index.json even after audit", "audit 뒤에도 .dsmith/index.json을 읽을 수 없음"));
   const after: AuditNumbers = {
     score: auditAfter.health.score,
     hardcodedShare: auditAfter.health.hardcodedShare,
@@ -307,9 +308,9 @@ async function runMigrate(opts: MigrateCommandOptions, live: { branch: { name: s
 
   const text = [
     formatPlanSummary(plan, projected, { hint: false }),
-    `적용: ${appliedPaths.length}개 파일 · 치환 ${applied.replaced}${componentPart(applied)} (되돌린 파일 ${failedFiles}) → 기록 ${applied.record}`,
-    `실제: 점수 ${before.score} → ${after.score}, 하드코딩 비율 ${pct(before.hardcodedShare)} → ${pct(after.hardcodedShare)}`,
-    `리포트: ${reportRel}`,
+    t(`Applied: ${appliedPaths.length} files · ${applied.replaced} replacements${componentPart(applied)} (rolled back: ${failedFiles}) → record ${applied.record}`, `적용: ${appliedPaths.length}개 파일 · 치환 ${applied.replaced}${componentPart(applied)} (되돌린 파일 ${failedFiles}) → 기록 ${applied.record}`),
+    t(`Actual: score ${before.score} → ${after.score}, hardcoded share ${pct(before.hardcodedShare)} → ${pct(after.hardcodedShare)}`, `실제: 점수 ${before.score} → ${after.score}, 하드코딩 비율 ${pct(before.hardcodedShare)} → ${pct(after.hardcodedShare)}`),
+    t(`Report: ${reportRel}`, `리포트: ${reportRel}`),
     ...branchLines,
   ].join("\n");
   return { json: { plan, projected, applied, actual: { before, after }, branch: branch ?? null }, text, exitCode };

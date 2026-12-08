@@ -13,6 +13,7 @@ import { readDetect } from "@dsmith-dev/detect";
 import { DS_MARKERS, renderAgentsDsSection, type InstalledSurfaces } from "./agents-section.js";
 import { detectInstalledSurfaces } from "./surfaces.js";
 import { buildCatalog } from "./build.js";
+import { t } from "@dsmith-dev/core";
 
 export interface AiOptions {
   root: string;
@@ -56,7 +57,7 @@ async function claudeMdNote(root: string): Promise<string | null> {
       continue;
     }
     if (!text.includes("@AGENTS.md")) {
-      return `Claude Code는 CLAUDE.md가 있으면 AGENTS.md를 읽지 않음 — ${rel}에 \`@AGENTS.md\` 한 줄을 추가하세요`;
+      return t(`Claude Code does not read AGENTS.md when CLAUDE.md exists. Add a line \`@AGENTS.md\` to ${rel}`, `Claude Code는 CLAUDE.md가 있으면 AGENTS.md를 읽지 않음 — ${rel}에 \`@AGENTS.md\` 한 줄을 추가하세요`);
     }
     return null;
   }
@@ -67,7 +68,7 @@ export async function runAi(opts: AiOptions): Promise<AiResult> {
   const root = path.resolve(opts.root);
   const { version } = opts;
   const [index, detect] = await Promise.all([readIndex(root), readDetect(root)]);
-  if (index === null || detect === null) throw new Error("분석 결과(.dsmith/index.json·detect.json)가 없음 — 먼저 `dsmith audit`");
+  if (index === null || detect === null) throw new Error(t("No analysis results (.dsmith/index.json, detect.json). Run `dsmith audit` first", "분석 결과(.dsmith/index.json·detect.json)가 없음 — 먼저 `dsmith audit`"));
 
   const { catalog, warnings } = await buildCatalog({
     root,
@@ -99,11 +100,11 @@ export async function runAi(opts: AiOptions): Promise<AiResult> {
   const npmEmpty = catalog.components.length === 0 && catalog.sources.some((s) => s.origin === "ds-npm");
   if ((opts.from === "init" && catalog.components.length === 0) || npmEmpty) {
     if (npmEmpty) {
-      warnings.push("npm DS의 컴포넌트를 읽지 못함 — 카탈로그와 AGENTS.md DS 섹션을 갱신하지 않음");
-      notes.push("의존성을 설치(node_modules에 DS 패키지가 있게)한 뒤 다시 실행");
+      warnings.push(t("Could not read the components of the npm design system. The catalog and the AGENTS.md DS section were not updated", "npm DS의 컴포넌트를 읽지 못함 — 카탈로그와 AGENTS.md DS 섹션을 갱신하지 않음"));
+      notes.push(t("Install dependencies (so the DS package is in node_modules) and run again", "의존성을 설치(node_modules에 DS 패키지가 있게)한 뒤 다시 실행"));
     } else {
-      warnings.push("init 컴포넌트가 없음 — 카탈로그와 AGENTS.md DS 섹션을 갱신하지 않음");
-      notes.push("`dsmith init --all`(또는 /ds-decide로 결정 후 `dsmith init`)으로 스캐폴드를 만든 뒤 다시 실행");
+      warnings.push(t("No dsmith init components. The catalog and the AGENTS.md DS section were not updated", "init 컴포넌트가 없음 — 카탈로그와 AGENTS.md DS 섹션을 갱신하지 않음"));
+      notes.push(t("Create scaffolds with `dsmith init --all` (or decide with /ds-decide, then run `dsmith init`), then run again", "`dsmith init --all`(또는 /ds-decide로 결정 후 `dsmith init`)으로 스캐폴드를 만든 뒤 다시 실행"));
     }
     return {
       sources: catalog.sources,
@@ -148,7 +149,7 @@ export async function runAi(opts: AiOptions): Promise<AiResult> {
   if (claude !== null) notes.push(claude);
   const total = catalog.stats.components;
   if (total > 0 && total - catalog.stats.propsOk > total / 2) {
-    notes.push("props를 못 읽은 컴포넌트가 많음 — 타입 정의 위치를 확인");
+    notes.push(t("Props could not be read for many components. Check where their type definitions are", "props를 못 읽은 컴포넌트가 많음 — 타입 정의 위치를 확인"));
   }
 
   return {
@@ -172,31 +173,31 @@ export async function runAi(opts: AiOptions): Promise<AiResult> {
 }
 
 const STATUS_LABEL: Record<WriteOutcome["status"], string> = {
-  created: "생성",
-  updated: "갱신",
-  unchanged: "유지",
-  "skipped-modified": "건너뜀",
-  "skipped-unowned": "건너뜀",
-  "skipped-invalid": "건너뜀",
-  "skipped-exists": "건너뜀",
+  created: t("created", "생성"),
+  updated: t("updated", "갱신"),
+  unchanged: t("unchanged", "유지"),
+  "skipped-modified": t("skipped", "건너뜀"),
+  "skipped-unowned": t("skipped", "건너뜀"),
+  "skipped-invalid": t("skipped", "건너뜀"),
+  "skipped-exists": t("skipped", "건너뜀"),
 };
 
 export function formatAiSummary(r: AiResult): string {
   const rate = r.propsExtracted.rate === null ? "-" : `${Math.round(r.propsExtracted.rate * 100)}%`;
   const lines: string[] = [];
   // 쓰지 않은 실행(dry-run, 컴포넌트가 없어 거절한 경우)은 '→ 파일'로 적지 않는다.
-  const dest = r.dryRun ? ` → ${CATALOG_FILE} (dry-run: 쓰지 않음)` : r.catalogFile === null ? " (쓰지 않음)" : ` → ${CATALOG_FILE}`;
-  lines.push(`카탈로그: 컴포넌트 ${r.components} (props 추출 ${rate}) · deprecated ${r.deprecated} · 토큰 ${r.tokens}${dest}`);
+  const dest = r.dryRun ? t(` → ${CATALOG_FILE} (dry-run: not written)`, ` → ${CATALOG_FILE} (dry-run: 쓰지 않음)`) : r.catalogFile === null ? t(" (not written)", " (쓰지 않음)") : ` → ${CATALOG_FILE}`;
+  lines.push(t(`Catalog: ${r.components} components (props extracted: ${rate}) · ${r.deprecated} deprecated · ${r.tokens} tokens${dest}`, `카탈로그: 컴포넌트 ${r.components} (props 추출 ${rate}) · deprecated ${r.deprecated} · 토큰 ${r.tokens}${dest}`));
   for (const o of r.outcomes) {
     const label = STATUS_LABEL[o.status];
     const reason = o.reason === undefined ? "" : `(${o.reason})`;
-    const dry = r.dryRun && (o.status === "created" || o.status === "updated") ? " [쓸 예정]" : "";
-    lines.push(`${o.file}: DS 섹션 ${label}${o.status.startsWith("skipped") ? reason : ""}${dry}`);
+    const dry = r.dryRun && (o.status === "created" || o.status === "updated") ? t(" [would write]", " [쓸 예정]") : "";
+    lines.push(t(`${o.file}: DS section ${label}${o.status.startsWith("skipped") ? reason : ""}${dry}`, `${o.file}: DS 섹션 ${label}${o.status.startsWith("skipped") ? reason : ""}${dry}`));
     if (o.diff !== undefined) lines.push(o.diff.trimEnd());
   }
-  for (const w of r.warnings) lines.push(`경고: ${w}`);
+  for (const w of r.warnings) lines.push(t(`Warning: ${w}`, `경고: ${w}`));
   if (r.notes.length > 0) {
-    lines.push("할 일:");
+    lines.push(t("To do:", "할 일:"));
     for (const n of r.notes) lines.push(`- ${n}`);
   }
   return lines.join("\n");

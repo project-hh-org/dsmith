@@ -1,6 +1,7 @@
 import type { Index } from "../index/indexer.js";
 import { hardcodedColorHexes, isTokenClusterStale, type DecisionCandidate } from "./candidates.js";
 import type { DecisionCard, DecisionOption, DecisionRecord } from "./model.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export interface TokenCardInput {
   candidate: DecisionCandidate;
@@ -65,12 +66,12 @@ export function buildTokenClusterCard(input: TokenCardInput): DecisionCard {
   if (first && (!second || first.option.usageCount > second.option.usageCount)) {
     recommendation = {
       optionId: first.option.id,
-      reason: `사용 수 ${first.option.usageCount}회로 가장 많음`,
+      reason: t(`most used (${first.option.usageCount} uses)`, `사용 수 ${first.option.usageCount}회로 가장 많음`),
       confidence: "medium",
       rule: "usage",
     };
   } else {
-    recommendation = { optionId: first?.option.id ?? "", reason: "근거가 동률 — 사람이 판단", confidence: "low", rule: "tie" };
+    recommendation = { optionId: first?.option.id ?? "", reason: t("evidence is tied; a person should decide", "근거가 동률 — 사람이 판단"), confidence: "low", rule: "tie" };
   }
 
   const card: DecisionCard = {

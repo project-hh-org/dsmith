@@ -23,6 +23,7 @@ import {
 } from "@dsmith-dev/core";
 import type { StyleUsage } from "@dsmith-dev/extractor-api";
 import { BUILTIN_EXTRACTORS } from "./registry.js";
+import { t } from "@dsmith-dev/core";
 
 /**
  * 파일 하나의 분석. 스냅샷·경로 판정은 즉시, 추출은 처음 읽을 때 한 번만 한다 —
@@ -225,5 +226,5 @@ export function analyze(context: Rule.RuleContext): Analysis | null {
 export function withStaleNotice(a: Analysis, message: string): string {
   if (a.stale.length === 0 || a.staleNoticed) return message;
   a.staleNoticed = true;
-  return `[guard.json 낡음: ${a.stale.join(", ")} 변경됨 — dsmith guard init 다시 실행] ${message}`;
+  return t(`[guard.json is stale: ${a.stale.join(", ")} changed. Run dsmith guard init again] ${message}`, `[guard.json 낡음: ${a.stale.join(", ")} 변경됨 — dsmith guard init 다시 실행] ${message}`);
 }

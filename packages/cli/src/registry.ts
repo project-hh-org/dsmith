@@ -6,6 +6,7 @@ import { muiSxExtractor } from "@dsmith-dev/extractor-mui-sx";
 import { reactNativeExtractor } from "@dsmith-dev/extractor-react-native";
 import { styledExtractor } from "@dsmith-dev/extractor-styled";
 import { tailwindExtractor } from "@dsmith-dev/extractor-tailwind";
+import { t } from "@dsmith-dev/core";
 
 /** detect.activeExtractors의 이름 → Extractor. 키는 Extractor.name과 같아야 한다. */
 export const registry: Record<string, () => Extractor> = {
@@ -25,7 +26,7 @@ export function buildExtractors(names: string[]): Extractor[] {
   for (const name of names) {
     const factory = Object.hasOwn(registry, name) ? registry[name] : undefined;
     if (factory === undefined) {
-      process.stderr.write(`경고: 알 수 없는 Extractor "${name}"를 건너뜁니다.\n`);
+      process.stderr.write(t(`Warning: skipping unknown extractor "${name}".\n`, `경고: 알 수 없는 Extractor "${name}"를 건너뜁니다.\n`));
       continue;
     }
     extractors.push(factory());

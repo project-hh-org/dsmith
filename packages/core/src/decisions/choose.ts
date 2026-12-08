@@ -2,6 +2,7 @@ import type { Index } from "../index/indexer.js";
 import { candidatesOf, similarItems } from "./candidates.js";
 import type { DecisionKind, DecisionRecord } from "./model.js";
 import { readDecisions, recordDecision, writeDecisions } from "./store.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export interface ChooseOptions {
   note?: string;
@@ -19,17 +20,17 @@ const ATTR_NAME = /^[A-Za-z_$][\w$-]*$/;
 /** mapping 형식 검사: 빈 키·값 없음, "="는 한 개까지, 한쪽만 "prop=value"면 안 된다. 어기면 Error */
 function checkMapping(mapping: Record<string, string>): void {
   for (const [from, to] of Object.entries(mapping)) {
-    if (from === "" || to === "") throw new Error(`mapping에 빈 키나 값이 있음: "${from}" → "${to}"`);
+    if (from === "" || to === "") throw new Error(t(`mapping has an empty key or value: "${from}" → "${to}"`, `mapping에 빈 키나 값이 있음: "${from}" → "${to}"`));
     for (const side of [from, to]) {
-      if (side.split("=").length > 2) throw new Error(`mapping은 "="를 한 개까지만 쓸 수 있음: "${side}"`);
+      if (side.split("=").length > 2) throw new Error(t(`mapping may contain at most one "=": "${side}"`, `mapping은 "="를 한 개까지만 쓸 수 있음: "${side}"`));
       const [name, value] = side.split("=");
       if (name === "" || (side.includes("=") && (value === undefined || value === ""))) {
-        throw new Error(`mapping 형식은 prop 또는 prop=value: "${side}"`);
+        throw new Error(t(`mapping must be prop or prop=value: "${side}"`, `mapping 형식은 prop 또는 prop=value: "${side}"`));
       }
-      if (!ATTR_NAME.test(name ?? "")) throw new Error(`mapping의 prop 이름은 JSX 속성 이름이어야 함(영문자·_·$로 시작, 영숫자·_·$·- 허용): "${name}"`);
+      if (!ATTR_NAME.test(name ?? "")) throw new Error(t(`mapping prop names must be JSX attribute names (start with a letter, _ or $; then letters, digits, _, $ or -): "${name}"`, `mapping의 prop 이름은 JSX 속성 이름이어야 함(영문자·_·$로 시작, 영숫자·_·$·- 허용): "${name}"`));
     }
     if (from.includes("=") !== to.includes("=")) {
-      throw new Error(`mapping은 양쪽 모두 prop이거나 양쪽 모두 prop=value여야 함: "${from}" → "${to}"`);
+      throw new Error(t(`both sides of a mapping must be prop, or both prop=value: "${from}" → "${to}"`, `mapping은 양쪽 모두 prop이거나 양쪽 모두 prop=value여야 함: "${from}" → "${to}"`));
     }
   }
 }
@@ -57,8 +58,8 @@ export async function chooseDecision(
   const matches = candidatesOf(index, item, opts.kind, file);
   if (matches.length === 0) {
     const similar = similarItems(index, item);
-    const hint = similar.length > 0 ? ` 비슷한 항목: ${similar.join(", ")}` : "";
-    throw new Error(`결정할 항목이 아님: ${item}.${hint}`);
+    const hint = similar.length > 0 ? t(` Similar items: ${similar.join(", ")}`, ` 비슷한 항목: ${similar.join(", ")}`) : "";
+    throw new Error(t(`not a decision item: ${item}.${hint}`, `결정할 항목이 아님: ${item}.${hint}`));
   }
   // token-cluster 선택지는 소문자 hex라 대소문자를 맞춰 받는다(셸에서는 "#3b82f6"처럼 따옴표로 감싼다)
   const optionId =
@@ -68,12 +69,12 @@ export async function chooseDecision(
   const owners = matches.filter((c) => c.optionIds.includes(optionId));
   if (owners.length === 0) {
     const ids = [...new Set(matches.flatMap((c) => c.optionIds))];
-    const hexHint = matches.some((c) => c.kind === "token-cluster") ? ` (hex는 셸에서 따옴표로 감싸세요: --choose "${matches.find((c) => c.kind === "token-cluster")?.optionIds[0] ?? "#3b82f6"}")` : "";
-    throw new Error(`선택지 아님: ${optionIdArg}. 가능: ${ids.join(", ")}${hexHint}`);
+    const hexHint = matches.some((c) => c.kind === "token-cluster") ? t(` (quote hex values in the shell: --choose "${matches.find((c) => c.kind === "token-cluster")?.optionIds[0] ?? "#3b82f6"}")`, ` (hex는 셸에서 따옴표로 감싸세요: --choose "${matches.find((c) => c.kind === "token-cluster")?.optionIds[0] ?? "#3b82f6"}")`) : "";
+    throw new Error(t(`not an option: ${optionIdArg}. Options: ${ids.join(", ")}${hexHint}`, `선택지 아님: ${optionIdArg}. 가능: ${ids.join(", ")}${hexHint}`));
   }
   const [candidate] = owners;
   if (owners.length > 1 || candidate === undefined) {
-    throw new Error(`종류가 모호함: ${item}의 ${optionId}는 ${owners.map((c) => c.kind).join(", ")} 모두에 있습니다. kind를 지정하세요`);
+    throw new Error(t(`ambiguous kind: option ${optionId} of ${item} exists in ${owners.map((c) => c.kind).join(", ")}. Pass a kind`, `종류가 모호함: ${item}의 ${optionId}는 ${owners.map((c) => c.kind).join(", ")} 모두에 있습니다. kind를 지정하세요`));
   }
 
   const existing = file.items.find((r) => r.item === candidate.item && r.kind === candidate.kind);

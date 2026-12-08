@@ -5,6 +5,7 @@ import { isRatedUsage } from "../model/style-usage.js";
 import { tokenCategoryOf } from "../tokens/category.js";
 import { COVERAGE_PROPERTIES, bestReplacement } from "../tokens/draft.js";
 import type { DsComponentRef, Finding, RuleContext, RuleId } from "./model.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 const RULE_ORDER: Record<RuleId, number> = { "no-hardcoded-style": 0, "prefer-ds-component": 1, "no-deprecated-component": 2 };
 const DEPRECATED_MAX = 80;
@@ -45,10 +46,10 @@ function styleFindings(file: string, usages: StyleUsage[], ctx: RuleContext): Fi
       line: u.line,
       column: u.column,
       message: !eligible
-        ? `하드코딩 ${u.property} ${u.raw} — 토큰 치환 대상 아님`
+        ? t(`hardcoded ${u.property} ${u.raw}: not a token target`, `하드코딩 ${u.property} ${u.raw} — 토큰 치환 대상 아님`)
         : replacement === null
-          ? `하드코딩 ${u.property} ${u.raw} — 가까운 토큰 없음`
-          : `하드코딩 ${u.property} ${u.raw} — 토큰 ${replacement.token}(${replacement.value}) 사용`,
+          ? t(`hardcoded ${u.property} ${u.raw}: no close token`, `하드코딩 ${u.property} ${u.raw} — 가까운 토큰 없음`)
+          : t(`hardcoded ${u.property} ${u.raw}: use token ${replacement.token} (${replacement.value})`, `하드코딩 ${u.property} ${u.raw} — 토큰 ${replacement.token}(${replacement.value}) 사용`),
       usageIndex,
       style: { property: u.property, raw: u.raw, extractor: u.extractor, category, eligible, replacement },
     });
@@ -71,7 +72,7 @@ function componentFindings(file: string, components: ComponentUsage[], ctx: Rule
           file,
           line: c.line,
           column: 0,
-          message: `${dsName}은 deprecated: ${firstLine(dep.deprecated)}`,
+          message: t(`${dsName} is deprecated: ${firstLine(dep.deprecated)}`, `${dsName}은 deprecated: ${firstLine(dep.deprecated)}`),
           component: { name: c.name, module: c.module, deprecated: dep.deprecated },
         });
       }
@@ -96,7 +97,7 @@ function componentFindings(file: string, components: ComponentUsage[], ctx: Rule
         file,
         line: c.line,
         column: 0,
-        message: `${dsName}은 DS 컴포넌트(${preferModule})를 쓰세요`,
+        message: t(`use the DS component (${preferModule}) instead of ${dsName}`, `${dsName}은 DS 컴포넌트(${preferModule})를 쓰세요`),
         component: { name: c.name, module: c.module, preferModule },
       });
     }

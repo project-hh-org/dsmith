@@ -3,6 +3,7 @@ import { stringify } from "yaml";
 import type { CommandSource } from "../commands.js";
 import type { AiTool } from "../detect-tools.js";
 import type { McpLaunch } from "../mcp-launch.js";
+import { t } from "@dsmith-dev/core";
 
 export interface RenderContext {
   /** 레포 루트(절대 경로) */
@@ -66,7 +67,7 @@ export interface Renderer {
 }
 
 export const MANAGED_NOTICE =
-  "dsmith install이 관리하는 파일입니다. 직접 고치면 다음 install이 덮어쓰지 않습니다(--force로 덮어씀).";
+  "Managed by dsmith install. If you edit this file, the next install leaves it alone (--force overwrites it).";
 
 export const MD_MARKERS = { start: "<!-- dsmith:start -->", end: "<!-- dsmith:end -->" } as const;
 export const TOML_MARKERS = { start: "# dsmith:start", end: "# dsmith:end" } as const;
@@ -110,6 +111,6 @@ export function mcpJsonWrite(file: string, entry: Record<string, unknown>): Plan
  */
 export function unsupportedGlobal(tool: AiTool, ctx: RenderContext): RenderOutput {
   const flag = ctx.devMcpCommand === undefined ? "" : ` --mcp-command "${ctx.devMcpCommand}"`;
-  const hint = cliText(`레포에서 \`${DEFAULT_CLI} install --tool ${tool} --mcp --skills${flag}\`를 실행하세요.`, ctx.cli);
-  return { writes: [], notes: [`${tool}: --global을 지원하지 않습니다. ${hint}`] };
+  const hint = cliText(t(`Run \`${DEFAULT_CLI} install --tool ${tool} --mcp --skills${flag}\` in the repo.`, `레포에서 \`${DEFAULT_CLI} install --tool ${tool} --mcp --skills${flag}\`를 실행하세요.`), ctx.cli);
+  return { writes: [], notes: [t(`${tool}: --global is not supported. ${hint}`, `${tool}: --global을 지원하지 않습니다. ${hint}`)] };
 }

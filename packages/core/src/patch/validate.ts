@@ -1,5 +1,6 @@
 import { parseCssDeclarations } from "../parse/css-text.js";
 import { parseTsx } from "../parse/tsx.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export type EditCheck = { ok: true } | { ok: false; reason: string };
 
@@ -55,13 +56,13 @@ export function validateEdit(file: string, before: string, after: string): EditC
   if (SCRIPT_FILE.test(file)) {
     const b = parseErrorCodes(before, file);
     const a = parseErrorCodes(after, file);
-    if (a === null) return { ok: false, reason: "편집 뒤 파일을 파싱할 수 없음" };
+    if (a === null) return { ok: false, reason: t("cannot parse the file after editing", "편집 뒤 파일을 파싱할 수 없음") };
     // after의 오류 종류 다중집합이 before의 부분집합이어야 한다(오류 하나를 고치고 다른 하나를 만드는 교체도 거른다)
     const left = new Map<string, number>();
     for (const code of b ?? []) left.set(code, (left.get(code) ?? 0) + 1);
     for (const code of a) {
       const n = left.get(code) ?? 0;
-      if (n === 0) return { ok: false, reason: `편집 뒤 새 구문 오류가 생김 (${code})` };
+      if (n === 0) return { ok: false, reason: t(`editing introduced a new syntax error (${code})`, `편집 뒤 새 구문 오류가 생김 (${code})`) };
       left.set(code, n - 1);
     }
     return { ok: true };
@@ -70,11 +71,11 @@ export function validateEdit(file: string, before: string, after: string): EditC
     const scss = /\.scss$/i.test(file);
     const beforeDecls = parseCssDeclarations(before, 0, { lineComments: scss }).length;
     const afterDecls = parseCssDeclarations(after, 0, { lineComments: scss }).length;
-    if (beforeDecls !== afterDecls) return { ok: false, reason: `선언 수가 달라짐 (${beforeDecls} → ${afterDecls})` };
+    if (beforeDecls !== afterDecls) return { ok: false, reason: t(`declaration count changed (${beforeDecls} → ${afterDecls})`, `선언 수가 달라짐 (${beforeDecls} → ${afterDecls})`) };
     const b = balance(before, scss);
     const a = balance(after, scss);
-    if (a.braces !== b.braces || a.parens !== b.parens) return { ok: false, reason: "괄호 균형이 달라짐" };
+    if (a.braces !== b.braces || a.parens !== b.parens) return { ok: false, reason: t("bracket balance changed", "괄호 균형이 달라짐") };
     return { ok: true };
   }
-  return { ok: false, reason: "검증할 수 없는 파일 형식" };
+  return { ok: false, reason: t("file type cannot be checked", "검증할 수 없는 파일 형식") };
 }

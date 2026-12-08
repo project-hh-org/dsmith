@@ -242,7 +242,7 @@ describe("migrate --rename-prefix --apply --branch", { timeout: 60_000 }, () => 
     expect(out.exitCode).toBe(0);
     expect(git(root, "branch", "--show-current").trim()).toBe("ds/rename-prefix");
     expect(git(root, "rev-list", "--count", "main..HEAD").trim()).toBe("1");
-    expect(git(root, "log", "-1", "--format=%s").trim()).toBe("refactor: 토큰 CSS 변수에 --ds- 접두 (dsmith migrate --rename-prefix)");
+    expect(git(root, "log", "-1", "--format=%s").trim()).toBe("refactor: add the --ds- prefix to token CSS variables (dsmith migrate --rename-prefix)");
     const files = git(root, "show", "--name-only", "--format=", "HEAD").split("\n").filter((l) => l !== "");
     expect(files).toEqual(expect.arrayContaining(["src/rn/a.css", "src/rn/b.tsx", "design-system/tokens.css", "design-system/tokens.json", "design-system/tailwind.preset.ts"]));
     expect(files.some((f) => f.startsWith(".dsmith/"))).toBe(false);

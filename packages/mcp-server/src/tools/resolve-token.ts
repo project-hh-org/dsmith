@@ -11,6 +11,7 @@ import {
 } from "@dsmith-dev/core";
 import { cssVarRef, jsTokenExpression, type StyleProperty, type StyleUsage } from "@dsmith-dev/extractor-api";
 import { tokenSourceKind, type Workspace } from "../workspace.js";
+import { t } from "@dsmith-dev/core";
 
 export interface ResolveTokenInput {
   raw: string;
@@ -75,8 +76,8 @@ function inputEcho(raw: string, property: string | undefined): ResolveTokenOutpu
 
 function mismatchHint(kind: "color" | "length", property: string, category: string): string {
   return kind === "color"
-    ? `색 값은 ${category} 토큰과 비교할 수 없음(property: ${property}). property를 빼거나 색 속성(color, background-color …)을 지정`
-    : `길이 값은 색 토큰과 비교할 수 없음(property: ${property}). property를 빼거나 길이 속성(padding, border-radius …)을 지정`;
+    ? t(`A color value cannot be compared with ${category} tokens (property: ${property}). Drop property or pass a color property (color, background-color …)`, `색 값은 ${category} 토큰과 비교할 수 없음(property: ${property}). property를 빼거나 색 속성(color, background-color …)을 지정`)
+    : t(`A length value cannot be compared with color tokens (property: ${property}). Drop property or pass a length property (padding, border-radius …)`, `길이 값은 색 토큰과 비교할 수 없음(property: ${property}). property를 빼거나 길이 속성(padding, border-radius …)을 지정`);
 }
 
 /**
@@ -146,6 +147,6 @@ export function resolveToken(ws: Workspace, input: ResolveTokenInput): ResolveTo
   }
   const color = normalizeColor(raw);
   const px = color === null ? normalizeLength(raw) : null;
-  if (color === null && px === null) throw new Error(`값을 해석할 수 없음: ${clip(raw, ERROR_RAW_CHARS)}`);
+  if (color === null && px === null) throw new Error(t(`Cannot parse value: ${clip(raw, ERROR_RAW_CHARS)}`, `값을 해석할 수 없음: ${clip(raw, ERROR_RAW_CHARS)}`));
   return resolveNormalized(ws, color ?? { kind: "length", px: px ?? 0 }, { raw, property: input.property });
 }

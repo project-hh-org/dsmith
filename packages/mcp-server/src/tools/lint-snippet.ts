@@ -3,6 +3,7 @@ import { DEFAULT_GUARD_POLICY, evaluateFile, extractFileStyles, extractorMatcher
 import type { Extractor, StyleProperty, StyleUsage } from "@dsmith-dev/extractor-api";
 import type { Workspace } from "../workspace.js";
 import { resolveNormalized } from "./resolve-token.js";
+import { t } from "@dsmith-dev/core";
 
 export interface LintSnippetInput {
   code: string;
@@ -33,7 +34,7 @@ export interface LintSnippetOutput {
 
 const DEFAULT_FILE = "snippet.tsx";
 export const SUPPORTED_FILES = ".tsx/.jsx/.ts/.js/.css/.scss";
-export const FILENAME_HINT = "filename을 지정하세요 (예: styles.css, Button.tsx)";
+export const FILENAME_HINT = t("Pass a filename (e.g. styles.css, Button.tsx)", "filename을 지정하세요 (예: styles.css, Button.tsx)");
 
 /** JSX 태그나 JS/TS 선언·모듈 문장이 보이는가(스타일 없는 코드가 조용한 것은 정상이다) */
 function looksLikeScript(code: string): boolean {
@@ -78,7 +79,7 @@ export function lintSnippet(ws: Workspace, extractors: Extractor[], input: LintS
   const file = virtualFile(ws.root, input.filename);
   const matchers = matchersOf(extractors);
   if (!matchers.some((m) => m.matches(file))) {
-    throw new Error(`검사할 Extractor 없음: ${file} (지원: ${SUPPORTED_FILES})`);
+    throw new Error(t(`No extractor can check ${file} (supported: ${SUPPORTED_FILES})`, `검사할 Extractor 없음: ${file} (지원: ${SUPPORTED_FILES})`));
   }
   const { styles, extractorsRun } = extractFileStyles({ root: ws.root, file, code: input.code }, matchers, ws.resolveRef === undefined ? {} : { resolveRef: ws.resolveRef });
 

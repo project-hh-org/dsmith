@@ -42,9 +42,9 @@ describe("renderAgentsDsSection", () => {
     };
     const text = renderAgentsDsSection(catalog, [], undefined, [{ file: "src/theme.ts", exports: ["colors", "spacing", "radius", "typography"] }]);
     expect(text).toContain(
-      "- 토큰: `src/theme.ts`의 JS 객체 `colors`·`spacing`·`radius`·`typography` — 스타일 값은 이 객체를 import해 참조(예 `colors.<이름>`), hex·숫자 직접 쓰지 않음",
+      "- Tokens: JS objects `colors`, `spacing`, `radius`, `typography` in `src/theme.ts`. Import these objects and reference style values from them (e.g. `colors.<name>`); do not write hex values or raw numbers",
     );
-    expect(text).not.toContain("토큰 파일:");
+    expect(text).not.toContain("Token files:");
   });
 
   it("컴포넌트 200개 합성 카탈로그도 80줄 이하 — 상위 20만, deprecated 10개까지", () => {
@@ -66,22 +66,22 @@ describe("renderAgentsDsSection", () => {
     };
     const text = renderAgentsDsSection(catalog, components.map((c) => c.name).reverse());
     expect(text.split("\n").length).toBeLessThanOrEqual(SECTION_MAX_LINES);
-    expect(text).toContain("상위 20: C199, C198");
+    expect(text).toContain("top 20 by usage: C199, C198");
     expect(text).not.toContain("C179,");
-    expect(text).toContain("외 20개");
+    expect(text).toContain("and 20 more");
     expect(text).not.toContain("<!--");
-    expect(text).toContain("토큰 파일: 없음");
+    expect(text).toContain("Token files: none");
   });
 
   const EMPTY: Catalog = { version: 1, dsmith: "x", sources: [], components: [], tokens: [], stats: { components: 0, propsOk: 0, deprecated: 0, tokens: 0 } };
-  const rules = (text: string): string => text.slice(text.indexOf("### 규칙"));
+  const rules = (text: string): string => text.slice(text.indexOf("### Rules"));
 
   it("MCP가 등록되면 도구 이름 6개가 본문에 있다", () => {
     const text = renderAgentsDsSection(EMPTY, [], { mcp: true, skills: false });
     expect(MCP_TOOL_NAMES_IN_SECTION).toHaveLength(6);
     for (const n of MCP_TOOL_NAMES_IN_SECTION) expect(text).toContain(n);
     expect(text).toContain("`resolve_token`");
-    expect(text).toContain("`search_component`·`get_component`");
+    expect(text).toContain("`search_component` and `get_component`");
     expect(text).toContain("MCP `lint_snippet`");
     // 슬래시 명령은 설치되지 않았다
     expect(text).not.toContain("/ds-check");
@@ -90,7 +90,7 @@ describe("renderAgentsDsSection", () => {
 
   it("MCP와 슬래시 명령이 모두 설치되면 /ds-check도 안내한다", () => {
     const text = renderAgentsDsSection(EMPTY, [], { mcp: true, skills: true });
-    expect(text).toContain("`/ds-check`(또는 MCP `lint_snippet`)");
+    expect(text).toContain("`/ds-check` (or MCP `lint_snippet`)");
   });
 
   it("기본(아무것도 설치 안 함)에는 MCP 도구·슬래시 명령 이름이 없고 토큰 파일·카탈로그를 가리킨다", () => {
@@ -98,7 +98,7 @@ describe("renderAgentsDsSection", () => {
       const text = renderAgentsDsSection(EMPTY, [], surfaces);
       for (const n of MCP_TOOL_NAMES_IN_SECTION) expect(text, n).not.toContain(n);
       expect(text).not.toMatch(/\/ds-|MCP|npx dsmith install/);
-      expect(rules(text)).toContain("토큰 파일에서 가장 가까운 토큰");
+      expect(rules(text)).toContain("closest token in the token files");
       expect(text).toContain(".dsmith/catalog.json");
     }
   });
@@ -127,17 +127,17 @@ describe("renderAgentsDsSection: 골격 컴포넌트", () => {
       },
       ["Header", "Badge", "Card"],
     );
-    expect(text).toContain("- 컴포넌트 1개(props 추출 1) — 많이 쓰는 순: Badge\n");
-    expect(text).toContain("- 골격(구현 전) — 새 UI에 쓰지 말 것: Header, Card\n");
+    expect(text).toContain("- Components: 1 (props extracted: 1), by usage: Badge\n");
+    expect(text).toContain("- Scaffolds (not implemented yet), do not use in new UI: Header, Card\n");
   });
 
   it("같은 이름의 실제 구현이 있으면 골격 줄에 올리지 않고, 골격만 있으면 컴포넌트 0개", () => {
     const base = { version: 1 as const, dsmith: "x", sources: [], tokens: [], stats: { components: 2, propsOk: 0, deprecated: 0, tokens: 0 } };
     const both = renderAgentsDsSection({ ...base, components: [comp("Header"), comp("Header", { module: "other/Header", status: "scaffold" })] }, []);
-    expect(both).not.toContain("골격(구현 전)");
+    expect(both).not.toContain("Scaffolds (not implemented yet)");
     const only = renderAgentsDsSection({ ...base, components: [comp("Header", { status: "scaffold" })] }, []);
-    expect(only).toContain("- 컴포넌트 0개\n");
-    expect(only).toContain("새 UI에 쓰지 말 것: Header");
+    expect(only).toContain("- Components: 0\n");
+    expect(only).toContain("do not use in new UI: Header");
   });
 });
 
@@ -156,13 +156,13 @@ describe("renderAgentsDsSection: 토큰 파일 줄", () => {
 
   it("tokens.css가 이미 토큰 파일로 적혀 있으면 CSS 변수로 다시 적지 않는다", () => {
     const text = renderAgentsDsSection(catalogOf(["design-system/tokens.css"]), []);
-    expect(text).toContain("- 토큰 파일: `design-system/tokens.css` (토큰 1개)\n");
-    expect(text).not.toContain("CSS 변수");
+    expect(text).toContain("- Token files: `design-system/tokens.css` (tokens: 1)\n");
+    expect(text).not.toContain("CSS variables");
   });
 
   it("토큰 파일이 tokens.json이면 CSS 변수로 tokens.css를 안내한다", () => {
     const text = renderAgentsDsSection(catalogOf(["design-system/tokens.json"]), []);
-    expect(text).toContain("- 토큰 파일: `design-system/tokens.json` (토큰 1개) · CSS 변수: `design-system/tokens.css`\n");
+    expect(text).toContain("- Token files: `design-system/tokens.json` (tokens: 1) · CSS variables: `design-system/tokens.css`\n");
   });
 });
 
@@ -175,7 +175,7 @@ describe("renderAgentsDsSection: deprecated 안내 자르기", () => {
     tokens: [],
     stats: { components: 1, propsOk: 0, deprecated: 1, tokens: 0 },
   });
-  const line = (text: string): string => text.split("\n").find((l) => l.startsWith("- 쓰지 말 것")) ?? "";
+  const line = (text: string): string => text.split("\n").find((l) => l.startsWith("- Do not use")) ?? "";
 
   it("80자 경계가 마크다운 링크 안이면 링크 앞에서 자른다", () => {
     const note = `${"가".repeat(60)} 자세한 내용은 [마이그레이션 가이드 문서](https://example.com/docs/migration/button) 참고`;

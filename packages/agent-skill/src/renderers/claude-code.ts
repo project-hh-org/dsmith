@@ -12,6 +12,7 @@ import path from "node:path";
 import type { PlannedWrite } from "@dsmith-dev/core";
 import type { CommandSource } from "../commands.js";
 import { launchLine, mcpJsonWrite, mcpServerEntry, skillMarkdown, surfaces, withCli, type RenderContext, type Renderer, type RenderOutput } from "./shared.js";
+import { t } from "@dsmith-dev/core";
 
 export const claudeCodeRenderer: Renderer = {
   tool: "claude-code",
@@ -40,10 +41,10 @@ export const claudeCodeRenderer: Renderer = {
       // 사용자 범위 MCP는 ~/.claude.json에 들어가고 그 파일 규약은 확인하지 않았다 — CLI에 맡긴다.
       return {
         writes,
-        notes: [`MCP는 직접 등록하세요: claude mcp add --scope user dsmith -- ${launchLine(ctx.mcp)}`],
+        notes: [t(`Register the MCP server yourself: claude mcp add --scope user dsmith -- ${launchLine(ctx.mcp)}`, `MCP는 직접 등록하세요: claude mcp add --scope user dsmith -- ${launchLine(ctx.mcp)}`)],
       };
     }
     writes.push(mcpJsonWrite(path.join(ctx.root, ".mcp.json"), mcpServerEntry(ctx.mcp)));
-    return { writes, notes: ["Claude Code는 프로젝트 .mcp.json 서버를 처음 쓸 때 승인을 묻습니다. 승인하세요."] };
+    return { writes, notes: [t("Claude Code asks for approval the first time it uses a project .mcp.json server. Approve it.", "Claude Code는 프로젝트 .mcp.json 서버를 처음 쓸 때 승인을 묻습니다. 승인하세요.")] };
   },
 };

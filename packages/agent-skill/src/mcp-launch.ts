@@ -1,3 +1,4 @@
+import { t } from "@dsmith-dev/core";
 /** AI 도구가 MCP 서버를 띄울 때 쓰는 실행 명령. */
 export interface McpLaunch {
   command: string;
@@ -11,7 +12,7 @@ export interface McpLaunch {
  */
 export function defaultMcpLaunch(version: string): McpLaunch {
   const m = /^(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/.exec(version);
-  if (m === null) throw new Error(`dsmith 버전 형식이 아님: ${JSON.stringify(version)}`);
+  if (m === null) throw new Error(t(`not a dsmith version: ${JSON.stringify(version)}`, `dsmith 버전 형식이 아님: ${JSON.stringify(version)}`));
   const [, major = "", minor = "", patch = "", prerelease] = m;
   const spec =
     prerelease !== undefined ? `${major}.${minor}.${patch}${prerelease}` : Number(major) >= 1 ? major : `0.${minor}`;
@@ -26,7 +27,7 @@ export function defaultMcpLaunch(version: string): McpLaunch {
 export function parseMcpCommand(value: string): McpLaunch {
   const tokens = value.trim().split(/\s+/);
   const [command, ...rest] = tokens;
-  if (command === undefined || command === "") throw new Error("--mcp-command 값이 비어 있음");
+  if (command === undefined || command === "") throw new Error(t("--mcp-command is empty", "--mcp-command 값이 비어 있음"));
   if (rest.at(-1) === "mcp") rest.pop();
   return { command, args: [...rest, "mcp"] };
 }

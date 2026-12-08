@@ -50,8 +50,8 @@ function repo(identity: boolean): string {
 
 describe("commitMessage", () => {
   it("토큰만 / 컴포넌트 포함", () => {
-    expect(commitMessage(12, 0)).toBe("chore(ds): 하드코딩 12건을 토큰으로 치환 (dsmith migrate)");
-    expect(commitMessage(12, 3)).toBe("chore(ds): 하드코딩 12건을 토큰으로, 컴포넌트 import 3건을 DS로 치환 (dsmith migrate)");
+    expect(commitMessage(12, 0)).toBe("chore(ds): replace 12 hardcoded values with tokens (dsmith migrate)");
+    expect(commitMessage(12, 3)).toBe("chore(ds): replace 12 hardcoded values with tokens and 3 component imports with the DS (dsmith migrate)");
   });
 });
 
@@ -74,7 +74,7 @@ describe("checkBranch / createBranch / commitFiles", () => {
     expect(sha).toMatch(/^[0-9a-f]{40}$/);
     expect(git(root, "rev-parse", "HEAD").trim()).toBe(sha);
     expect(git(root, "log", "-1", "--format=%s%n%an <%ae>").trim()).toBe(
-      "chore(ds): 하드코딩 1건을 토큰으로 치환 (dsmith migrate)\nRepo Author <repo@example.com>",
+      "chore(ds): replace 1 hardcoded values with tokens (dsmith migrate)\nRepo Author <repo@example.com>",
     );
     expect(git(root, "show", "--name-only", "--format=", "HEAD").trim()).toBe("a.ts");
     expect(git(root, "status", "--porcelain").split("\n").filter(Boolean).sort()).toEqual(["?? .dsmith/", "M  b.ts"]);

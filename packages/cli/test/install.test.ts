@@ -157,7 +157,7 @@ describe("runInstall: 사용자 수정 보존", () => {
     const text = read(root, "AGENTS.md");
     expect(text.startsWith("# 우리 팀 규칙\n\n- 커밋은 작게\n")).toBe(true);
 
-    const edited = text.replace("## dsmith (디자인 시스템 도구)", "## dsmith (직접 고침)");
+    const edited = text.replace("## dsmith (design system tool)", "## dsmith (직접 고침)");
     expect(edited).not.toBe(text);
     write(root, "AGENTS.md", edited);
     const second = await install({ tools: ["agents-md"] });

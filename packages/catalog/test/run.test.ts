@@ -60,7 +60,7 @@ describe("runAi: with-ds-app", () => {
     fs.writeFileSync(path.join(root, ".claude", "skills", "ds", "SKILL.md"), "x\n");
     fs.writeFileSync(path.join(root, ".dsmith", "install.json"), JSON.stringify({ version: 1, tool: "install", dsmith: "0.2.0", entries: { ".claude/skills/ds/SKILL.md": { sha256: "x" } } }));
     await runAi({ root, version: VERSION });
-    expect(read(root, "AGENTS.md")).toContain("`/ds-check`(또는 MCP `lint_snippet`)");
+    expect(read(root, "AGENTS.md")).toContain("`/ds-check` (or MCP `lint_snippet`)");
 
     // 다른 이름의 서버만 있으면 dsmith MCP가 아니다
     fs.writeFileSync(path.join(root, ".mcp.json"), JSON.stringify({ mcpServers: { other: { command: "x" } } }));
@@ -106,7 +106,7 @@ describe("runAi: with-ds-app", () => {
   it("사용자가 DS 블록을 고치면 skipped-modified, --force면 updated", async () => {
     const root = await withDsApp();
     await runAi({ root, version: VERSION });
-    const edited = read(root, "AGENTS.md").replace("### 규칙", "### 규칙 (내가 고침)");
+    const edited = read(root, "AGENTS.md").replace("### Rules", "### Rules (내가 고침)");
     fs.writeFileSync(path.join(root, "AGENTS.md"), edited);
 
     const skipped = await runAi({ root, version: VERSION });
@@ -231,7 +231,7 @@ describe("runAi: 보강 (fix round 1)", () => {
     for (const f of fs.readdirSync(dir)) fs.appendFileSync(path.join(dir, f), "// 구현함\n");
     await runAi({ root, version: VERSION });
     const agents = read(root, "AGENTS.md");
-    const line = agents.split("\n").find((l) => l.startsWith("- 컴포넌트")) ?? "";
+    const line = agents.split("\n").find((l) => l.startsWith("- Components")) ?? "";
     // 인덱스 사용 수는 Button(6) > Badge(…)이고 사전순은 Badge < Button이다 — 사용 수가 반영돼야 Button이 앞
     expect(line.indexOf("Button")).toBeGreaterThan(-1);
     expect(line.indexOf("Button")).toBeLessThan(line.indexOf("Badge"));
@@ -244,7 +244,7 @@ describe("runAi: 보강 (fix round 1)", () => {
     await runAi({ root, version: VERSION });
     const agents = read(root, "AGENTS.md");
     expect(agents).toContain("`design-system/tokens.json`");
-    expect(agents).toContain("CSS 변수: `design-system/tokens.css`");
+    expect(agents).toContain("CSS variables: `design-system/tokens.css`");
   });
 
   it("npm DS 섹션에는 '토큰 파일: 없음 — init' 문구가 없다", async () => {
@@ -312,8 +312,8 @@ describe("runAi: 골격 표시", () => {
     expect(rest.length).toBeGreaterThan(0);
     for (const s of rest) expect(catalog.components.find((c) => c.name === s.name)?.status, s.name).toBe("scaffold");
     const agents = read(root, "AGENTS.md");
-    expect(agents).toContain("- 골격(구현 전) — 새 UI에 쓰지 말 것:");
-    const scaffoldLine = agents.split("\n").find((l) => l.startsWith("- 골격")) ?? "";
+    expect(agents).toContain("- Scaffolds (not implemented yet), do not use in new UI:");
+    const scaffoldLine = agents.split("\n").find((l) => l.startsWith("- Scaffolds")) ?? "";
     expect(scaffoldLine).not.toContain(edited.name);
     for (const s of rest) expect(scaffoldLine).toContain(s.name);
   });

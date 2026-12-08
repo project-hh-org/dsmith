@@ -20,6 +20,7 @@ import {
 } from "./detect-styling.js";
 import { loadSources, readDependencyNames, readDependencyRanges } from "./fs-utils.js";
 import { readDetect, writeDetect } from "./store.js";
+import { t } from "@dsmith-dev/core";
 
 export type { DsDetection } from "./detect-ds.js";
 export type { JsThemeDetection } from "./detect-js-themes.js";
@@ -75,7 +76,7 @@ function checkOverrides(overrides: DetectOverrides | undefined): void {
   const exclude: unknown = overrides?.exclude;
   if (exclude === undefined) return;
   if (!Array.isArray(exclude) || !exclude.every((g) => typeof g === "string" && g !== "")) {
-    throw new Error(`.dsmith/detect.json: overrides.exclude는 glob 문자열 배열이어야 합니다: ${JSON.stringify(exclude)}`);
+    throw new Error(t(`.dsmith/detect.json: overrides.exclude must be an array of glob strings: ${JSON.stringify(exclude)}`, `.dsmith/detect.json: overrides.exclude는 glob 문자열 배열이어야 합니다: ${JSON.stringify(exclude)}`));
   }
 }
 

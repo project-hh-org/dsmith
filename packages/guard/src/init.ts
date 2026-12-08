@@ -22,6 +22,7 @@ import {
 } from "./eslint-config.js";
 import { buildGuardSnapshot } from "./snapshot.js";
 import { WORKFLOW_FILE, renderWorkflow } from "./workflow.js";
+import { t } from "@dsmith-dev/core";
 
 export interface GuardInitOptions {
   root: string;
@@ -121,9 +122,9 @@ export async function runGuardInit(opts: GuardInitOptions): Promise<GuardInitRes
     } catch (err) {
       // 사람이 고친 policy가 들어 있을 수 있다 — --force 없이는 기본값으로 덮어쓰지 않는다
       if (opts.force !== true) {
-        throw new Error(`기존 ${GUARD_FILE}을 읽을 수 없어 중단합니다(policy를 기본값으로 되돌리지 않으려고): ${(err as Error).message} — 파일을 고치거나 --force로 새로 만드세요`);
+        throw new Error(t(`Stopped: cannot read the existing ${GUARD_FILE} (stopping so the policy is not reset to defaults): ${(err as Error).message}. Fix the file, or recreate it with --force`, `기존 ${GUARD_FILE}을 읽을 수 없어 중단합니다(policy를 기본값으로 되돌리지 않으려고): ${(err as Error).message} — 파일을 고치거나 --force로 새로 만드세요`));
       }
-      notes.push(`기존 ${GUARD_FILE}을 읽을 수 없어 --force로 새로 만듭니다(policy는 기본값): ${(err as Error).message}`);
+      notes.push(t(`Cannot read the existing ${GUARD_FILE}; recreating it because of --force (policy reset to defaults): ${(err as Error).message}`, `기존 ${GUARD_FILE}을 읽을 수 없어 --force로 새로 만듭니다(policy는 기본값): ${(err as Error).message}`));
     }
   }
   const snapshot = await buildGuardSnapshot({ root, detect: opts.detect, version: opts.version, existing });
@@ -187,28 +188,28 @@ export async function runGuardInit(opts: GuardInitOptions): Promise<GuardInitRes
   if (!dryRun) await writeGuardSnapshot(root, snapshot);
 
   if (opts.version === "0.0.0" && (plan.status === "insert" || plan.status === "present" || opts.ci === "github")) {
-    notes.push("dsmith 버전을 알 수 없어(0.0.0) 워크플로·devDependency가 latest를 가리킵니다 — 버전을 고정하세요");
+    notes.push(t("The dsmith version is unknown (0.0.0), so the workflow and devDependency point at latest. Pin a version", "dsmith 버전을 알 수 없어(0.0.0) 워크플로·devDependency가 latest를 가리킵니다 — 버전을 고정하세요"));
   }
-  notes.push(`${GUARD_FILE}을 커밋해야 CI·ESLint가 같은 기준을 씁니다`);
-  notes.push("ESLint 규칙은 JS/TS만 검사합니다. CSS·SCSS는 guard --ci가 검사합니다");
-  notes.push(`${GUARD_FILE}이 없거나 깨지면 ESLint 규칙은 조용히 통과합니다`);
-  notes.push(`eslint --cache를 쓰면 ${GUARD_FILE}을 바꾼 뒤 첫 실행은 캐시 없이(--no-cache) 돌리세요`);
+  notes.push(t(`Commit ${GUARD_FILE} so CI and ESLint use the same baseline`, `${GUARD_FILE}을 커밋해야 CI·ESLint가 같은 기준을 씁니다`));
+  notes.push(t("The ESLint rules check JS/TS only. guard --ci checks CSS and SCSS", "ESLint 규칙은 JS/TS만 검사합니다. CSS·SCSS는 guard --ci가 검사합니다"));
+  notes.push(t(`If ${GUARD_FILE} is missing or broken, the ESLint rules pass silently`, `${GUARD_FILE}이 없거나 깨지면 ESLint 규칙은 조용히 통과합니다`));
+  notes.push(t(`If you use eslint --cache, run once with --no-cache after ${GUARD_FILE} changes`, `eslint --cache를 쓰면 ${GUARD_FILE}을 바꾼 뒤 첫 실행은 캐시 없이(--no-cache) 돌리세요`));
   if (plan.status === "insert" || plan.status === "present") {
-    if (result.outcomes.some((o) => o.status === "created" || o.status === "updated")) notes.push("패키지 매니저로 설치하세요(예: pnpm install)");
+    if (result.outcomes.some((o) => o.status === "created" || o.status === "updated")) notes.push(t("Install with your package manager (e.g. pnpm install)", "패키지 매니저로 설치하세요(예: pnpm install)"));
     for (const o of result.outcomes) {
       if (o.status.startsWith("skipped")) notes.push(`${o.file}: ${o.status}${o.reason !== undefined ? ` — ${o.reason}` : ""}`);
     }
   } else if (plan.status === "legacy" || plan.status === "unsupported-shape") {
-    notes.push(`${plan.file}에 직접 추가하세요:\n${plan.snippet}`);
+    notes.push(t(`Add this to ${plan.file} yourself:\n${plan.snippet}`, `${plan.file}에 직접 추가하세요:\n${plan.snippet}`));
   } else if (plan.status === "needs-ts-parser") {
     notes.push(
-      `${plan.file}에 TypeScript 파서 설정이 없어 고치지 않았습니다 — .ts/.tsx가 있는 레포에 dsmith 규칙(JS·TS 전체 대상)을 넣으면 \`eslint .\`가 파싱 오류로 깨집니다. typescript-eslint를 먼저 설치하고 설정에 \`tseslint.configs.base\`를 추가한 뒤 \`guard init\`을 다시 실행하거나 직접 붙이세요:\n${plan.snippet}`,
-      "guard --ci는 그대로 쓸 수 있음",
+      t(`${plan.file} was not changed because it has no TypeScript parser setup. In a repo with .ts/.tsx files, adding the dsmith rules (which cover all JS and TS) would make \`eslint .\` fail with parse errors. Install typescript-eslint, add \`tseslint.configs.base\` to the config, then run \`guard init\` again or paste this yourself:\n${plan.snippet}`, `${plan.file}에 TypeScript 파서 설정이 없어 고치지 않았습니다 — .ts/.tsx가 있는 레포에 dsmith 규칙(JS·TS 전체 대상)을 넣으면 \`eslint .\`가 파싱 오류로 깨집니다. typescript-eslint를 먼저 설치하고 설정에 \`tseslint.configs.base\`를 추가한 뒤 \`guard init\`을 다시 실행하거나 직접 붙이세요:\n${plan.snippet}`),
+      t("guard --ci still works", "guard --ci는 그대로 쓸 수 있음"),
     );
   } else if (plan.status === "not-eslint") {
-    notes.push("guard의 즉시 검사는 ESLint 전용 — CI 검사(guard --ci)는 그대로 쓸 수 있음");
+    notes.push(t("guard's in-editor checks need ESLint; the CI check (guard --ci) still works", "guard의 즉시 검사는 ESLint 전용 — CI 검사(guard --ci)는 그대로 쓸 수 있음"));
   } else {
-    notes.push("ESLint 설정이 없어 즉시 검사 설정은 건너뜀 — CI 검사(guard --ci)는 그대로 쓸 수 있음");
+    notes.push(t("No ESLint config, so in-editor checks were skipped; the CI check (guard --ci) still works", "ESLint 설정이 없어 즉시 검사 설정은 건너뜀 — CI 검사(guard --ci)는 그대로 쓸 수 있음"));
   }
 
   const eslintFile = "file" in plan ? plan.file : undefined;

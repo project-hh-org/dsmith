@@ -14,6 +14,7 @@ import type {
   DifferenceAspect,
   GitHistory,
 } from "./model.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export interface CardInput {
   candidate: DecisionCandidate;
@@ -244,20 +245,20 @@ function sameNameDoubt(ds: DecisionOption, others: DecisionOption[]): string | n
     return jaccard(ds.props, o.props) < SAME_NAME_JACCARD_MIN;
   });
   if (doubtful.length === 0) return null;
-  let note = "이름만 같고 props가 달라 같은 컴포넌트인지 확인 필요";
+  let note = t("same name but different props; check whether it is the same component", "이름만 같고 props가 달라 같은 컴포넌트인지 확인 필요");
   const big = doubtful.filter((o) => o.usageCount >= LOCAL_USAGE_RATIO * Math.max(ds.usageCount, 1)).sort((a, b) => b.usageCount - a.usageCount)[0];
-  if (big !== undefined) note += ` (${big.label} 사용 ${big.usageCount}회 vs ${ds.label} 사용 ${ds.usageCount}회)`;
+  if (big !== undefined) note += t(` (${big.label} used ${big.usageCount} times vs ${ds.label} used ${ds.usageCount} times)`, ` (${big.label} 사용 ${big.usageCount}회 vs ${ds.label} 사용 ${ds.usageCount}회)`);
   return note;
 }
 
 function recommend(built: Built[], useMatchRate: boolean): DecisionCard["recommendation"] {
   const options = built.map((b) => b.option);
   const rateOf = new Map(built.map((b) => [b.option.id, useMatchRate ? b.matchRate : b.tokenRate]));
-  const rateLabel = useMatchRate ? "토큰 일치율" : "토큰 사용 비율";
+  const rateLabel = useMatchRate ? t("token match rate", "토큰 일치율") : t("token usage share", "토큰 사용 비율");
   const ds = options.filter((o) => o.isDs);
   const only = ds.length === 1 ? ds[0] : undefined;
   if (only) {
-    const reason = `DS 모듈(${only.module ?? only.file ?? only.id})에서 온 옵션`;
+    const reason = t(`option comes from the DS module (${only.module ?? only.file ?? only.id})`, `DS 모듈(${only.module ?? only.file ?? only.id})에서 온 옵션`);
     const note = sameNameDoubt(only, options.filter((o) => !o.isDs));
     if (note !== null) return { optionId: only.id, reason, confidence: "medium", rule: "ds-module", note };
     return { optionId: only.id, reason, confidence: "high", rule: "ds-module" };
@@ -265,7 +266,7 @@ function recommend(built: Built[], useMatchRate: boolean): DecisionCard["recomme
   // DS 옵션이 2개 이상이면 그 옵션들로 좁혀 다음 규칙을 적용한다.
   const narrowed = ds.length >= 2;
   const pool = narrowed ? ds : options;
-  const scope = narrowed ? `DS 옵션 ${ds.length}개 중 ` : "";
+  const scope = narrowed ? t(`among ${ds.length} DS options, `, `DS 옵션 ${ds.length}개 중 `) : "";
 
   const maxUsage = Math.max(...pool.map((o) => o.usageCount));
   const mostUsed = pool.filter((o) => o.usageCount === maxUsage);
@@ -273,7 +274,7 @@ function recommend(built: Built[], useMatchRate: boolean): DecisionCard["recomme
   if (topUsage) {
     return {
       optionId: topUsage.id,
-      reason: `${scope}사용 수 ${topUsage.usageCount}회로 가장 많음`,
+      reason: t(`${scope}most used (${topUsage.usageCount} uses)`, `${scope}사용 수 ${topUsage.usageCount}회로 가장 많음`),
       confidence: "medium",
       rule: "usage",
     };
@@ -289,14 +290,14 @@ function recommend(built: Built[], useMatchRate: boolean): DecisionCard["recomme
   if (topRate) {
     return {
       optionId: topRate.option.id,
-      reason: `${scope}${rateLabel} ${Math.round(topRate.rate * 1000) / 10}%로 가장 높음`,
+      reason: t(`${scope}highest ${rateLabel} (${Math.round(topRate.rate * 1000) / 10}%)`, `${scope}${rateLabel} ${Math.round(topRate.rate * 1000) / 10}%로 가장 높음`),
       confidence: "low",
       rule: "token-rate",
     };
   }
 
   const first = pool[0] ?? options[0];
-  return { optionId: first?.id ?? "", reason: "근거가 동률 — 사람이 판단", confidence: "low", rule: "tie" };
+  return { optionId: first?.id ?? "", reason: t("evidence is tied; a person should decide", "근거가 동률 — 사람이 판단"), confidence: "low", rule: "tie" };
 }
 
 /** 사용 수 상위 maxOptions개 + 추천 옵션. built는 이미 정렬돼 있다. */

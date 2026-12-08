@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Index } from "@dsmith-dev/core";
 import type { ExtractorMeta, ExtractorSignals } from "@dsmith-dev/extractor-api";
 import { isMonorepoRoot, listFiles, loadFiles, type SourceFile } from "./fs-utils.js";
+import { t } from "@dsmith-dev/core";
 
 /** detect가 직접 감지하는 방식 이름. 그 밖의 이름은 Extractor가 선언한 `signals`로 감지된다. */
 export type StylingMethodName = "tailwind" | "inline-style" | "css" | "css-modules" | "styled" | "emotion" | "mui-sx";
@@ -238,7 +239,7 @@ export async function detectSignalMethods(
       try {
         pattern = new RegExp(signals.code);
       } catch (err) {
-        throw new Error(`Extractor "${name}"의 signals.code:${err instanceof Error ? err.message : String(err)}`, {
+        throw new Error(t(`signals.code of extractor "${name}": ${err instanceof Error ? err.message : String(err)}`, `Extractor "${name}"의 signals.code:${err instanceof Error ? err.message : String(err)}`), {
           cause: err,
         });
       }

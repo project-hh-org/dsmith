@@ -9,6 +9,7 @@
 import path from "node:path";
 import type { CommandSource } from "../commands.js";
 import { DEFAULT_CLI, MD_MARKERS, launchLine, surfaces, unsupportedGlobal, type RenderContext, type Renderer, type RenderOutput } from "./shared.js";
+import { t } from "@dsmith-dev/core";
 
 export const MCP_TOOL_NAMES = [
   "resolve_token",
@@ -33,7 +34,7 @@ function fallbackCell(c: CommandSource, cliCmd: string): string {
     const all = flags.includes("--json") ? flags : [...flags, "--json"];
     return `\`${cliCmd} ${[cmd, ...all].join(" ")}\``;
   }
-  return c.uses.some((u) => u.startsWith("mcp:")) ? "MCP 서버 필요" : "아직 없음";
+  return c.uses.some((u) => u.startsWith("mcp:")) ? "needs the MCP server" : "not available yet";
 }
 
 function block(commands: CommandSource[], ctx: RenderContext): string {
@@ -41,24 +42,24 @@ function block(commands: CommandSource[], ctx: RenderContext): string {
   const rows = commands.map((c) => `| \`/${c.name}\` | ${firstSentence(c.description)} | ${fallbackCell(c, cliCmd)} |`);
   const { mcp, skills } = surfaces(ctx);
   return [
-    "## dsmith (디자인 시스템 도구)",
+    "## dsmith (design system tool)",
     "",
     // 명령 표는 슬래시 명령을 설치했을 때만 — MCP만 설치했는데 표 머리가 없는 `/ds-*` 명령이 있는 것처럼 보이면 안 된다.
     ...(skills
       ? [
-          "이 레포의 디자인 시스템 진단·결정·검사를 `dsmith`로 한다. 슬래시 명령이 없으면 오른쪽 열의 명령을 실행하고 JSON 출력을 읽어 설명한다.",
+          "This repo audits, decides and checks its design system with `dsmith`. Without slash commands, run the command in the right column and explain its JSON output.",
           "",
-          "| 명령 | 하는 일 | 슬래시 없을 때 |",
+          "| Command | What it does | Without slash commands |",
           "| --- | --- | --- |",
           ...rows,
           "",
         ]
-      : ["이 레포의 디자인 시스템 진단·결정·검사를 `dsmith`로 한다.", ""]),
-    ...(mcp ? [`MCP 서버 dsmith(\`${launchLine(ctx.mcp)}\`) 도구: ${MCP_TOOL_NAMES.join(", ")}`, ""] : []),
-    "규칙:",
-    "- 명령 출력 JSON에 없는 숫자는 말하지 않는다.",
-    `- 결정은 사람이 고른 뒤 \`${cliCmd} decide --item "<이름>" --choose "<id>"\` 로 기록한다.`,
-    ...(mcp ? ["- 스타일 값을 하드코딩하기 전에 `resolve_token`으로 토큰을 찾는다."] : []),
+      : ["This repo audits, decides and checks its design system with `dsmith`.", ""]),
+    ...(mcp ? [`Tools of the dsmith MCP server (\`${launchLine(ctx.mcp)}\`): ${MCP_TOOL_NAMES.join(", ")}`, ""] : []),
+    "Rules:",
+    "- Do not state numbers that are not in the command's JSON output.",
+    `- Record a decision with \`${cliCmd} decide --item "<name>" --choose "<id>"\` only after a person picks it.`,
+    ...(mcp ? ["- Before hardcoding a style value, look for a token with `resolve_token`."] : []),
   ].join("\n");
 }
 

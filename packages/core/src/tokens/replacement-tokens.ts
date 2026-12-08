@@ -5,6 +5,7 @@ import { recordedTokenFiles, staleCatalogTokenFiles } from "../catalog/tokens.js
 import { findInitDir, findInitTokensTs } from "../fs/init-dir.js";
 import { loadTokens, tokensFromCatalog, type LoadedToken } from "./load.js";
 import { replacementCandidates } from "./ref-resolver.js";
+import { t as tr } from "@dsmith-dev/extractor-api";
 
 export interface ReplacementTokens {
   source: "token-file" | "catalog" | "none";
@@ -95,7 +96,7 @@ export async function loadReplacementTokens(
       const stale = await staleCatalogTokenFiles(root, catalog);
       if (recordedTokenFiles(catalog).length === 0) {
         // 해시를 기록하지 않은 카탈로그는 신선도를 검증할 수 없다 — 검증 안 된 토큰은 쓰지 않는다
-        warnings.push("카탈로그에 토큰 파일 해시가 없어 토큰을 쓰지 않음 (dsmith ai로 갱신)");
+        warnings.push(tr("the catalog has no token file hashes, so its tokens are not used (refresh with dsmith ai)", "카탈로그에 토큰 파일 해시가 없어 토큰을 쓰지 않음 (dsmith ai로 갱신)"));
       } else if (stale.length === 0) {
         const fromCatalog = tokensFromCatalog(catalog.tokens, []);
         const catalogTokens = fromCatalog.tokens.filter((t) => t.source === "catalog");
@@ -109,7 +110,7 @@ export async function loadReplacementTokens(
           warnings,
         };
       } else {
-        warnings.push(`카탈로그의 토큰 파일이 바뀌어 토큰을 쓰지 않음: ${stale.join(", ")} (dsmith ai로 갱신)`);
+        warnings.push(tr(`token files changed since the catalog was built, so its tokens are not used: ${stale.join(", ")} (refresh with dsmith ai)`, `카탈로그의 토큰 파일이 바뀌어 토큰을 쓰지 않음: ${stale.join(", ")} (dsmith ai로 갱신)`));
       }
     }
   } catch (err) {

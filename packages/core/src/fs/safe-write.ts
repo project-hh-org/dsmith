@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createTwoFilesPatch } from "diff";
+import { t } from "@dsmith-dev/extractor-api";
 
 /**
  * 대상 레포에 파일을 내려쓸 때 사용자가 고친 내용을 지키는 쓰기 계층.
@@ -194,24 +195,24 @@ function locateBlock(text: string, start: string, end: string): { span: BlockSpa
     if (isMarkerLine(line, end)) endIdxs.push(i);
   });
   if (startIdxs.length === 0 && endIdxs.length === 0) return { span: null };
-  if (startIdxs.length > 1 || endIdxs.length > 1) return { error: "dsmith 마커가 두 번 이상 있음" };
+  if (startIdxs.length > 1 || endIdxs.length > 1) return { error: t("dsmith marker appears more than once", "dsmith 마커가 두 번 이상 있음") };
   const [startIdx] = startIdxs;
   const [endIdx] = endIdxs;
-  if (startIdx === undefined || endIdx === undefined) return { error: "시작·끝 마커의 짝이 맞지 않음" };
-  if (endIdx < startIdx) return { error: "끝 마커가 시작 마커보다 앞에 있음" };
+  if (startIdx === undefined || endIdx === undefined) return { error: t("start and end markers do not pair up", "시작·끝 마커의 짝이 맞지 않음") };
+  if (endIdx < startIdx) return { error: t("end marker comes before the start marker", "끝 마커가 시작 마커보다 앞에 있음") };
   return { span: { lines, startIdx, endIdx } };
 }
 
 function blockAdapter(content: string, start: string, end: string, insertAt?: number): Adapter {
   // 호출자 버그는 던진다.
   if (start.trim() === "" || end.trim() === "" || /[\r\n]/.test(start + end)) {
-    throw new Error("블록 마커는 한 줄짜리 비어 있지 않은 문자열이어야 함");
+    throw new Error(t("block markers must be non-empty single-line strings", "블록 마커는 한 줄짜리 비어 있지 않은 문자열이어야 함"));
   }
-  if (start.trim() === end.trim()) throw new Error("블록 시작·끝 마커가 같을 수 없음");
+  if (start.trim() === end.trim()) throw new Error(t("block start and end markers cannot be the same", "블록 시작·끝 마커가 같을 수 없음"));
   const desired = normalizeText(content);
   for (const line of desired.split("\n")) {
     if (isMarkerLine(line, start.trim()) || isMarkerLine(line, end.trim())) {
-      throw new Error("블록 내용에 마커 줄이 들어 있음");
+      throw new Error(t("block content contains a marker line", "블록 내용에 마커 줄이 들어 있음"));
     }
   }
   start = start.trim();
@@ -311,13 +312,13 @@ function parseJsonRoot(text: string | null): ParsedJson {
   } catch {
     try {
       JSON.parse(stripJsonc(text));
-      return { ok: false, reason: "주석·후행 쉼표가 있는 JSONC라 자동 편집할 수 없음 — 직접 추가하거나 주석을 제거" };
+      return { ok: false, reason: t("JSONC with comments or trailing commas cannot be edited automatically; add it yourself or remove the comments", "주석·후행 쉼표가 있는 JSONC라 자동 편집할 수 없음 — 직접 추가하거나 주석을 제거") };
     } catch {
-      return { ok: false, reason: "JSON으로 파싱할 수 없음" };
+      return { ok: false, reason: t("cannot parse as JSON", "JSON으로 파싱할 수 없음") };
     }
   }
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    return { ok: false, reason: "JSON 최상위가 객체가 아님" };
+    return { ok: false, reason: t("top-level JSON value is not an object", "JSON 최상위가 객체가 아님") };
   }
   return { ok: true, root: value as Record<string, unknown> };
 }
@@ -336,7 +337,7 @@ function detectIndent(text: string | null): string {
 function jsonKeyAdapter(content: string, keyPath: string[]): Adapter {
   // 입력 오류는 호출자 버그이므로 던진다. 정규 형태(JSON.stringify)로 맞춘다.
   const desired = JSON.stringify(JSON.parse(content));
-  const pathError = keyPath.length === 0 || keyPath.includes("__proto__") ? "keyPath가 올바르지 않음(비었거나 __proto__ 포함)" : null;
+  const pathError = keyPath.length === 0 || keyPath.includes("__proto__") ? t("invalid keyPath (empty or contains __proto__)", "keyPath가 올바르지 않음(비었거나 __proto__ 포함)") : null;
   return {
     desired,
     read(text) {
@@ -345,7 +346,7 @@ function jsonKeyAdapter(content: string, keyPath: string[]): Adapter {
       if (!parsed.ok) return parsed;
       let node: unknown = parsed.root;
       for (const [i, key] of keyPath.entries()) {
-        if (!isPlainObject(node)) return { ok: false, reason: `${keyPath.slice(0, i).join(".")} 가 객체가 아님` };
+        if (!isPlainObject(node)) return { ok: false, reason: t(`${keyPath.slice(0, i).join(".")} is not an object`, `${keyPath.slice(0, i).join(".")} 가 객체가 아님`) };
         if (!Object.hasOwn(node, key)) return { ok: true, current: null };
         node = node[key];
       }
@@ -400,15 +401,15 @@ async function resolveReal(target: string): Promise<Resolved> {
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code;
       if (code !== "ENOENT") {
-        return { ok: false, reason: `경로를 해석할 수 없음(${code ?? "unknown"})` };
+        return { ok: false, reason: t(`cannot resolve path (${code ?? "unknown"})`, `경로를 해석할 수 없음(${code ?? "unknown"})`) };
       }
       try {
-        if ((await fs.lstat(cur)).isSymbolicLink()) return { ok: false, reason: "끊어진 심볼릭 링크" };
+        if ((await fs.lstat(cur)).isSymbolicLink()) return { ok: false, reason: t("broken symbolic link", "끊어진 심볼릭 링크") };
       } catch {
         // 실제로 없는 경로 — 한 단계 위로
       }
       const parent = path.dirname(cur);
-      if (parent === cur) return { ok: false, reason: "경로를 해석할 수 없음" };
+      if (parent === cur) return { ok: false, reason: t("cannot resolve path", "경로를 해석할 수 없음") };
       rest.push(path.basename(cur));
       cur = parent;
     }
@@ -419,7 +420,7 @@ async function resolveConfined(target: string, rootReal: string): Promise<Resolv
   const r = await resolveReal(target);
   if (!r.ok) return r;
   if (!withinOrEqual(rootReal, r.real)) {
-    return { ok: false, reason: `심볼릭 링크 등으로 ${rootReal} 밖을 가리킴(${r.real}) — 쓰지 않음` };
+    return { ok: false, reason: t(`points outside ${rootReal} (e.g. through a symbolic link: ${r.real}); not written`, `심볼릭 링크 등으로 ${rootReal} 밖을 가리킴(${r.real}) — 쓰지 않음`) };
   }
   return r;
 }
@@ -493,27 +494,27 @@ export async function safeWrite(writes: PlannedWrite[], opts: SafeWriteOptions):
     ["confineTo", opts.confineTo],
     ...writes.map((w) => ["file", w.file] as const),
   ] as const) {
-    if (!path.isAbsolute(p)) throw new Error(`safeWrite: ${name}는 절대 경로여야 함: ${p}`);
+    if (!path.isAbsolute(p)) throw new Error(t(`safeWrite: ${name} must be an absolute path: ${p}`, `safeWrite: ${name}는 절대 경로여야 함: ${p}`));
   }
 
   let rootReal: string;
   try {
     rootReal = await fs.realpath(opts.confineTo);
   } catch {
-    throw new Error(`safeWrite: confineTo를 찾을 수 없음: ${opts.confineTo}`);
+    throw new Error(t(`safeWrite: confineTo not found: ${opts.confineTo}`, `safeWrite: confineTo를 찾을 수 없음: ${opts.confineTo}`));
   }
 
   // 매니페스트: 심볼릭 링크 자체는 거부, 풀린 경로는 confineTo 안이어야 한다.
   try {
     if ((await fs.lstat(opts.manifestFile)).isSymbolicLink()) {
-      throw new Error(`safeWrite: 매니페스트가 심볼릭 링크라 쓰지 않음: ${opts.manifestFile}`);
+      throw new Error(t(`safeWrite: the manifest is a symbolic link, not writing: ${opts.manifestFile}`, `safeWrite: 매니페스트가 심볼릭 링크라 쓰지 않음: ${opts.manifestFile}`));
     }
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
   const manifestResolved = await resolveConfined(opts.manifestFile, rootReal);
   if (!manifestResolved.ok) {
-    throw new Error(`safeWrite: 매니페스트 경로가 안전하지 않음(${opts.manifestFile}): ${manifestResolved.reason}`);
+    throw new Error(t(`safeWrite: unsafe manifest path (${opts.manifestFile}): ${manifestResolved.reason}`, `safeWrite: 매니페스트 경로가 안전하지 않음(${opts.manifestFile}): ${manifestResolved.reason}`));
   }
 
   const manifest = await readManifest(manifestResolved.real, opts.tool, opts.version);
@@ -527,7 +528,7 @@ export async function safeWrite(writes: PlannedWrite[], opts: SafeWriteOptions):
 
   for (const w of writes) {
     if (w.mode === "create-only" && w.region.kind !== "file") {
-      throw new Error(`safeWrite: create-only는 file 영역만 허용함: ${w.file}`);
+      throw new Error(t(`safeWrite: create-only only allows file regions: ${w.file}`, `safeWrite: create-only는 file 영역만 허용함: ${w.file}`));
     }
     const rel = displayPath(w.file, opts.displayRoot, opts.home);
     const key = regionKey(w, opts.manifestFile);
@@ -565,7 +566,7 @@ export async function safeWrite(writes: PlannedWrite[], opts: SafeWriteOptions):
       if (current === desired) {
         outcomes.push({ ...base, status: "unchanged" });
       } else {
-        outcomes.push({ ...base, status: "skipped-exists", reason: "기존 파일 — 스캐폴드는 새 파일만 씀" });
+        outcomes.push({ ...base, status: "skipped-exists", reason: t("file exists; scaffolds only create new files", "기존 파일 — 스캐폴드는 새 파일만 씀") });
       }
       continue;
     }
@@ -577,10 +578,10 @@ export async function safeWrite(writes: PlannedWrite[], opts: SafeWriteOptions):
       status = "updated";
     } else if (recorded !== undefined) {
       status = opts.force ? "updated" : "skipped-modified";
-      if (status === "skipped-modified") reason = "사용자가 수정한 영역 — 덮어쓰려면 --force";
+      if (status === "skipped-modified") reason = t("edited by you; --force overwrites", "사용자가 수정한 영역 — 덮어쓰려면 --force");
     } else {
       status = opts.force ? "updated" : "skipped-unowned";
-      if (status === "skipped-unowned") reason = "dsmith가 쓴 적 없는 기존 내용 — 덮어쓰려면 --force";
+      if (status === "skipped-unowned") reason = t("existing content that dsmith did not write; --force overwrites", "dsmith가 쓴 적 없는 기존 내용 — 덮어쓰려면 --force");
     }
 
     if (status === "unchanged") {

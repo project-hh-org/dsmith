@@ -18,6 +18,7 @@ import { TAILWIND_PRESET_PREFIX, type TailwindPreset } from "@dsmith-dev/extract
 import { DEFAULT_EXCLUDE } from "../index/indexer.js";
 import type { DraftGroup, TokenDraft } from "./draft.js";
 import { GENERATED_NOTICE } from "./emit.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export type PresetFormat = "v3-ts" | "v3-cjs" | "v4-css";
 
@@ -80,7 +81,7 @@ export function emitTailwindPreset(draft: TokenDraft, format: PresetFormat, opts
     }
     return (
       `/* ${GENERATED_NOTICE} */\n` +
-      `/* Tailwind 진입 CSS에서 @import "tailwindcss"; 다음 줄에 @import "${base}/tailwind.theme.css"; 를 추가하세요 */\n` +
+      `/* Add @import "${base}/tailwind.theme.css"; right after @import "tailwindcss"; in your Tailwind entry CSS */\n` +
       `@theme inline {\n${lines.join("\n")}\n}\n`
     );
   }
@@ -96,13 +97,13 @@ export function emitTailwindPreset(draft: TokenDraft, format: PresetFormat, opts
   if (format === "v3-ts") {
     return (
       `// ${GENERATED_NOTICE}\n` +
-      `// tailwind.config의 presets에 추가하세요: import dsPreset from "${base}/tailwind.preset"; … presets: [dsPreset]\n` +
+      `// Add to presets in tailwind.config: import dsPreset from "${base}/tailwind.preset"; … presets: [dsPreset]\n` +
       `export default ${theme};\n`
     );
   }
   return (
     `// ${GENERATED_NOTICE}\n` +
-    `// tailwind.config의 presets에 추가하세요: const dsPreset = require("${base}/tailwind.preset"); … presets: [dsPreset]\n` +
+    `// Add to presets in tailwind.config: const dsPreset = require("${base}/tailwind.preset"); … presets: [dsPreset]\n` +
     `module.exports = ${theme};\n`
   );
 }

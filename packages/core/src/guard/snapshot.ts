@@ -7,6 +7,7 @@ import type { ModuleContext } from "../index/component-usage.js";
 import type { TsPaths } from "../index/specifier.js";
 import type { Token } from "../model/token.js";
 import { DEFAULT_GUARD_POLICY, type GuardPolicy, type RuleContext } from "../rules/model.js";
+import { t as tr } from "@dsmith-dev/extractor-api";
 
 export const GUARD_FILE = ".dsmith/guard.json";
 
@@ -56,39 +57,39 @@ function validate(data: Record<string, unknown>): void {
   const bad = (what: string): never => {
     throw new Error(what);
   };
-  if (!isStrArr(data["extractors"])) bad("extractors는 문자열 배열이어야 함");
-  if (!isStrArr(data["exclude"])) bad("exclude는 문자열 배열이어야 함");
+  if (!isStrArr(data["extractors"])) bad(tr("extractors must be an array of strings", "extractors는 문자열 배열이어야 함"));
+  if (!isStrArr(data["exclude"])) bad(tr("exclude must be an array of strings", "exclude는 문자열 배열이어야 함"));
   const tokens = data["tokens"];
   if (!Array.isArray(tokens) || !tokens.every((t) => isObj(t) && typeof t["name"] === "string" && typeof t["value"] === "string" && typeof t["category"] === "string" && isObj(t["normalized"]))) {
-    bad("tokens는 {name,value,category,normalized} 배열이어야 함");
+    bad(tr("tokens must be an array of {name,value,category,normalized}", "tokens는 {name,value,category,normalized} 배열이어야 함"));
   }
-  if (!["token-file", "catalog", "none"].includes(String(data["tokenSource"]))) bad("tokenSource가 올바르지 않음");
+  if (!["token-file", "catalog", "none"].includes(String(data["tokenSource"]))) bad(tr("invalid tokenSource", "tokenSource가 올바르지 않음"));
   const files = data["tokenFiles"];
-  if (!Array.isArray(files) || !files.every((f) => isObj(f) && typeof f["file"] === "string" && typeof f["sha256"] === "string")) bad("tokenFiles는 {file,sha256} 배열이어야 함");
+  if (!Array.isArray(files) || !files.every((f) => isObj(f) && typeof f["file"] === "string" && typeof f["sha256"] === "string")) bad(tr("tokenFiles must be an array of {file,sha256}", "tokenFiles는 {file,sha256} 배열이어야 함"));
   const ds = data["ds"];
   if (!isObj(ds) || !isStrArr(ds["modules"]) || !Array.isArray(ds["components"]) || !ds["components"].every((c) => isObj(c) && typeof c["name"] === "string" && typeof c["module"] === "string")) {
-    bad("ds는 {modules: string[], components: {name,module}[]}여야 함");
+    bad(tr("ds must be {modules: string[], components: {name,module}[]}", "ds는 {modules: string[], components: {name,module}[]}여야 함"));
   }
   const pref = data["preferred"];
-  if (!Array.isArray(pref) || !pref.every((p) => isObj(p) && typeof p["name"] === "string" && typeof p["module"] === "string")) bad("preferred는 {name,module} 배열이어야 함");
+  if (!Array.isArray(pref) || !pref.every((p) => isObj(p) && typeof p["name"] === "string" && typeof p["module"] === "string")) bad(tr("preferred must be an array of {name,module}", "preferred는 {name,module} 배열이어야 함"));
   const mc = data["moduleContext"];
-  if (!isObj(mc) || !isStrArr(mc["baseUrlEntries"]) || !isStrArr(mc["dependencies"])) bad("moduleContext가 올바르지 않음");
+  if (!isObj(mc) || !isStrArr(mc["baseUrlEntries"]) || !isStrArr(mc["dependencies"])) bad(tr("invalid moduleContext", "moduleContext가 올바르지 않음"));
   const pol = data["policy"];
   if (pol !== undefined) {
-    if (!isObj(pol)) bad("policy는 객체여야 함");
+    if (!isObj(pol)) bad(tr("policy must be an object", "policy는 객체여야 함"));
     const p = pol as Record<string, unknown>;
-    if (p["minConfidence"] !== undefined && p["minConfidence"] !== "exact" && p["minConfidence"] !== "close") bad("policy.minConfidence는 exact|close여야 함");
+    if (p["minConfidence"] !== undefined && p["minConfidence"] !== "exact" && p["minConfidence"] !== "close") bad(tr("policy.minConfidence must be exact|close", "policy.minConfidence는 exact|close여야 함"));
     const allow = p["allow"];
     if (allow !== undefined) {
-      if (!isObj(allow)) bad("policy.allow는 객체여야 함");
+      if (!isObj(allow)) bad(tr("policy.allow must be an object", "policy.allow는 객체여야 함"));
       const al = allow as Record<string, unknown>;
-      if (al["files"] !== undefined && !isStrArr(al["files"])) bad("policy.allow.files는 문자열 배열이어야 함");
+      if (al["files"] !== undefined && !isStrArr(al["files"])) bad(tr("policy.allow.files must be an array of strings", "policy.allow.files는 문자열 배열이어야 함"));
       if (al["properties"] !== undefined && !(isStrArr(al["properties"]) && al["properties"].every((x) => PROPERTIES.includes(x as StyleProperty)))) {
-        bad(`policy.allow.properties는 속성 이름 배열이어야 함 (${PROPERTIES.join(", ")})`);
+        bad(tr(`policy.allow.properties must be an array of property names (${PROPERTIES.join(", ")})`, `policy.allow.properties는 속성 이름 배열이어야 함 (${PROPERTIES.join(", ")})`));
       }
     }
     const fo = p["failOn"];
-    if (fo !== undefined && !(isObj(fo) && Object.values(fo).every((n) => typeof n === "number"))) bad("policy.failOn은 숫자 객체여야 함");
+    if (fo !== undefined && !(isObj(fo) && Object.values(fo).every((n) => typeof n === "number"))) bad(tr("policy.failOn must be an object of numbers", "policy.failOn은 숫자 객체여야 함"));
   }
 }
 
@@ -96,19 +97,19 @@ export function readGuardSnapshotSync(file: string): GuardSnapshot {
   let data: Record<string, unknown>;
   try {
     const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf-8"));
-    if (!isObj(parsed)) throw new Error("객체가 아님");
+    if (!isObj(parsed)) throw new Error(tr("not an object", "객체가 아님"));
     data = parsed;
   } catch (err) {
-    throw new Error(`guard 스냅샷을 읽을 수 없음: ${file} (${(err as Error).message}) — dsmith guard init으로 다시 만드세요`);
+    throw new Error(tr(`cannot read the guard snapshot: ${file} (${(err as Error).message}). Recreate it with dsmith guard init`, `guard 스냅샷을 읽을 수 없음: ${file} (${(err as Error).message}) — dsmith guard init으로 다시 만드세요`));
   }
-  if (data["version"] !== 1) throw new Error(`guard 스냅샷 version이 1이 아님: ${file} — dsmith guard init으로 다시 만드세요`);
+  if (data["version"] !== 1) throw new Error(tr(`guard snapshot version is not 1: ${file}. Recreate it with dsmith guard init`, `guard 스냅샷 version이 1이 아님: ${file} — dsmith guard init으로 다시 만드세요`));
   for (const key of REQUIRED) {
-    if (data[key] === undefined) throw new Error(`guard 스냅샷에 ${key}가 없음: ${file}`);
+    if (data[key] === undefined) throw new Error(tr(`guard snapshot has no ${key}: ${file}`, `guard 스냅샷에 ${key}가 없음: ${file}`));
   }
   try {
     validate(data);
   } catch (err) {
-    throw new Error(`guard 스냅샷이 올바르지 않음: ${file} (${(err as Error).message})`);
+    throw new Error(tr(`invalid guard snapshot: ${file} (${(err as Error).message})`, `guard 스냅샷이 올바르지 않음: ${file} (${(err as Error).message})`));
   }
   const p = (data["policy"] ?? {}) as Partial<GuardPolicy>;
   const policy: GuardPolicy = {

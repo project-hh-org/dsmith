@@ -14,6 +14,7 @@ import { normalizeLength } from "../normalize/length.js";
 import type { DraftGroup, TokenDraft } from "./draft.js";
 import { GENERATED_NOTICE } from "./emit.js";
 import { DS_CSS_PREFIX } from "./naming.js";
+import { t as tr } from "@dsmith-dev/extractor-api";
 
 export const DSMITH_EXTENSION = "dev.dsmith";
 
@@ -154,9 +155,9 @@ export function readW3cTokens(text: string, file: string): W3cReadResult {
   try {
     root = JSON.parse(text);
   } catch {
-    return { tokens: [], warnings: [`토큰 JSON을 읽을 수 없음: ${file}`] };
+    return { tokens: [], warnings: [tr(`cannot read token JSON: ${file}`, `토큰 JSON을 읽을 수 없음: ${file}`)] };
   }
-  if (!isObject(root)) return { tokens: [], warnings: [`토큰 JSON을 읽을 수 없음: ${file}`] };
+  if (!isObject(root)) return { tokens: [], warnings: [tr(`cannot read token JSON: ${file}`, `토큰 JSON을 읽을 수 없음: ${file}`)] };
 
   const entries: Entry[] = [];
   walk(root, [], undefined, entries);
@@ -170,7 +171,7 @@ export function readW3cTokens(text: string, file: string): W3cReadResult {
   const declaredPrefix = isObject(rootExt) ? rootExt.cssPrefix : undefined;
   if (typeof declaredPrefix === "string") {
     if (CSS_PREFIX.test(declaredPrefix)) prefix = `${declaredPrefix}-`;
-    else warnings.push(`토큰 CSS 접두를 읽을 수 없음: ${declaredPrefix} (${file})`);
+    else warnings.push(tr(`cannot read the token CSS prefix: ${declaredPrefix} (${file})`, `토큰 CSS 접두를 읽을 수 없음: ${declaredPrefix} (${file})`));
   }
 
   for (const entry of entries) {
@@ -183,7 +184,7 @@ export function readW3cTokens(text: string, file: string): W3cReadResult {
       const target = ALIAS.exec(value)![1]!;
       const next = byPath.get(target);
       if (next === undefined || visited.has(target) || depth >= MAX_ALIAS_DEPTH) {
-        warnings.push(`토큰 별칭을 해석할 수 없음: ${label} → ${value} (${file})`);
+        warnings.push(tr(`cannot resolve token alias: ${label} → ${value} (${file})`, `토큰 별칭을 해석할 수 없음: ${label} → ${value} (${file})`));
         failed = true;
         break;
       }
@@ -193,7 +194,7 @@ export function readW3cTokens(text: string, file: string): W3cReadResult {
     }
     if (failed) continue;
     if (isObject(value) && "$ref" in value) {
-      warnings.push(`$ref는 지원하지 않음: ${label} (${file})`);
+      warnings.push(tr(`$ref is not supported: ${label} (${file})`, `$ref는 지원하지 않음: ${label} (${file})`));
       continue;
     }
     if (type !== "color" && type !== "dimension") continue;
@@ -203,7 +204,7 @@ export function readW3cTokens(text: string, file: string): W3cReadResult {
       const normalized =
         typeof value === "string" ? normalizeColor(value) : isObject(value) ? colorFromObject(value) : null;
       if (normalized === null) {
-        warnings.push(`색 값을 읽을 수 없음: ${label} (${file})`);
+        warnings.push(tr(`cannot read color value: ${label} (${file})`, `색 값을 읽을 수 없음: ${label} (${file})`));
         continue;
       }
       // 반투명 토큰의 value는 8자리 hex로 — 6자리면 리포트·MCP 답에서 불투명 색처럼 보인다
@@ -218,7 +219,7 @@ export function readW3cTokens(text: string, file: string): W3cReadResult {
     }
     const px = raw === null ? null : normalizeLength(raw);
     if (raw === null || px === null) {
-      warnings.push(`길이 값을 읽을 수 없음: ${label} (${file})`);
+      warnings.push(tr(`cannot read length value: ${label} (${file})`, `길이 값을 읽을 수 없음: ${label} (${file})`));
       continue;
     }
     tokens.push({ name, value: raw, normalized: { kind: "length", px }, category: categoryOf(entry, "length"), path: label });

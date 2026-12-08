@@ -45,9 +45,9 @@ describe("renderScaffold", () => {
         tokensRef: "design-system/tokens.css",
       }),
     ).toMatchInlineSnapshot(`
-      "// dsmith init 스캐폴드 — Button (결정: src/components/Button)
-      // 원 사용처 상위 2: app/page.tsx (4회), app/orders/page.tsx (2회)
-      // TODO: 원 구현을 옮기고 하드코딩 값 대신 design-system/tokens.css 변수를 쓰세요. 고치기 전에는 결정이 바뀌면 dsmith가 다시 만들고, 고친 뒤에는 덮어쓰지 않습니다.
+      "// dsmith init scaffold: Button (decided: src/components/Button)
+      // Top 2 original call sites: app/page.tsx (4x), app/orders/page.tsx (2x)
+      // TODO: Move the original implementation here and use the design-system/tokens.css variables instead of hardcoded values. Until you edit this file, dsmith regenerates it when the decision changes; once you edit it, dsmith leaves it alone.
 
       export interface ButtonProps {
         "aria-label": string;
@@ -117,7 +117,7 @@ describe("renderScaffold", () => {
       topUses: [],
       tokensRef: "ds/tokens.css",
     });
-    expect(text.split("\n")[0]).toBe("// dsmith init 스캐폴드 — Card (추천: src/Card.tsx, 결정 전)");
+    expect(text.split("\n")[0]).toBe("// dsmith init scaffold: Card (recommended: src/Card.tsx, not decided yet)");
     expect(text).toContain("export interface CardProps {}");
   });
 });

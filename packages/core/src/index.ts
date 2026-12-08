@@ -6,6 +6,8 @@ export type {
   StyleUsage,
   WritePatch,
 } from "@dsmith-dev/extractor-api";
+export { LANGS, LANG_ENV, currentLang, resolveLang, setLang, t } from "@dsmith-dev/extractor-api";
+export type { Lang } from "@dsmith-dev/extractor-api";
 export type { NormalizedColor } from "./model/style-usage.js";
 export { isRatedUsage } from "./model/style-usage.js";
 export type { ComponentUsage } from "./model/component-usage.js";
@@ -142,7 +144,7 @@ export type { CatalogTokensResult } from "./catalog/tokens.js";
 export { readCatalogTokens, recordedTokenFiles, staleCatalogTokenFiles, withTokenFiles } from "./catalog/tokens.js";
 export type { DsmithExtension, W3cColorValue, W3cDimensionValue, W3cReadResult } from "./tokens/w3c.js";
 export { DSMITH_EXTENSION, draftToW3c, readW3cTokens, serializeW3c } from "./tokens/w3c.js";
-export { GENERATED_NOTICE, emitTokensCss, emitTokensTs, emitTokensTsRn, rnTokenExpression } from "./tokens/emit.js";
+export { GENERATED_NOTICE, LEGACY_GENERATED_NOTICE, hasGeneratedNotice, emitTokensCss, emitTokensTs, emitTokensTsRn, rnTokenExpression } from "./tokens/emit.js";
 export type { TokenNaming } from "./tokens/naming.js";
 export {
   DEFAULT_TOKEN_NAMING,

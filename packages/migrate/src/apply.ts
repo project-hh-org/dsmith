@@ -17,6 +17,7 @@ import type { Extractor } from "@dsmith-dev/extractor-api";
 import { countComponentEdits, loadModuleEnv } from "./components.js";
 import type { FilePlan, MigratePlan, TokenSkipReason } from "./plan.js";
 import { checkComponents, checkEdit } from "./verify.js";
+import { t } from "@dsmith-dev/core";
 
 export interface ApplyFileResult {
   file: string;
@@ -97,18 +98,18 @@ export async function applyMigration(
     try {
       current = await fs.readFile(path.resolve(root, fp.file), "utf-8");
     } catch (err) {
-      prepared.push(reject("changed-since-plan", `파일을 읽을 수 없음: ${(err as Error).message}`));
+      prepared.push(reject("changed-since-plan", t(`cannot read file: ${(err as Error).message}`, `파일을 읽을 수 없음: ${(err as Error).message}`)));
       continue;
     }
     if (sha256Text(current) !== fp.sha256) {
-      prepared.push(reject("changed-since-plan", "계획 뒤 파일이 바뀜"));
+      prepared.push(reject("changed-since-plan", t("file changed after planning", "계획 뒤 파일이 바뀜")));
       continue;
     }
     let after: string;
     try {
       after = applyPatches(current, fp.patches);
     } catch (err) {
-      prepared.push(reject("rolled-back", `패치 적용 실패: ${(err as Error).message}`));
+      prepared.push(reject("rolled-back", t(`patch failed: ${(err as Error).message}`, `패치 적용 실패: ${(err as Error).message}`)));
       continue;
     }
     const mismatch = checkEdit(root, fp.file, current, after, fp.replacements.map((r) => r.property), matchers, resolveRef) ?? checkComponents(fp.file, after, fp.componentChecks, env);
@@ -150,15 +151,15 @@ export async function applyMigration(
     try {
       written = await write(root, p.fp.file, p.fp.sha256, p.after);
     } catch (err) {
-      written = { written: false, reason: `쓰기 실패: ${err instanceof Error ? err.message : String(err)}` };
+      written = { written: false, reason: t(`write failed: ${err instanceof Error ? err.message : String(err)}`, `쓰기 실패: ${err instanceof Error ? err.message : String(err)}`) };
       p.result.status = "write-failed";
     }
     if (written.written) {
       p.entry.status = "applied";
     } else {
       p.entry.status = "rolled-back";
-      p.entry.reason = written.reason ?? "쓰지 못함";
-      if (p.result.status !== "write-failed") p.result.status = written.reason === "계획 뒤 파일이 바뀜" ? "changed-since-plan" : "rolled-back";
+      p.entry.reason = written.reason ?? t("not written", "쓰지 못함");
+      if (p.result.status !== "write-failed") p.result.status = written.reason === t("file changed after planning", "계획 뒤 파일이 바뀜") ? "changed-since-plan" : "rolled-back";
       p.result.reason = p.entry.reason;
     }
     record.summary = summaryOf(); // 중간에 끊겨도 --list가 지금까지 쓴 만큼을 보여 준다

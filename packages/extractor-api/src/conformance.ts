@@ -1,4 +1,5 @@
 import type { Extractor, StyleUsage, TokenLike, TokenRefContext, WriteOptions } from "./extractor.js";
+import { t } from "./i18n.js";
 
 /** write+tokenRef 왕복 케이스: 치환 뒤 재추출하면 그 사용만 바뀌어야 한다. */
 export interface WriteCase {
@@ -54,13 +55,13 @@ const NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
 function metaProblems(extractor: Extractor): string[] {
   const problems: string[] = [];
   if (typeof extractor.name !== "string" || !NAME_PATTERN.test(extractor.name)) {
-    problems.push(`name은 ${NAME_PATTERN} 형식이어야 함: ${JSON.stringify(extractor.name)}`);
+    problems.push(t(`name must match ${NAME_PATTERN}: ${JSON.stringify(extractor.name)}`, `name은 ${NAME_PATTERN} 형식이어야 함: ${JSON.stringify(extractor.name)}`));
   }
   if (!Array.isArray(extractor.files) || extractor.files.length === 0) {
-    problems.push("files가 비어 있음");
+    problems.push(t("files is empty", "files가 비어 있음"));
   }
   if (extractor.parses !== "tsx" && extractor.parses !== "none") {
-    problems.push(`parses는 "tsx" | "none"이어야 함: ${JSON.stringify(extractor.parses)}`);
+    problems.push(t(`parses must be "tsx" | "none": ${JSON.stringify(extractor.parses)}`, `parses는 "tsx" | "none"이어야 함: ${JSON.stringify(extractor.parses)}`));
   }
   if (extractor.signals !== undefined) problems.push(...signalsProblems(extractor.signals));
   return problems;
@@ -72,26 +73,26 @@ function isNonEmptyStringArray(value: unknown): value is string[] {
 
 /** `signals` 모양 검사: 항목이 하나 이상, dependencies·files는 비지 않은 문자열 배열, code는 컴파일되는 정규식 소스. */
 function signalsProblems(signals: unknown): string[] {
-  if (!isPlainObject(signals)) return [`signals는 객체여야 함: ${JSON.stringify(signals)}`];
+  if (!isPlainObject(signals)) return [t(`signals must be an object: ${JSON.stringify(signals)}`, `signals는 객체여야 함: ${JSON.stringify(signals)}`)];
   const problems: string[] = [];
   const { dependencies, files, code } = signals;
   if (dependencies === undefined && files === undefined && code === undefined) {
-    problems.push("signals에 dependencies·files·code 중 하나는 있어야 함");
+    problems.push(t("signals needs at least one of dependencies, files or code", "signals에 dependencies·files·code 중 하나는 있어야 함"));
   }
   if (dependencies !== undefined && !isNonEmptyStringArray(dependencies)) {
-    problems.push(`signals.dependencies는 비지 않은 문자열 배열이어야 함: ${JSON.stringify(dependencies)}`);
+    problems.push(t(`signals.dependencies must be a non-empty array of strings: ${JSON.stringify(dependencies)}`, `signals.dependencies는 비지 않은 문자열 배열이어야 함: ${JSON.stringify(dependencies)}`));
   }
   if (files !== undefined && !isNonEmptyStringArray(files)) {
-    problems.push(`signals.files는 비지 않은 문자열 배열이어야 함: ${JSON.stringify(files)}`);
+    problems.push(t(`signals.files must be a non-empty array of strings: ${JSON.stringify(files)}`, `signals.files는 비지 않은 문자열 배열이어야 함: ${JSON.stringify(files)}`));
   }
   if (code !== undefined) {
     if (typeof code !== "string" || code === "") {
-      problems.push(`signals.code는 비지 않은 정규식 소스 문자열이어야 함: ${JSON.stringify(code)}`);
+      problems.push(t(`signals.code must be a non-empty regular expression source string: ${JSON.stringify(code)}`, `signals.code는 비지 않은 정규식 소스 문자열이어야 함: ${JSON.stringify(code)}`));
     } else {
       try {
         new RegExp(code);
       } catch (error) {
-        problems.push(`signals.code가 정규식으로 컴파일되지 않음: ${error instanceof Error ? error.message : String(error)}`);
+        problems.push(t(`signals.code does not compile as a regular expression: ${error instanceof Error ? error.message : String(error)}`, `signals.code가 정규식으로 컴파일되지 않음: ${error instanceof Error ? error.message : String(error)}`));
       }
     }
   }
@@ -136,34 +137,34 @@ function checkWrite(extractor: Extractor, testCase: ConformanceCase, wc: WriteCa
   try {
     before = extractAll(testCase.code);
   } catch (error) {
-    return `${label}: extract가 예외를 던짐: ${error instanceof Error ? error.message : String(error)}`;
+    return t(`${label}: extract threw: ${error instanceof Error ? error.message : String(error)}`, `${label}: extract가 예외를 던짐: ${error instanceof Error ? error.message : String(error)}`);
   }
   const target = before.find((u) => matchesPartial(u, wc.target));
-  if (target === undefined) return `${label}: target과 일치하는 usage가 없음: ${JSON.stringify(wc.target)}`;
+  if (target === undefined) return t(`${label}: no usage matches target: ${JSON.stringify(wc.target)}`, `${label}: target과 일치하는 usage가 없음: ${JSON.stringify(wc.target)}`);
 
   const ref = extractor.tokenRef!(wc.token, target, wc.ctx ?? {});
-  if (ref !== wc.ref) return `${label}: tokenRef가 ${JSON.stringify(wc.ref)}이어야 하는데 ${JSON.stringify(ref)}`;
+  if (ref !== wc.ref) return t(`${label}: tokenRef should be ${JSON.stringify(wc.ref)} but was ${JSON.stringify(ref)}`, `${label}: tokenRef가 ${JSON.stringify(wc.ref)}이어야 하는데 ${JSON.stringify(ref)}`);
   if (wc.ref === null || ref === null) return null;
 
   const patch = wc.writeOptions === undefined ? extractor.write(target, ref) : extractor.write(target, ref, wc.writeOptions);
-  if (patch === null) return `${label}: write가 null을 돌려줌`;
+  if (patch === null) return t(`${label}: write returned null`, `${label}: write가 null을 돌려줌`);
   const after = testCase.code.slice(0, patch.start) + patch.replacement + testCase.code.slice(patch.end);
   if (wc.output !== undefined && after !== wc.output) {
-    return `${label}: 패치 적용 결과가 output과 다름: ${JSON.stringify(after)}`;
+    return t(`${label}: patched code differs from output: ${JSON.stringify(after)}`, `${label}: 패치 적용 결과가 output과 다름: ${JSON.stringify(after)}`);
   }
 
   let reextracted: StyleUsage[];
   try {
     reextracted = extractAll(after);
   } catch (error) {
-    return `${label}: 치환 뒤 재추출이 예외를 던짐: ${error instanceof Error ? error.message : String(error)}`;
+    return t(`${label}: re-extracting after the replacement threw: ${error instanceof Error ? error.message : String(error)}`, `${label}: 치환 뒤 재추출이 예외를 던짐: ${error instanceof Error ? error.message : String(error)}`);
   }
   const beforeCounts = multiset(before);
   const candidates = reextracted.filter((u) => u.line === target.line && matchesPartial(u, wc.reextract));
   // 같은 줄에 기대와 일치하는 usage가 여럿이면, 치환 전에 없던 키(= 치환으로 생긴 usage)를 우선한다.
   const replaced = candidates.find((u) => !beforeCounts.has(usageKey(u))) ?? candidates[0];
   if (replaced === undefined) {
-    return `${label}: 재추출에서 ${target.line}번 줄에 reextract와 일치하는 usage가 없음: ${JSON.stringify(wc.reextract)}`;
+    return t(`${label}: after re-extracting, no usage on line ${target.line} matches reextract: ${JSON.stringify(wc.reextract)}`, `${label}: 재추출에서 ${target.line}번 줄에 reextract와 일치하는 usage가 없음: ${JSON.stringify(wc.reextract)}`);
   }
 
   const rest = multiset(before);
@@ -173,7 +174,7 @@ function checkWrite(extractor: Extractor, testCase: ConformanceCase, wc: WriteCa
   const restAfter = multiset(reextracted.filter((u) => u !== replaced));
   if (!sameMultiset(rest, restAfter)) {
     const { added, removed } = multisetDiff(rest, restAfter);
-    return `${label}: 치환 대상 외의 usage가 바뀜 (추가: ${JSON.stringify(added)}, 제거: ${JSON.stringify(removed)})`;
+    return t(`${label}: usages other than the target changed (added: ${JSON.stringify(added)}, removed: ${JSON.stringify(removed)})`, `${label}: 치환 대상 외의 usage가 바뀜 (추가: ${JSON.stringify(added)}, 제거: ${JSON.stringify(removed)})`);
   }
   return null;
 }
@@ -184,21 +185,21 @@ function checkCase(extractor: Extractor, testCase: ConformanceCase): string | nu
     usages = extractor.extract({ root: "/", file: testCase.file, code: testCase.code });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return `extract가 예외를 던짐: ${message}`;
+    return t(`extract threw: ${message}`, `extract가 예외를 던짐: ${message}`);
   }
 
   if (testCase.expect.length > 0 && usages.length === 0) {
-    return "추출 결과가 비어 있음 (nothing extracted)";
+    return t("nothing extracted", "추출 결과가 비어 있음 (nothing extracted)");
   }
 
   for (const [index, partial] of testCase.expect.entries()) {
     if (!usages.some((usage) => matchesPartial(usage, partial))) {
-      return `expect[${index}]와 일치하는 usage가 없음: ${JSON.stringify(partial)}`;
+      return t(`no usage matches expect[${index}]: ${JSON.stringify(partial)}`, `expect[${index}]와 일치하는 usage가 없음: ${JSON.stringify(partial)}`);
     }
   }
 
   if (testCase.writes !== undefined && testCase.writes.length > 0) {
-    if (extractor.tokenRef === undefined) return "tokenRef 없음";
+    if (extractor.tokenRef === undefined) return t("tokenRef is missing", "tokenRef 없음");
     for (const [index, wc] of testCase.writes.entries()) {
       const reason = checkWrite(extractor, testCase, wc, `writes[${index}]`);
       if (reason !== null) return reason;

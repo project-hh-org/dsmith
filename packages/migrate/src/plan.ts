@@ -42,6 +42,7 @@ import {
 } from "./components.js";
 import { planNamedImports, type ImportPlan } from "./imports.js";
 import { checkComponents, checkEdit } from "./verify.js";
+import { t as tr } from "@dsmith-dev/core";
 
 export type TokenSkipReason =
   | "no-token-ref"
@@ -269,7 +270,7 @@ export async function analyzeMigration(opts: MigrateOptions): Promise<{ plan: Mi
     jsThemeFiles: (detect.ds.jsThemes ?? []).map((t) => t.file),
   });
   if (rt.source === "none") {
-    throw new Error("치환할 토큰이 없음 — 먼저 `dsmith init`(토큰 초안) 또는 토큰 파일을 두세요");
+    throw new Error(tr("No tokens to replace with. Run `dsmith init` (token draft) or add token files first", "치환할 토큰이 없음 — 먼저 `dsmith init`(토큰 초안) 또는 토큰 파일을 두세요"));
   }
   notes.push(...rt.warnings);
   // JS 테마 참조(`colors.surface`)를 토큰 사용으로 읽는 해석기 — 계획·재추출 검증·적용 검증이 같은 것을 쓴다
@@ -285,7 +286,7 @@ export async function analyzeMigration(opts: MigrateOptions): Promise<{ plan: Mi
   });
   if (preset !== null && !preset.linked) {
     notes.push(
-      `Tailwind 프리셋(${preset.file})이 tailwind 설정에 연결되지 않아 임의값(bg-[color:var(--…)])으로 치환함 — 연결하면 클래스명(bg-ds-…)으로 바뀜`,
+      tr(`The Tailwind preset (${preset.file}) is not linked in the Tailwind config, so values are replaced with arbitrary values (bg-[color:var(--…)]). Link it to get class names (bg-ds-…)`, `Tailwind 프리셋(${preset.file})이 tailwind 설정에 연결되지 않아 임의값(bg-[color:var(--…)])으로 치환함 — 연결하면 클래스명(bg-ds-…)으로 바뀜`),
     );
   }
   // migrate가 쓰는 var(--…)는 init의 tokens.css가 전역에 로드돼야 값을 갖는다. 확인 대상은 init 디렉터리의 tokens.css뿐(사용자 토큰 파일은 알 수 없다)
@@ -335,7 +336,7 @@ export async function analyzeMigration(opts: MigrateOptions): Promise<{ plan: Mi
   const inScope = (f: string): boolean => !excluded.has(f) && !rt.excludeDirs.some((d) => underDir(f, d)) && (inGlob === null || inGlob(f));
   const targets = [...new Set([...indexed, ...addedFiles])].filter(inScope).sort();
   if (inGlob !== null && targets.length === 0) {
-    notes.push(`--files 패턴(${(opts.files ?? []).join(" ")})과 일치하는 파일이 없음 — root 기준 상대 경로 glob으로 주세요(예: "src/**/*.tsx", 앞의 "./"는 뗌)`);
+    notes.push(tr(`No files match --files (${(opts.files ?? []).join(" ")}). Pass globs relative to root (e.g. "src/**/*.tsx", without a leading "./")`, `--files 패턴(${(opts.files ?? []).join(" ")})과 일치하는 파일이 없음 — root 기준 상대 경로 glob으로 주세요(예: "src/**/*.tsx", 앞의 "./"는 뗌)`));
   }
   const addedSet = new Set(addedFiles);
   const indexedSignatures = new Map<string, string[]>();
@@ -500,7 +501,7 @@ export async function analyzeMigration(opts: MigrateOptions): Promise<{ plan: Mi
         fresh.files.push(file); // 없어진 파일: 인덱스의 사용도 빠진다
         if (!addedSet.has(file)) stale.changed.push(file);
       }
-      notes.push(`읽기 실패: ${file} (${relativeMessage(root, err)})`);
+      notes.push(tr(`read failed: ${file} (${relativeMessage(root, err)})`, `읽기 실패: ${file} (${relativeMessage(root, err)})`));
       continue;
     }
     scope.files += 1;
@@ -514,7 +515,7 @@ export async function analyzeMigration(opts: MigrateOptions): Promise<{ plan: Mi
       const now = styles.map(usageSignature).sort();
       if (was.length !== now.length || was.some((s, i) => s !== now[i])) stale.changed.push(file);
     }
-    if (!utf8) notes.push(`UTF-8이 아니어서 건너뜀: ${file} (binary-or-non-utf8)`);
+    if (!utf8) notes.push(tr(`skipped, not UTF-8: ${file} (binary-or-non-utf8)`, `UTF-8이 아니어서 건너뜀: ${file} (binary-or-non-utf8)`));
 
     // JS 테마 토큰 치환에 필요한 이 파일의 import 계획(export마다 한 번). 로컬 이름은 jsLocal로 tokenRef에 넘긴다
     const importMemo = new Map<string, ImportPlan>();
@@ -656,7 +657,7 @@ export async function analyzeMigration(opts: MigrateOptions): Promise<{ plan: Mi
             addSkip(r, "overlap", r.token);
             return false;
           });
-          compEdits = holdGroups(compEdits, badGroups, "overlap", "토큰 치환과 소스 구간이 겹침");
+          compEdits = holdGroups(compEdits, badGroups, "overlap", tr("overlaps a token replacement", "토큰 치환과 소스 구간이 겹침"));
         }
         compEdits = verifyGroups(file, code, tokenKept, compEdits, importsFor);
       }
@@ -682,7 +683,7 @@ export async function analyzeMigration(opts: MigrateOptions): Promise<{ plan: Mi
   }
 
   if (unverified > 0) {
-    notes.push(`${unverified}건은 치환 뒤 다시 읽어도 토큰으로 확인되지 않아 건너뜀(no-patch) — 다중 값 단축 속성의 일부 등`);
+    notes.push(tr(`${unverified} replacements were skipped because re-reading did not confirm a token (no-patch), e.g. part of a multi-value shorthand`, `${unverified}건은 치환 뒤 다시 읽어도 토큰으로 확인되지 않아 건너뜀(no-patch) — 다중 값 단축 속성의 일부 등`));
   }
   let files = filePlans;
   if (opts.maxFiles !== undefined && files.length > opts.maxFiles) {
@@ -691,11 +692,11 @@ export async function analyzeMigration(opts: MigrateOptions): Promise<{ plan: Mi
     // 컴포넌트 편집만 있는 파일도 한도에 센다. 빠진 파일의 컴포넌트 편집은 건수를 알린다
     const droppedComponents = countComponentEdits(dropped.flatMap((f) => f.components));
     const droppedParts = [
-      droppedComponents.imports > 0 ? `컴포넌트 import ${droppedComponents.imports}` : "",
+      droppedComponents.imports > 0 ? tr(`component imports ${droppedComponents.imports}`, `컴포넌트 import ${droppedComponents.imports}`) : "",
       droppedComponents.props > 0 ? `prop ${droppedComponents.props}` : "",
-      droppedComponents.annotations > 0 ? `주석 ${droppedComponents.annotations}` : "",
+      droppedComponents.annotations > 0 ? tr(`comments ${droppedComponents.annotations}`, `주석 ${droppedComponents.annotations}`) : "",
     ].filter((p) => p !== "");
-    notes.push(`범위 제한으로 ${dropped.length}개 파일 제외${droppedParts.length > 0 ? ` (${droppedParts.join(" · ")} 포함)` : ""}`);
+    notes.push(tr(`${dropped.length} files left out by the file limit${droppedParts.length > 0 ? ` (including ${droppedParts.join(" · ")})` : ""}`, `범위 제한으로 ${dropped.length}개 파일 제외${droppedParts.length > 0 ? ` (${droppedParts.join(" · ")} 포함)` : ""}`));
     files = files.slice(0, opts.maxFiles);
   }
 
@@ -719,7 +720,7 @@ export async function analyzeMigration(opts: MigrateOptions): Promise<{ plan: Mi
   if (pendingFiles > 0) componentSummary.held["decision-pending"] = pendingFiles;
   if (componentPending.length > 0) {
     notes.push(
-      `결정 대기 ${componentPending.length}건(${componentPending.map((p) => p.item).join(", ")}) — \`dsmith decide\`로 결정하면 import 치환 대상이 됨`,
+      tr(`${componentPending.length} awaiting a decision (${componentPending.map((p) => p.item).join(", ")}). Decide with \`dsmith decide\` to include their imports`, `결정 대기 ${componentPending.length}건(${componentPending.map((p) => p.item).join(", ")}) — \`dsmith decide\`로 결정하면 import 치환 대상이 됨`),
     );
   }
 
