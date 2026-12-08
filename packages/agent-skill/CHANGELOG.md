@@ -1,5 +1,12 @@
 # @dsmith-dev/agent-skill
 
+## 0.6.7
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @dsmith-dev/core@0.6.7
+
 ## 0.6.6
 
 ### Patch Changes

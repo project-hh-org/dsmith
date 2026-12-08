@@ -1,5 +1,28 @@
 # dsmith
 
+## 0.6.7
+
+### Patch Changes
+
+- [#24](https://github.com/project-hh-org/dsmith/pull/24) [`d10e476`](https://github.com/project-hh-org/dsmith/commit/d10e476b1138f41529e329e946ce41ec01a68282) Thanks [@dahee90522](https://github.com/dahee90522)! - Translate the package READMEs (init, migrate, detect, agent-skill) to English
+- Updated dependencies []:
+  - @dsmith-dev/agent-skill@0.6.7
+  - @dsmith-dev/catalog@0.6.7
+  - @dsmith-dev/core@0.6.7
+  - @dsmith-dev/detect@0.6.7
+  - @dsmith-dev/extractor-api@0.6.7
+  - @dsmith-dev/extractor-css@0.6.7
+  - @dsmith-dev/extractor-emotion@0.6.7
+  - @dsmith-dev/extractor-inline-style@0.6.7
+  - @dsmith-dev/extractor-mui-sx@0.6.7
+  - @dsmith-dev/extractor-react-native@0.6.7
+  - @dsmith-dev/extractor-styled@0.6.7
+  - @dsmith-dev/extractor-tailwind@0.6.7
+  - @dsmith-dev/guard@0.6.7
+  - @dsmith-dev/init@0.6.7
+  - @dsmith-dev/mcp-server@0.6.7
+  - @dsmith-dev/migrate@0.6.7
+
 ## 0.6.6
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @dsmith-dev/migrate
 
+## 0.6.7
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @dsmith-dev/core@0.6.7
+  - @dsmith-dev/detect@0.6.7
+  - @dsmith-dev/extractor-api@0.6.7
+
 ## 0.6.6
 
 ### Patch Changes
