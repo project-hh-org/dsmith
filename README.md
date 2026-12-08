@@ -12,9 +12,9 @@
 <br>
 [![M8ven Score](https://m8ven.ai/badge/mcp/project-hh-org/dsmith)](https://m8ven.ai/mcp/project-hh-org/dsmith?s=readme)
 [![Agensi skill](https://img.shields.io/badge/Agensi-skill%20·%20free-6d28d9)](https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system)
-[![MCP server](https://img.shields.io/badge/MCP-server-000000)](#ai-도구-연결)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.project--hh--org%2Fdsmith-000000)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.project-hh-org/dsmith)
 
-[웹사이트](https://dsmith.project-hh.com) · [npm](https://www.npmjs.com/package/dsmith) · [Agensi](https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system) · [M8ven](https://m8ven.ai/mcp/project-hh-org/dsmith) · [개인정보 처리방침](https://dsmith.project-hh.com/privacy.html)
+[웹사이트](https://dsmith.project-hh.com) · [npm](https://www.npmjs.com/package/dsmith) · [Agensi](https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system) · [M8ven](https://m8ven.ai/mcp/project-hh-org/dsmith) · [MCP 레지스트리](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.project-hh-org/dsmith) · [개인정보 처리방침](https://dsmith.project-hh.com/privacy.html)
 
 </div>
 
@@ -43,6 +43,7 @@ npx dsmith guard init --ci github   # PR에서 새 하드코딩 막기
 | npm | CLI `dsmith`와 `@dsmith-dev/*` 패키지(ESLint 플러그인·MCP 서버·core 등) | [npmjs.com/package/dsmith](https://www.npmjs.com/package/dsmith) · [@dsmith-dev/eslint-plugin](https://www.npmjs.com/package/@dsmith-dev/eslint-plugin) |
 | Agensi | AI 에이전트 스킬 마켓플레이스에 무료 스킬로 등록 — 에이전트가 디자인시스템을 지키게 하는 절차 | [dsmith: keep AI agents on your design system](https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system) |
 | M8ven | MCP 서버 신뢰 점수(Trust Index) 등재 — 위 배지가 현재 등급 | [m8ven.ai/mcp/project-hh-org/dsmith](https://m8ven.ai/mcp/project-hh-org/dsmith) |
+| 공식 MCP 레지스트리 | `io.github.project-hh-org/dsmith`로 등재 — 릴리스마다 자동 게시 | [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.project-hh-org/dsmith) |
 | MCP | Claude Code·Codex·Cursor·Gemini CLI에 `npx dsmith install --mcp`로 등록하는 stdio 서버(도구 6개) | [AI 도구 연결](#ai-도구-연결) |
 | 웹사이트 | 소개 페이지(한/영) | [dsmith.project-hh.com](https://dsmith.project-hh.com) |
 
