@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.project-hh-org/dsmith",
+  "title": "dsmith",
+  "description": "Design-system lookups for AI agents: nearest design token, components, lint for hardcoded styles.",
+  "websiteUrl": "https://dsmith.project-hh.com",
+  "repository": {
+    "url": "https://github.com/project-hh-org/dsmith",
+    "source": "github",
+    "subfolder": "packages/cli"
+  },
+  "version": "0.6.4",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "dsmith",
+      "version": "0.6.4",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "mcp" }]
+    }
+  ]
+}
