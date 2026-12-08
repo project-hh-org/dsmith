@@ -2,7 +2,7 @@
   "name": "dsmith-benchmarks",
   "version": "0.0.0",
   "private": true,
-  "description": "dsmith 벤치마크 하네스 — 같은 UI 생성 프롬프트를 baseline/dsmith 조건으로 돌려 같은 규칙 엔진으로 채점 (배포 안 함)",
+  "description": "dsmith benchmark harness: runs the same UI-generation prompts under baseline and dsmith conditions and scores them with the same rule engine (not published)",
   "type": "module",
   "engines": {
     "node": ">=20"
