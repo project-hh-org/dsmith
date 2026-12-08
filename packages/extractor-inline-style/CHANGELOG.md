@@ -1,5 +1,13 @@
 # @dsmith-dev/extractor-inline-style
 
+## 0.6.6
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @dsmith-dev/core@0.6.6
+  - @dsmith-dev/extractor-api@0.6.6
+
 ## 0.6.5
 
 ### Patch Changes

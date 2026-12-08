@@ -1,5 +1,28 @@
 # dsmith
 
+## 0.6.6
+
+### Patch Changes
+
+- [#21](https://github.com/project-hh-org/dsmith/pull/21) [`779f9ea`](https://github.com/project-hh-org/dsmith/commit/779f9ea8b181ca7736785d5f12da57f8a468a9b6) Thanks [@dahee90522](https://github.com/dahee90522)! - npm 패키지에 mcpName(io.github.project-hh-org/dsmith)을 추가해 공식 MCP 레지스트리에 게시할 수 있게 함
+- Updated dependencies []:
+  - @dsmith-dev/agent-skill@0.6.6
+  - @dsmith-dev/catalog@0.6.6
+  - @dsmith-dev/core@0.6.6
+  - @dsmith-dev/detect@0.6.6
+  - @dsmith-dev/extractor-api@0.6.6
+  - @dsmith-dev/extractor-css@0.6.6
+  - @dsmith-dev/extractor-emotion@0.6.6
+  - @dsmith-dev/extractor-inline-style@0.6.6
+  - @dsmith-dev/extractor-mui-sx@0.6.6
+  - @dsmith-dev/extractor-react-native@0.6.6
+  - @dsmith-dev/extractor-styled@0.6.6
+  - @dsmith-dev/extractor-tailwind@0.6.6
+  - @dsmith-dev/guard@0.6.6
+  - @dsmith-dev/init@0.6.6
+  - @dsmith-dev/mcp-server@0.6.6
+  - @dsmith-dev/migrate@0.6.6
+
 ## 0.6.5
 
 ### Patch Changes

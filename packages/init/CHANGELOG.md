@@ -1,5 +1,13 @@
 # @dsmith-dev/init
 
+## 0.6.6
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @dsmith-dev/core@0.6.6
+  - @dsmith-dev/detect@0.6.6
+
 ## 0.6.5
 
 ### Patch Changes
