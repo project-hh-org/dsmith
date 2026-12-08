@@ -1,5 +1,28 @@
 # dsmith
 
+## 0.6.4
+
+### Patch Changes
+
+- [#17](https://github.com/project-hh-org/dsmith/pull/17) [`e7a567c`](https://github.com/project-hh-org/dsmith/commit/e7a567c419469e4c233a4bb76b6350d0b8c1afbd) Thanks [@dahee90522](https://github.com/dahee90522)! - npm 홈페이지를 https://dsmith.project-hh.com 으로 바꾸고, 개인정보 처리방침 링크를 새 도메인(https://dsmith.project-hh.com/privacy.html)으로 옮김.
+- Updated dependencies [[`e7a567c`](https://github.com/project-hh-org/dsmith/commit/e7a567c419469e4c233a4bb76b6350d0b8c1afbd)]:
+  - @dsmith-dev/agent-skill@0.6.4
+  - @dsmith-dev/catalog@0.6.4
+  - @dsmith-dev/core@0.6.4
+  - @dsmith-dev/detect@0.6.4
+  - @dsmith-dev/extractor-api@0.6.4
+  - @dsmith-dev/extractor-css@0.6.4
+  - @dsmith-dev/extractor-emotion@0.6.4
+  - @dsmith-dev/extractor-inline-style@0.6.4
+  - @dsmith-dev/extractor-mui-sx@0.6.4
+  - @dsmith-dev/extractor-react-native@0.6.4
+  - @dsmith-dev/extractor-styled@0.6.4
+  - @dsmith-dev/extractor-tailwind@0.6.4
+  - @dsmith-dev/guard@0.6.4
+  - @dsmith-dev/init@0.6.4
+  - @dsmith-dev/mcp-server@0.6.4
+  - @dsmith-dev/migrate@0.6.4
+
 ## 0.6.3
 
 ### Patch Changes
