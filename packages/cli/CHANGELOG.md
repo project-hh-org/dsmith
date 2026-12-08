@@ -1,5 +1,28 @@
 # dsmith
 
+## 0.6.5
+
+### Patch Changes
+
+- [#19](https://github.com/project-hh-org/dsmith/pull/19) [`afea968`](https://github.com/project-hh-org/dsmith/commit/afea968db1ecf1f1c8163170cbf1ba5309cf1ffb) Thanks [@dahee90522](https://github.com/dahee90522)! - npm README에 흐름 GIF 추가
+- Updated dependencies []:
+  - @dsmith-dev/agent-skill@0.6.5
+  - @dsmith-dev/catalog@0.6.5
+  - @dsmith-dev/core@0.6.5
+  - @dsmith-dev/detect@0.6.5
+  - @dsmith-dev/extractor-api@0.6.5
+  - @dsmith-dev/extractor-css@0.6.5
+  - @dsmith-dev/extractor-emotion@0.6.5
+  - @dsmith-dev/extractor-inline-style@0.6.5
+  - @dsmith-dev/extractor-mui-sx@0.6.5
+  - @dsmith-dev/extractor-react-native@0.6.5
+  - @dsmith-dev/extractor-styled@0.6.5
+  - @dsmith-dev/extractor-tailwind@0.6.5
+  - @dsmith-dev/guard@0.6.5
+  - @dsmith-dev/init@0.6.5
+  - @dsmith-dev/mcp-server@0.6.5
+  - @dsmith-dev/migrate@0.6.5
+
 ## 0.6.4
 
 ### Patch Changes
