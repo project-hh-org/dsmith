@@ -1,5 +1,15 @@
 # @dsmith-dev/mcp-server
 
+## 0.6.3
+
+### Patch Changes
+
+- [#15](https://github.com/project-hh-org/dsmith/pull/15) [`6dd51c8`](https://github.com/project-hh-org/dsmith/commit/6dd51c8bd030aa141202bce2688fc997ca10bef1) Thanks [@dahee90522](https://github.com/dahee90522)! - 개인정보 처리방침(PRIVACY.md) 추가 — 텔레메트리·데이터 수집 없음. npm README에서 링크.
+- Updated dependencies []:
+  - @dsmith-dev/core@0.6.3
+  - @dsmith-dev/detect@0.6.3
+  - @dsmith-dev/extractor-api@0.6.3
+
 ## 0.6.2
 
 ### Patch Changes
