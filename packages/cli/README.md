@@ -9,6 +9,8 @@
 
 Website: https://dsmith.project-hh.com
 
+![dsmith flow: detect and count hardcoded values, draft tokens, hand the rules to AI agents through AGENTS.md, and block new hardcoded values in CI](https://raw.githubusercontent.com/project-hh-org/dsmith/main/docs/assets/dsmith-flow.gif)
+
 dsmith is a CLI for codebases that already ship. It reads your repository, measures how many colors, spacing, radius and font-size values are hardcoded, drafts design tokens from what it finds, rewrites those values as token references, and blocks new hardcoded values in CI. It also gives AI coding agents the rules and lookups they need to use your tokens and components instead of inventing new ones.
 
 ```sh
