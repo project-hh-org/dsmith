@@ -18,9 +18,9 @@
 
 </div>
 
-![dsmith 흐름: 기존 코드의 하드코딩을 감지·집계하고, 토큰 초안을 만들고, AGENTS.md로 AI 에이전트에 규칙을 전달하고, CI에서 새 하드코딩을 막는다](docs/assets/dsmith-flow.gif)
+![dsmith 흐름: 기존 코드의 하드코딩을 감지·집계하고, 토큰 초안을 만들고, AGENTS.md로 AI 에이전트에 규칙을 전달하고, CI에서 새 하드코딩을 막는다](docs/assets/dsmith-flow-en.gif)
 
-<sub>그림의 파일 이름과 코드는 예시다. 원본 애니메이션: [docs/assets/dsmith-flow.html](docs/assets/dsmith-flow.html)</sub>
+<sub>그림의 파일 이름과 코드는 예시다. 원본 애니메이션: [docs/assets/dsmith-flow-en.html](docs/assets/dsmith-flow-en.html)</sub>
 
 ## 빠른 시작
 
