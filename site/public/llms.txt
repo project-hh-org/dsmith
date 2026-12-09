@@ -1,0 +1,48 @@
+# dsmith
+
+> dsmith is an open-source (MIT) CLI and MCP server that keeps code, including AI-written code, on your design system. It finds hardcoded colors, spacing, radius and font sizes in web and React Native codebases, drafts design tokens from them, migrates code to token references, and blocks new hardcoded values in CI.
+
+- Try it: `npx dsmith audit` in a repository (Node.js 20 or later, no install, no account, no API key). `pnpm dlx dsmith audit` also works.
+- npm package: `dsmith` (CLI); libraries under the `@dsmith-dev/*` scope, including `@dsmith-dev/eslint-plugin` and `@dsmith-dev/mcp-server`.
+- MCP server: `npx -y dsmith mcp` (stdio). Listed in the official MCP Registry as `io.github.project-hh-org/dsmith`.
+- Runs locally. No telemetry, analytics or network requests. MCP tools are read-only.
+
+## Commands
+
+- `dsmith detect`: detect the styling approach, an existing design system and the starting state.
+- `dsmith audit`: hardcoded value distribution, duplicate components and token candidates, as a Markdown report in `.dsmith/reports/`.
+- `dsmith decide`: decision cards for duplicate components; records the choice.
+- `dsmith init`: draft W3C design tokens, CSS variables (`--ds-*`), TypeScript constants, a Tailwind preset and component scaffolds in `design-system/`. `--dry-run` writes nothing.
+- `dsmith ai`: component catalog (props, allowed values, deprecations) and the design-system section of `AGENTS.md`.
+- `dsmith install`: writes the design-system section into `AGENTS.md` (default). `--mcp` registers the MCP server and `--skills` adds slash commands for Claude Code, Codex, Cursor and Gemini CLI.
+- `dsmith migrate`: plans replacements of hardcoded values with token references; `--apply --branch <name>` applies them on a new branch with one commit; `--revert <id>` undoes a run.
+- `dsmith guard`: ESLint rules (`no-hardcoded-style`, `prefer-ds-component`, `no-deprecated-component`) and `guard --ci --base origin/main`, a pull-request check that counts only newly added hardcoded values.
+
+## MCP tools
+
+- `resolve_token`: nearest design token for a hardcoded value, with distance and confidence.
+- `lint_snippet`: hardcoded colors and spacing in a code snippet, with suggested tokens.
+- `search_component`: search components by intent, for example "date picker".
+- `get_component`: props with allowed values, variants, usage count and definition file.
+- `explain_decision`: options, impact and a recommendation for a duplicate component or token cluster.
+- `list_decisions`: open and decided duplicate components and token clusters.
+
+## Supported styling
+
+Tailwind CSS, CSS and SCSS files, styled-components, Emotion, MUI `sx`, JSX inline styles and React Native StyleSheet. CSS Modules are detected but not analyzed yet.
+
+## Benchmark
+
+Same 12 UI prompts, 3 runs each, Claude Code (`claude -p`, Sonnet) on a legacy web demo, November 2026. Share of new style values that used design tokens: 4.8% without dsmith, 96.5% with the default `dsmith install` (+91.8 points, 95% CI +85.9 to +97.0). Components outside the design system per run: 17 to 0. Independent scorer: 2.5% to 87.5%. No added type errors. On a production Expo (React Native) app that already used a theme well: 92.8% to 100%. One model and one repository; limits are in the report.
+
+## Links
+
+- [Website](https://dsmith.project-hh.com/) ([Korean](https://dsmith.project-hh.com/ko.html))
+- [GitHub repository and full documentation](https://github.com/project-hh-org/dsmith)
+- [npm package](https://www.npmjs.com/package/dsmith)
+- [Benchmark report](https://github.com/project-hh-org/dsmith/blob/main/benchmarks/results/2026-11-08-legacy-demo-final.md)
+- [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.project-hh-org/dsmith)
+- [Glama](https://glama.ai/mcp/servers/@project-hh-org/dsmith)
+- [Agensi skill](https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system)
+- [M8ven](https://m8ven.ai/mcp/project-hh-org/dsmith)
+- [Privacy policy](https://dsmith.project-hh.com/privacy.html)
