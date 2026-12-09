@@ -27,7 +27,7 @@ import {
 } from "./shared.js";
 
 function commandMarkdown(c: CommandSource): string {
-  return `<!-- ${MANAGED_NOTICE} -->\n# /${c.name}\n\n${c.description}\n\n${substituteArgs(c.body, "<명령 뒤에 적은 내용, 없으면 생략>")}\n`;
+  return `<!-- ${MANAGED_NOTICE} -->\n# /${c.name}\n\n${c.description}\n\n${substituteArgs(c.body, "<text after the command, omit if none>")}\n`;
 }
 
 export const cursorRenderer: Renderer = {

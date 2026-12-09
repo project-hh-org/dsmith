@@ -11,6 +11,7 @@ import {
 } from "@dsmith-dev/core";
 import fg from "fast-glob";
 import { compareCodeUnits, isComponentName, toCatalogProp } from "./names.js";
+import { t } from "@dsmith-dev/core";
 
 export const COMPONENT_FILE_GLOB = "**/*.{tsx,ts,jsx,js}";
 export const NON_COMPONENT_FILES: readonly string[] = [
@@ -205,13 +206,13 @@ export async function catalogFromDir(
       code = await fs.readFile(path.join(root, rel), "utf-8");
       body = parseTsx(code, rel).program.body;
     } catch {
-      warnings.push(`파일을 읽을 수 없음: ${rel}`);
+      warnings.push(t(`Cannot read file: ${rel}`, `파일을 읽을 수 없음: ${rel}`));
       continue;
     }
     for (const exp of valueExports(body)) {
       const prior = seen.get(exp.name);
       if (prior !== undefined) {
-        warnings.push(`컴포넌트 이름 중복: ${exp.name} — ${prior} 사용, ${rel} 건너뜀`);
+        warnings.push(t(`Duplicate component name: ${exp.name}. Using ${prior}, skipped ${rel}`, `컴포넌트 이름 중복: ${exp.name} — ${prior} 사용, ${rel} 건너뜀`));
         continue;
       }
       seen.set(exp.name, rel);

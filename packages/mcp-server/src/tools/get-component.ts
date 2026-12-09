@@ -11,6 +11,7 @@ import {
 } from "@dsmith-dev/core";
 import { catalogEntry, precedence, standing } from "../rank.js";
 import type { Workspace } from "../workspace.js";
+import { t } from "@dsmith-dev/core";
 
 export interface GetComponentInput {
   name: string;
@@ -64,7 +65,7 @@ export interface GetComponentOutput {
   source: "index" | "catalog";
 }
 
-const SCAFFOLD_NOTE = "골격(구현 전) — dsmith init이 만든 빈 컴포넌트다. 새 UI에 쓰지 말고, 원 구현을 쓰거나 이 파일을 구현한 뒤 쓴다";
+const SCAFFOLD_NOTE = t("Scaffold (not implemented): an empty component made by dsmith init. Do not use it in new UI; use the original implementation, or implement this file first", "골격(구현 전) — dsmith init이 만든 빈 컴포넌트다. 새 UI에 쓰지 말고, 원 구현을 쓰거나 이 파일을 구현한 뒤 쓴다");
 
 const SIMILAR_LIMIT = 5;
 const USAGE_FILES = 5;
@@ -154,7 +155,7 @@ export async function getComponent(ws: Workspace, input: GetComponentInput): Pro
   const chosen: ComponentSummary | undefined = ranked[0];
   if (chosen === undefined) {
     const similar = similarNames(ws, input.name);
-    return { error: "not-found", message: `컴포넌트 없음: ${input.name}${similar.length > 0 ? `. 비슷한 이름: ${similar.join(", ")}` : ""}`, similar };
+    return { error: "not-found", message: t(`No such component: ${input.name}${similar.length > 0 ? `. Similar names: ${similar.join(", ")}` : ""}`, `컴포넌트 없음: ${input.name}${similar.length > 0 ? `. 비슷한 이름: ${similar.join(", ")}` : ""}`), similar };
   }
 
   const entry = catalogEntry(ws, chosen.name, chosen.module);

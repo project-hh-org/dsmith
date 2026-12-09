@@ -1,6 +1,7 @@
 import { extractComponentUsage, extractFileStyles, parseTsx, shorthandColorProperty, validateEdit, type ExtractorMatcher, type RefResolver } from "@dsmith-dev/core";
 import type { StyleProperty, StyleUsage } from "@dsmith-dev/extractor-api";
 import type { ModuleEnv } from "./components.js";
+import { t } from "@dsmith-dev/core";
 
 /**
  * 컴포넌트 import를 옮긴 파일의 재검증: 편집 뒤 그 파일의 `item` 사용(JSX)이 전부 기대한 module에서 와야 한다.
@@ -12,14 +13,14 @@ export function checkComponents(file: string, after: string, checks: { item: str
   try {
     usages = extractComponentUsage(file, parseTsx(after, file), env.tsPaths, env.moduleContext);
   } catch (err) {
-    return `컴포넌트 재추출 검증 실패: ${err instanceof Error ? err.message : String(err)}`;
+    return t(`component re-extraction check failed: ${err instanceof Error ? err.message : String(err)}`, `컴포넌트 재추출 검증 실패: ${err instanceof Error ? err.message : String(err)}`);
   }
   for (const { item, module } of checks) {
     for (const u of usages) {
       // 가져온 원래 이름으로 맞춘다(별칭 `Button as Btn`의 사용은 name이 Btn, imported가 Button)
       if ((u.imported ?? u.name) !== item || u.declaredLocally === true) continue;
-      if (u.module === "") return `컴포넌트 재추출 검증 실패: ${item}(${u.line}줄)의 import를 찾을 수 없음(기대 ${module})`;
-      if (u.module !== module) return `컴포넌트 재추출 검증 실패: ${item}(${u.line}줄)이 ${u.module}에서 옴(기대 ${module})`;
+      if (u.module === "") return t(`component re-extraction check failed: import of ${item} (line ${u.line}) not found (expected ${module})`, `컴포넌트 재추출 검증 실패: ${item}(${u.line}줄)의 import를 찾을 수 없음(기대 ${module})`);
+      if (u.module !== module) return t(`component re-extraction check failed: ${item} (line ${u.line}) comes from ${u.module} (expected ${module})`, `컴포넌트 재추출 검증 실패: ${item}(${u.line}줄)이 ${u.module}에서 옴(기대 ${module})`);
     }
   }
   return null;
@@ -75,10 +76,10 @@ export function checkEdit(
     a = countSources(extractFileStyles({ root, file, code: before }, matchers, opts).styles);
     b = countSources(extractFileStyles({ root, file, code: after }, matchers, opts).styles);
   } catch (err) {
-    return `재추출 검증 실패: ${err instanceof Error ? err.message : String(err)}`;
+    return t(`re-extraction check failed: ${err instanceof Error ? err.message : String(err)}`, `재추출 검증 실패: ${err instanceof Error ? err.message : String(err)}`);
   }
   if (b.hardcoded !== a.hardcoded - n || b.token !== a.token + n || b.dynamic !== a.dynamic) {
-    return `재추출 검증 실패: hardcoded ${a.hardcoded}→${b.hardcoded}, token ${a.token}→${b.token}${b.dynamic === a.dynamic ? "" : `, dynamic ${a.dynamic}→${b.dynamic}`}`;
+    return t(`re-extraction check failed: hardcoded ${a.hardcoded}→${b.hardcoded}, token ${a.token}→${b.token}${b.dynamic === a.dynamic ? "" : `, dynamic ${a.dynamic}→${b.dynamic}`}`, `재추출 검증 실패: hardcoded ${a.hardcoded}→${b.hardcoded}, token ${a.token}→${b.token}${b.dynamic === a.dynamic ? "" : `, dynamic ${a.dynamic}→${b.dynamic}`}`);
   }
   const moved = new Map<string, number>();
   for (const p of expected) moved.set(canonical(p), (moved.get(canonical(p)) ?? 0) + 1);
@@ -89,8 +90,8 @@ export function checkEdit(
     const y = b.byProperty.get(key) ?? zero;
     const m = moved.get(key) ?? 0;
     if (y.hardcoded !== x.hardcoded - m || y.token !== x.token + m || y.dynamic !== x.dynamic) {
-      wrong.push(`${key} hardcoded ${x.hardcoded}→${y.hardcoded}, token ${x.token}→${y.token}${y.dynamic === x.dynamic ? "" : `, dynamic ${x.dynamic}→${y.dynamic}`} (기대: hardcoded −${m}, token +${m})`);
+      wrong.push(`${key} hardcoded ${x.hardcoded}→${y.hardcoded}, token ${x.token}→${y.token}${y.dynamic === x.dynamic ? "" : `, dynamic ${x.dynamic}→${y.dynamic}`} ${t(`(expected: hardcoded −${m}, token +${m})`, `(기대: hardcoded −${m}, token +${m})`)}`);
     }
   }
-  return wrong.length === 0 ? null : `재추출 검증 실패: 속성이 달라짐 — ${wrong.join("; ")}`;
+  return wrong.length === 0 ? null : t(`re-extraction check failed: properties changed: ${wrong.join("; ")}`, `재추출 검증 실패: 속성이 달라짐 — ${wrong.join("; ")}`);
 }

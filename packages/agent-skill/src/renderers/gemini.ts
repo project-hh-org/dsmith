@@ -23,13 +23,14 @@ import {
   type Renderer,
   type RenderOutput,
 } from "./shared.js";
+import { t } from "@dsmith-dev/core";
 
 function commandToml(c: CommandSource): string {
   if (c.body.includes("'''")) {
-    throw new Error(`gemini 렌더 실패: ${c.name} 본문에 TOML 여러 줄 문자열 구분자(''')가 있음`);
+    throw new Error(t(`gemini render failed: the body of ${c.name} contains a TOML multi-line string delimiter (''')`, `gemini 렌더 실패: ${c.name} 본문에 TOML 여러 줄 문자열 구분자(''')가 있음`));
   }
   if (c.body.includes("!{") || c.body.includes("@{")) {
-    throw new Error(`gemini 렌더 실패: ${c.name} 본문에 셸·파일 주입 구문(!{ 또는 @{)이 있음`);
+    throw new Error(t(`gemini render failed: the body of ${c.name} contains shell or file injection syntax (!{ or @{)`, `gemini 렌더 실패: ${c.name} 본문에 셸·파일 주입 구문(!{ 또는 @{)이 있음`));
   }
   // JSON 문자열 이스케이프는 TOML 기본 문자열에서도 유효하다.
   return `# ${MANAGED_NOTICE}\ndescription = ${JSON.stringify(c.description)}\nprompt = '''\n${c.body}\n'''\n`;

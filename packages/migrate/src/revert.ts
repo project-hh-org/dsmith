@@ -8,6 +8,7 @@ import {
   writeMigration,
   writePatchedFile,
 } from "@dsmith-dev/core";
+import { t } from "@dsmith-dev/core";
 
 export interface RevertResult {
   id: string;
@@ -22,7 +23,7 @@ export interface RevertResult {
  */
 export async function revertMigration(root: string, id: string): Promise<RevertResult> {
   const record = await readMigration(root, id);
-  if (record === null) throw new Error(`마이그레이션 기록이 없음: ${id}`);
+  if (record === null) throw new Error(t(`no migration record: ${id}`, `마이그레이션 기록이 없음: ${id}`));
 
   const files: RevertResult["files"] = [];
   for (const entry of record.files) {
@@ -31,7 +32,7 @@ export async function revertMigration(root: string, id: string): Promise<RevertR
     try {
       current = await fs.readFile(path.resolve(root, entry.file), "utf-8");
     } catch {
-      files.push({ file: entry.file, status: "missing", reason: "파일이 없음" });
+      files.push({ file: entry.file, status: "missing", reason: t("file is missing", "파일이 없음") });
       continue;
     }
     const sha = sha256Text(current);
@@ -41,23 +42,23 @@ export async function revertMigration(root: string, id: string): Promise<RevertR
       continue;
     }
     if (sha !== entry.after) {
-      files.push({ file: entry.file, status: "skipped-modified", reason: "적용 뒤 수정됨" });
+      files.push({ file: entry.file, status: "skipped-modified", reason: t("modified after apply", "적용 뒤 수정됨") });
       continue;
     }
     let restored: string;
     try {
       restored = applyPatches(current, invertRecordedPatches(entry.patches));
     } catch (err) {
-      files.push({ file: entry.file, status: "skipped-modified", reason: `역패치 적용 실패: ${(err as Error).message}` });
+      files.push({ file: entry.file, status: "skipped-modified", reason: t(`reverse patch failed: ${(err as Error).message}`, `역패치 적용 실패: ${(err as Error).message}`) });
       continue;
     }
     if (sha256Text(restored) !== entry.before) {
-      files.push({ file: entry.file, status: "skipped-modified", reason: "역패치 결과가 원본과 다름" });
+      files.push({ file: entry.file, status: "skipped-modified", reason: t("reverse patch result differs from the original", "역패치 결과가 원본과 다름") });
       continue;
     }
     const written = await writePatchedFile(root, entry.file, entry.after, restored);
     if (!written.written) {
-      files.push({ file: entry.file, status: "skipped-modified", reason: written.reason ?? "쓰지 못함" });
+      files.push({ file: entry.file, status: "skipped-modified", reason: written.reason ?? t("not written", "쓰지 못함") });
       continue;
     }
     entry.status = "reverted";

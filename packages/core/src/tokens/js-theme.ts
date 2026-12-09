@@ -2,6 +2,7 @@ import type { Expression, Node, ObjectExpression, ObjectProperty } from "@babel/
 import type { Token } from "../model/token.js";
 import { parseTsx } from "../parse/tsx.js";
 import { colorOf } from "./css-variables.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export interface JsThemeRead {
   tokens: Token[];
@@ -262,7 +263,7 @@ function walk(
     if (prop.type !== "ObjectProperty") continue;
     const key = propertyKey(prop);
     if (key === null) {
-      env.unresolved([...trail, "[계산 키]"]);
+      env.unresolved([...trail, t("[computed key]", "[계산 키]")]);
       continue;
     }
     const path = [...trail, key];
@@ -344,7 +345,7 @@ export function readJsThemeTokens(
       resolveImport: opts.resolveImport,
       imported: new Map(),
       warnings,
-      unresolved: (path) => warnings.push(`JS 테마 값을 해석하지 못함: ${[name, ...path].join(".")} (${file})`),
+      unresolved: (path) => warnings.push(t(`cannot resolve JS theme value: ${[name, ...path].join(".")} (${file})`, `JS 테마 값을 해석하지 못함: ${[name, ...path].join(".")} (${file})`)),
     };
     const root = resolveObject(env, expr, scope, false);
     if (root === null) continue;

@@ -89,7 +89,7 @@ describe("fixtures/rn-app: ai", () => {
     expect(catalog.tokens.find((t) => t.name === "colors.surface")?.js).toEqual({ module: "src/theme", export: "colors", path: ["surface"] });
 
     const agents = fs.readFileSync(path.join(root, "AGENTS.md"), "utf-8");
-    expect(agents).toContain("`src/theme.ts`의 JS 객체 `colors`·`spacing`·`radius`·`typography` — 스타일 값은 이 객체를 import해 참조(예 `colors.<이름>`), hex·숫자 직접 쓰지 않음");
+    expect(agents).toContain("- Tokens: JS objects `colors`, `spacing`, `radius`, `typography` in `src/theme.ts`. Import these objects and reference style values from them (e.g. `colors.<name>`); do not write hex values or raw numbers");
     const section = agents.slice(agents.indexOf("<!-- dsmith:ds:start -->"), agents.indexOf("<!-- dsmith:ds:end -->"));
     expect(section.split("\n").length).toBeLessThanOrEqual(80);
     expect(section).not.toContain("tokens.css");

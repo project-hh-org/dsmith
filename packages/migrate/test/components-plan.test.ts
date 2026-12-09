@@ -186,7 +186,7 @@ describe("planMigration: 컴포넌트 결정", () => {
     expect(plan.components).toMatchObject({ decided: 1, files: 1, imports: 0, props: 0, annotations: 1 });
     await applyMigration(root, plan, { extractors: state.extractors, version: "t" });
     expect(read(root, "src/pages/Orders.tsx")).toBe(
-      `// dsmith: src/components/Badge.tsx로 통합됨 — 삭제 검토 (import { Badge } from "@/components/Badge")\nfunction Badge({ children }: { children: string }) {\n  return <b>{children}</b>;\n}\nexport const O = () => <Badge>o</Badge>;\n`,
+      `// dsmith: merged into src/components/Badge.tsx; consider deleting (import { Badge } from "@/components/Badge")\nfunction Badge({ children }: { children: string }) {\n  return <b>{children}</b>;\n}\nexport const O = () => <Badge>o</Badge>;\n`,
     );
     expect(read(root, "src/components/Badge.tsx")).toContain("export function Badge");
     // 두 번째 계획에는 주석이 없다

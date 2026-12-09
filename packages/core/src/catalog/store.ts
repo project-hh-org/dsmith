@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { atomicWrite } from "../fs/safe-write.js";
 import type { Catalog } from "./model.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export const CATALOG_FILE = ".dsmith/catalog.json";
 
@@ -22,11 +23,11 @@ export async function readCatalog(root: string): Promise<Catalog | null> {
   try {
     parsed = JSON.parse(text);
   } catch (err) {
-    throw new Error(`${CATALOG_FILE}을 JSON으로 읽을 수 없음: ${(err as Error).message}`);
+    throw new Error(t(`cannot read ${CATALOG_FILE} as JSON: ${(err as Error).message}`, `${CATALOG_FILE}을 JSON으로 읽을 수 없음: ${(err as Error).message}`));
   }
   const c = parsed as Partial<Catalog> | null;
   if (c === null || typeof c !== "object" || c.version !== 1 || !Array.isArray(c.components)) {
-    throw new Error(`${CATALOG_FILE} 형식이 올바르지 않음(version 1·components 배열 필요)`);
+    throw new Error(t(`${CATALOG_FILE} has the wrong shape (needs version 1 and a components array)`, `${CATALOG_FILE} 형식이 올바르지 않음(version 1·components 배열 필요)`));
   }
   for (const [i, comp] of (c.components as unknown[]).entries()) {
     const x = comp as Record<string, unknown> | null;
@@ -37,7 +38,7 @@ export async function readCatalog(root: string): Promise<Catalog | null> {
       typeof x.module !== "string" ||
       !Array.isArray(x.props)
     ) {
-      throw new Error(`${CATALOG_FILE} components[${i}] 형식이 올바르지 않음(name·module 문자열, props 배열 필요)`);
+      throw new Error(t(`${CATALOG_FILE} components[${i}] has the wrong shape (needs name and module strings and a props array)`, `${CATALOG_FILE} components[${i}] 형식이 올바르지 않음(name·module 문자열, props 배열 필요)`));
     }
   }
   return c as Catalog;

@@ -487,7 +487,7 @@ describe("dsmith migrate --apply --branch", () => {
     const sha = git(root, "rev-parse", "HEAD").trim();
     expect(text).toContain(`브랜치 ds/migrate-test에 커밋 ${sha.slice(0, 7)} — PR은 직접 여세요`);
     expect(git(root, "log", "-1", "--format=%s%n%an <%ae>").trim()).toBe(
-      `chore(ds): 하드코딩 ${applied.replaced}건을 토큰으로, 컴포넌트 import ${applied.components}건을 DS로 치환 (dsmith migrate)\nRepo Author <repo@example.com>`,
+      `chore(ds): replace ${applied.replaced} hardcoded values with tokens and ${applied.components} component imports with the DS (dsmith migrate)\nRepo Author <repo@example.com>`,
     );
     const committed = git(root, "show", "--name-only", "--format=", "HEAD").trim().split("\n").sort();
     expect(committed).toEqual(applied.files.filter((f) => f.status === "applied").map((f) => f.file).sort());

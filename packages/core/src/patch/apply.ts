@@ -1,4 +1,5 @@
 import type { MigrationPatch } from "../migrations/model.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export interface TextPatch {
   start: number;
@@ -66,10 +67,10 @@ export function applyPatches(code: string, patches: TextPatch[]): string {
   let prevEnd = 0;
   for (const p of sorted) {
     if (p.start < prevEnd || p.end < p.start || p.end > code.length) {
-      throw new Error(`패치가 겹치거나 범위를 벗어남: [${p.start}, ${p.end})`);
+      throw new Error(t(`patches overlap or are out of range: [${p.start}, ${p.end})`, `패치가 겹치거나 범위를 벗어남: [${p.start}, ${p.end})`));
     }
     if (splitsSurrogate(code, p.start) || splitsSurrogate(code, p.end)) {
-      throw new Error(`패치 경계가 서로게이트 쌍을 가름: [${p.start}, ${p.end})`);
+      throw new Error(t(`patch boundary splits a surrogate pair: [${p.start}, ${p.end})`, `패치 경계가 서로게이트 쌍을 가름: [${p.start}, ${p.end})`));
     }
     prevEnd = p.end;
   }
@@ -92,7 +93,7 @@ export function invertPatches(original: string | null, patches: (TextPatch & { o
   let delta = 0;
   for (const p of sorted) {
     const piece = p.original ?? original?.slice(p.start, p.end);
-    if (piece === undefined) throw new Error("역패치에 원문이 없음: original 텍스트도 패치의 original도 없다");
+    if (piece === undefined) throw new Error(t("reverse patch has no original text: neither the original text nor the patch original is present", "역패치에 원문이 없음: original 텍스트도 패치의 original도 없다"));
     const start = p.start + delta;
     out.push({ start, end: start + p.replacement.length, replacement: piece });
     delta += p.replacement.length - (p.end - p.start);

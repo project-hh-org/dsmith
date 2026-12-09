@@ -4,7 +4,7 @@ import {
   applyPatches,
   detectNamingFromFiles,
   findInitDir,
-  GENERATED_NOTICE,
+  hasGeneratedNotice,
   readInitHashes,
   listIndexableFiles,
   newMigrationId,
@@ -20,6 +20,7 @@ import {
   type TokenNaming,
 } from "@dsmith-dev/core";
 import type { ApplyFileResult } from "./apply.js";
+import { t as tr } from "@dsmith-dev/core";
 
 /** 토큰 이름을 담을 수 있는 소스 파일(core `tokens-loaded.ts`의 SOURCE_GLOB와 같다) */
 const SOURCE_GLOB = "**/*.{css,scss,sass,less,html,htm,js,jsx,ts,tsx,mjs,cjs,mts,cts,vue,svelte,astro,mdx}";
@@ -99,8 +100,8 @@ export async function planPrefixRename(root: string, opts: { exclude: string[] }
     if (text === null) return null;
     return hashes.has(initDir === "." ? name : `${initDir}/${name}`) || isOwned(text) ? text : null;
   };
-  const json = await owned("tokens.json", (t) => t.includes(GENERATED_NOTICE));
-  const css = await owned("tokens.css", (t) => (t.split(/\r?\n/, 1)[0] ?? "").includes(GENERATED_NOTICE));
+  const json = await owned("tokens.json", (t) => hasGeneratedNotice(t));
+  const css = await owned("tokens.css", (t) => hasGeneratedNotice(t.split(/\r?\n/, 1)[0] ?? ""));
   const naming = detectNamingFromFiles({ json, css });
   if (naming === null) return { ...empty, naming: null };
   if (naming !== "legacy" || css === null) return { ...empty, naming };
@@ -163,18 +164,18 @@ export async function applyPrefixRename(
     try {
       current = await fs.readFile(path.resolve(root, fp.file), "utf-8");
     } catch (err) {
-      prepared.push(reject("changed-since-plan", `파일을 읽을 수 없음: ${(err as Error).message}`));
+      prepared.push(reject("changed-since-plan", tr(`cannot read file: ${(err as Error).message}`, `파일을 읽을 수 없음: ${(err as Error).message}`)));
       continue;
     }
     if (sha256Text(current) !== fp.sha256) {
-      prepared.push(reject("changed-since-plan", "계획 뒤 파일이 바뀜"));
+      prepared.push(reject("changed-since-plan", tr("file changed after planning", "계획 뒤 파일이 바뀜")));
       continue;
     }
     let after: string;
     try {
       after = applyPatches(current, fp.patches);
     } catch (err) {
-      prepared.push(reject("rolled-back", `패치 적용 실패: ${(err as Error).message}`));
+      prepared.push(reject("rolled-back", tr(`patch failed: ${(err as Error).message}`, `패치 적용 실패: ${(err as Error).message}`)));
       continue;
     }
     const check = validateEdit(fp.file, current, after);
@@ -218,15 +219,15 @@ export async function applyPrefixRename(
     try {
       written = await writePatchedFile(root, p.file.file, p.file.sha256, p.after);
     } catch (err) {
-      written = { written: false, reason: `쓰기 실패: ${err instanceof Error ? err.message : String(err)}` };
+      written = { written: false, reason: tr(`write failed: ${err instanceof Error ? err.message : String(err)}`, `쓰기 실패: ${err instanceof Error ? err.message : String(err)}`) };
       p.result.status = "write-failed";
     }
     if (written.written) {
       p.entry.status = "applied";
     } else {
       p.entry.status = "rolled-back";
-      p.entry.reason = written.reason ?? "쓰지 못함";
-      if (p.result.status !== "write-failed") p.result.status = written.reason === "계획 뒤 파일이 바뀜" ? "changed-since-plan" : "rolled-back";
+      p.entry.reason = written.reason ?? tr("not written", "쓰지 못함");
+      if (p.result.status !== "write-failed") p.result.status = written.reason === tr("file changed after planning", "계획 뒤 파일이 바뀜") ? "changed-since-plan" : "rolled-back";
       p.result.reason = p.entry.reason;
     }
     record.summary = summaryOf();

@@ -1,3 +1,4 @@
+import { t } from "@dsmith-dev/core";
 export interface ScaffoldProp {
   name: string;
   type?: string;
@@ -80,15 +81,15 @@ function propLine(p: ScaffoldProp): string {
 /** 컴포넌트 골격 텍스트. 결정적(타임스탬프·절대 경로 없음). */
 export function renderScaffold(input: ScaffoldInput): string {
   const origin =
-    input.basis === "decided" ? `결정: ${input.from}` : `추천: ${input.from}, 결정 전`;
-  const lines = [`// dsmith init 스캐폴드 — ${input.name} (${origin})`];
+    input.basis === "decided" ? `decided: ${input.from}` : `recommended: ${input.from}, not decided yet`;
+  const lines = [`// dsmith init scaffold: ${input.name} (${origin})`];
   if (input.topUses.length > 0) {
     lines.push(
-      `// 원 사용처 상위 ${input.topUses.length}: ${input.topUses.map((u) => `${u.file} (${u.count}회)`).join(", ")}`,
+      `// Top ${input.topUses.length} original call sites: ${input.topUses.map((u) => `${u.file} (${u.count}x)`).join(", ")}`,
     );
   }
   lines.push(
-    `// TODO: 원 구현을 옮기고 하드코딩 값 대신 ${input.tokensRef} 변수를 쓰세요. 고치기 전에는 결정이 바뀌면 dsmith가 다시 만들고, 고친 뒤에는 덮어쓰지 않습니다.`,
+    `// TODO: Move the original implementation here and use the ${input.tokensRef} variables instead of hardcoded values. Until you edit this file, dsmith regenerates it when the decision changes; once you edit it, dsmith leaves it alone.`,
     "",
   );
   const props = [...input.props].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));

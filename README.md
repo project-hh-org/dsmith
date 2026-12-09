@@ -66,6 +66,8 @@ guard     # ESLint rules and PR diff checks so hardcoded values don't grow back 
 
 > **Status:** implemented: `detect`, `audit`, `install`, `mcp`, `decide`, `init`, `ai`, `migrate`, `guard`. Planned: `usage` (usage dashboard). See the [design spec](docs/superpowers/specs/2026-10-31-ds-cli-design.md).
 
+**Output language.** Messages are in English by default. Add `--lang ko` for Korean, or set it once with the `DSMITH_LANG` environment variable or `"lang": "ko"` in `.dsmith/config.json`. Without any of these, dsmith follows the system locale. Files dsmith writes into the repo (tokens, scaffolds, AGENTS.md sections) are always in English.
+
 When developing this repo, run the built binary directly. Releases happen automatically through GitHub Actions when the release PR (`chore: 버전 올림`) is merged; the procedure is in [docs/release.md](docs/release.md).
 
 ```

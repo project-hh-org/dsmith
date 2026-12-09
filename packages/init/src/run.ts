@@ -14,7 +14,7 @@ import {
   emitTokensTs,
   emitTokensTsRn,
   explainDecision,
-  GENERATED_NOTICE,
+  hasGeneratedNotice,
   findTailwindConfig,
   findTokensStylesheetImport,
   isPresetLinked,
@@ -59,6 +59,7 @@ import { excludeGlobs, isDsSpecifier, readDetect } from "@dsmith-dev/detect";
 import { normalizeOutDir } from "./out-dir.js";
 import { renderInitReport, tokenFileNames } from "./report.js";
 import { renderScaffold, type ScaffoldProp } from "./scaffold.js";
+import { t as tr } from "@dsmith-dev/core";
 
 export interface InitOptions {
   root: string;
@@ -146,7 +147,7 @@ export interface InitResult {
   catalog: "refreshed" | "current" | "needs-ai" | null;
 }
 
-const NEED_AUDIT = "먼저 `dsmith audit`을 실행하세요";
+const NEED_AUDIT = tr("Run `dsmith audit` first", "먼저 `dsmith audit`을 실행하세요");
 const MANIFEST = ".dsmith/init.json";
 const DEFAULT_TOP = 10;
 const TOP_USES = 3;
@@ -251,8 +252,8 @@ async function recordInitDir(
   await atomicWrite(file, `${JSON.stringify({ ...parsed, outDir, updatedAt, naming }, null, 2)}\n`);
 }
 
-const DELETED_SCAFFOLD_REASON ="사용자가 삭제한 파일은 다시 만들지 않음 (--force로 재생성)";
-const RN_SCAFFOLD_REASON = "웹 스캐폴드 템플릿이라 만들지 않음";
+const DELETED_SCAFFOLD_REASON =tr("not recreating a file you deleted (--force recreates it)", "사용자가 삭제한 파일은 다시 만들지 않음 (--force로 재생성)");
+const RN_SCAFFOLD_REASON = tr("not created: the scaffold template is for the web", "웹 스캐폴드 템플릿이라 만들지 않음");
 
 async function fileExists(abs: string): Promise<boolean> {
   try {
@@ -316,8 +317,8 @@ async function readOwnedTokenFiles(root: string, dir: string, prev: InitManifest
   };
   return {
     dir,
-    json: await read("tokens.json", (t) => t.includes(GENERATED_NOTICE)),
-    css: await read("tokens.css", (t) => (t.split(/\r?\n/, 1)[0] ?? "").includes(GENERATED_NOTICE)),
+    json: await read("tokens.json", (t) => hasGeneratedNotice(t)),
+    css: await read("tokens.css", (t) => hasGeneratedNotice(t.split(/\r?\n/, 1)[0] ?? "")),
   };
 }
 
@@ -408,7 +409,10 @@ function renamedDraft(previous: OwnedTokenFiles, fresh: TokenDraft): TokenDraft 
 
 /** 스캐폴드 첫 줄 `// dsmith init 스캐폴드 — Name (결정: X)` / `(추천: X, 결정 전)`에서 X(기준 옵션)를 읽는다. */
 function scaffoldOrigin(text: string): string | null {
-  const m = /^\/\/ dsmith init 스캐폴드 — \S+ \((?:결정|추천): (.+?)(?:, 결정 전)?\)/.exec(text);
+  // Scaffolds written before 0.7 have a Korean header; read both.
+  const m =
+    /^\/\/ dsmith init scaffold: \S+ \((?:decided|recommended): (.+?)(?:, not decided yet)?\)/.exec(text) ??
+    /^\/\/ dsmith init 스캐폴드 — \S+ \((?:결정|추천): (.+?)(?:, 결정 전)?\)/.exec(text);
   return m?.[1] ?? null;
 }
 
@@ -522,14 +526,14 @@ export async function runInit(opts: InitOptions): Promise<InitResult> {
     skippedScaffolds.push({ item: "react-native", reason: RN_SCAFFOLD_REASON });
     const owned = await readOwnedTokenFiles(root, outDir, prevManifest);
     if (owned.css !== null || owned.json !== null) {
-      warnings.push(`react-native 레포에서는 ${outDir}/tokens.css·tokens.json을 쓰지 않음 — 필요 없으면 지워도 됨`);
+      warnings.push(tr(`React Native repos do not use ${outDir}/tokens.css or tokens.json; you can delete them if you do not need them`, `react-native 레포에서는 ${outDir}/tokens.css·tokens.json을 쓰지 않음 — 필요 없으면 지워도 됨`));
     }
   }
 
   for (const target of reactNative ? [] : targets) {
     const name = target.item;
     if (!COMPONENT_NAME.test(name)) {
-      skippedScaffolds.push({ item: name, reason: "파일 이름으로 쓸 수 없는 컴포넌트 이름" });
+      skippedScaffolds.push({ item: name, reason: tr("component name cannot be used as a file name", "파일 이름으로 쓸 수 없는 컴포넌트 이름") });
       continue;
     }
     const explained = await explainDecision(root, index, name, {
@@ -539,7 +543,7 @@ export async function runInit(opts: InitOptions): Promise<InitResult> {
       kind: target.kind,
     });
     if ("error" in explained) {
-      skippedScaffolds.push({ item: name, reason: explained.error === "not-found" ? explained.message : "종류가 모호함" });
+      skippedScaffolds.push({ item: name, reason: explained.error === "not-found" ? explained.message : tr("kind is ambiguous", "종류가 모호함") });
       continue;
     }
     const { card } = explained;
@@ -549,16 +553,16 @@ export async function runInit(opts: InitOptions): Promise<InitResult> {
     const basis: Target["basis"] = decidedValid ? "decided" : target.basis === "decided" ? "decided" : "recommended";
     const option = card.options.find((o) => o.id === chosenId);
     if (option === undefined) {
-      skippedScaffolds.push({ item: name, reason: "고른 옵션을 카드에서 찾지 못함" });
+      skippedScaffolds.push({ item: name, reason: tr("chosen option not found on the decision card", "고른 옵션을 카드에서 찾지 못함") });
       continue;
     }
     if (option.isDs) {
-      skippedScaffolds.push({ item: name, reason: `이미 DS에 있음: ${option.module ?? option.id}` });
+      skippedScaffolds.push({ item: name, reason: tr(`already in the DS: ${option.module ?? option.id}`, `이미 DS에 있음: ${option.module ?? option.id}`) });
       continue;
     }
     const file = `${outDir}/components/${name}.tsx`;
     if (planned.has(file)) {
-      skippedScaffolds.push({ item: name, reason: `이름 충돌: ${file}` });
+      skippedScaffolds.push({ item: name, reason: tr(`name clash: ${file}`, `이름 충돌: ${file}`) });
       continue;
     }
     // 매니페스트에 있는데 파일이 없다 = 사용자가 지운 스캐폴드. --force가 아니면 다시 만들지 않는다.
@@ -603,7 +607,7 @@ export async function runInit(opts: InitOptions): Promise<InitResult> {
       const was = scaffoldOrigin(existing);
       if (was !== null && was !== chosenId) {
         warnings.push(
-          `스캐폴드 ${file}은 다른 선택지(${was}) 기준으로 만들어진 뒤 고쳐져 있어 갱신하지 않음 (이번 ${basis === "decided" ? "결정" : "추천"}: ${chosenId}) — 새 기준이 필요하면 파일을 지우고 \`--force\`로 다시 실행(토큰 파일도 덮어씀)`,
+          tr(`Scaffold ${file} was built from another option (${was}) and then edited, so it was not updated (now ${basis === "decided" ? "decided" : "recommended"}: ${chosenId}). To rebuild it, delete the file and run again with \`--force\` (this also overwrites the token files)`, `스캐폴드 ${file}은 다른 선택지(${was}) 기준으로 만들어진 뒤 고쳐져 있어 갱신하지 않음 (이번 ${basis === "decided" ? "결정" : "추천"}: ${chosenId}) — 새 기준이 필요하면 파일을 지우고 \`--force\`로 다시 실행(토큰 파일도 덮어씀)`),
         );
       }
     }
@@ -656,7 +660,7 @@ export async function runInit(opts: InitOptions): Promise<InitResult> {
       : changedTokens(resolved.previous.css, emitTokensCss(draft));
   const hasApplied = renamedTokens.length > 0 && (await listMigrations(root)).some((m) => m.status === "applied");
   const renamedHold = !blocked && hasApplied && opts.force !== true;
-  const renamedReason = `토큰 ${renamedTokens.length}개의 값이 바뀌거나 사라져 함께 보류 — migrate로 적용한 var() 참조가 다른 값을 가리키게 됨, 덮어쓰려면 --force`;
+  const renamedReason = tr(`held back together because ${renamedTokens.length} tokens would change value or disappear, and var() references applied by migrate would point at different values; --force overwrites`, `토큰 ${renamedTokens.length}개의 값이 바뀌거나 사라져 함께 보류 — migrate로 적용한 var() 참조가 다른 값을 가리키게 됨, 덮어쓰려면 --force`);
   if (renamedHold) {
     tokenHold = "renamed";
     tokenWrites.forEach((w, i) => {
@@ -668,28 +672,28 @@ export async function runInit(opts: InitOptions): Promise<InitResult> {
     });
     const shown = renamedTokens
       .slice(0, 5)
-      .map((t) => `${t.name}: ${t.to === null ? "사라짐" : `${t.from} → ${t.to}`}`)
+      .map((t) => `${t.name}: ${t.to === null ? tr("removed", "사라짐") : `${t.from} → ${t.to}`}`)
       .join(", ");
     warnings.push(
-      `토큰 묶음 보류: ${shown}${renamedTokens.length > 5 ? ` 외 ${renamedTokens.length - 5}개` : ""} — 덮어쓰려면 --force`,
+      tr(`Token files held back: ${shown}${renamedTokens.length > 5 ? ` and ${renamedTokens.length - 5} more` : ""}. --force overwrites`, `토큰 묶음 보류: ${shown}${renamedTokens.length > 5 ? ` 외 ${renamedTokens.length - 5}개` : ""} — 덮어쓰려면 --force`),
     );
   } else if (renamedTokens.length > 0) {
     const shown = renamedTokens
       .slice(0, 5)
-      .map((t) => `${t.name}: ${t.to === null ? "사라짐" : `${t.from} → ${t.to}`}`)
+      .map((t) => `${t.name}: ${t.to === null ? tr("removed", "사라짐") : `${t.from} → ${t.to}`}`)
       .join(", ");
     warnings.push(
-      `init 재실행으로 토큰 ${renamedTokens.length}개의 값이 바뀌거나 사라짐: ${shown}${renamedTokens.length > 5 ? ` 외 ${renamedTokens.length - 5}개` : ""} — 이 이름을 직접 쓴 코드가 있으면 확인`,
+      tr(`Running init again changed or removed ${renamedTokens.length} tokens: ${shown}${renamedTokens.length > 5 ? ` and ${renamedTokens.length - 5} more` : ""}. Check any code that uses these names directly`, `init 재실행으로 토큰 ${renamedTokens.length}개의 값이 바뀌거나 사라짐: ${shown}${renamedTokens.length > 5 ? ` 외 ${renamedTokens.length - 5}개` : ""} — 이 이름을 직접 쓴 코드가 있으면 확인`),
     );
   }
   if (blocked) {
     const names = blockers.map((w) => path.basename(w.file));
     const blockerOutcomes = blockers.map((w) => preflight.outcomes[tokenWrites.indexOf(w)] as WriteOutcome);
     // safeWrite의 '끊어진 심볼릭 링크'는 사용자 수정이 아니라 경로 문제다 — --force로도 쓸 수 없다.
-    const brokenLink = (o: WriteOutcome): boolean => o.status === "skipped-invalid" && o.reason === "끊어진 심볼릭 링크";
+    const brokenLink = (o: WriteOutcome): boolean => o.status === "skipped-invalid" && o.reason === tr("broken symbolic link", "끊어진 심볼릭 링크");
     const allInvalid = blockerOutcomes.every((o) => o.status === "skipped-invalid");
     tokenHold = allInvalid ? "invalid" : "modified";
-    const cause = blockerOutcomes.every(brokenLink) ? "심볼릭 링크가 깨짐" : allInvalid ? "쓸 수 없음" : "사용자 수정";
+    const cause = blockerOutcomes.every(brokenLink) ? tr("broken symbolic link", "심볼릭 링크가 깨짐") : allInvalid ? tr("cannot be written", "쓸 수 없음") : tr("edited by you", "사용자 수정");
     tokenWrites.forEach((w, i) => {
       const o = preflight.outcomes[i] as WriteOutcome;
       if (o.status === "created" || o.status === "updated") {
@@ -700,11 +704,11 @@ export async function runInit(opts: InitOptions): Promise<InitResult> {
           status: "skipped-modified",
           reason:
             tokenWrites.length === 1
-              ? `${names.join("·")} ${cause}으로 보류 (이 파일은 수정되지 않음)${allInvalid ? "" : ", 덮어쓰려면 --force"}`
-              : `${names.join("·")} ${cause}으로 함께 보류 (이 파일은 수정되지 않음) — 세 토큰 파일은 함께 써야 함${allInvalid ? "" : ", 덮어쓰려면 --force"}`,
+              ? tr(`held back: ${names.join(", ")} ${cause} (this file was not changed)${allInvalid ? "" : "; --force overwrites"}`, `${names.join("·")} ${cause}으로 보류 (이 파일은 수정되지 않음)${allInvalid ? "" : ", 덮어쓰려면 --force"}`)
+              : tr(`held back together: ${names.join(", ")} ${cause} (this file was not changed); the three token files must be written together${allInvalid ? "" : "; --force overwrites"}`, `${names.join("·")} ${cause}으로 함께 보류 (이 파일은 수정되지 않음) — 세 토큰 파일은 함께 써야 함${allInvalid ? "" : ", 덮어쓰려면 --force"}`),
         });
       } else {
-        held.set(w.file, brokenLink(o) ? { ...o, reason: "심볼릭 링크가 깨짐" } : o);
+        held.set(w.file, brokenLink(o) ? { ...o, reason: tr("broken symbolic link", "심볼릭 링크가 깨짐") } : o);
       }
     });
   }
@@ -715,7 +719,7 @@ export async function runInit(opts: InitOptions): Promise<InitResult> {
   let presetVersion: 3 | 4 | null = null;
   let presetRel: string | null = null;
   if (tailwindDetected && tailwindVersion === undefined) {
-    warnings.push("Tailwind 버전을 알 수 없어 프리셋을 만들지 않음");
+    warnings.push(tr("Tailwind version unknown, so no preset was created", "Tailwind 버전을 알 수 없어 프리셋을 만들지 않음"));
   } else if (tailwindDetected && tailwindVersion !== undefined) {
     const format = presetFormatFor(tailwindVersion, await findTailwindConfig(root));
     const name = presetFileName(format);
@@ -730,13 +734,13 @@ export async function runInit(opts: InitOptions): Promise<InitResult> {
       const explicit = /tailwind\.preset\.(?:ts|cjs)["'`]/.test(configText);
       for (const other of ["tailwind.preset.ts", "tailwind.preset.cjs"]) {
         if (other !== name && !explicit && (await fileExists(path.join(root, outDir, other)))) {
-          warnings.push(`옛 프리셋 ${outDir}/${other}이 남아 있음 — 확장자 없는 import가 그 파일을 먼저 집을 수 있으니 지우세요`);
+          warnings.push(tr(`An old preset ${outDir}/${other} is still there. An import without an extension may pick it first, so delete it`, `옛 프리셋 ${outDir}/${other}이 남아 있음 — 확장자 없는 import가 그 파일을 먼저 집을 수 있으니 지우세요`));
         }
       }
     }
     if (tailwindVersion === 4 && naming.value === "legacy") {
       warnings.push(
-        "Tailwind 4: 토큰 이름이 이전 형식(--color-*·--text-*·--radius-*)이라 Tailwind 4 기본 테마 변수를 가림 — dsmith migrate --rename-prefix로 --ds- 접두로 바꾸세요",
+        tr("Tailwind 4: token names use the legacy format (--color-*, --text-*, --radius-*) and shadow Tailwind 4 default theme variables. Switch to the --ds- prefix with dsmith migrate --rename-prefix", "Tailwind 4: 토큰 이름이 이전 형식(--color-*·--text-*·--radius-*)이라 Tailwind 4 기본 테마 변수를 가림 — dsmith migrate --rename-prefix로 --ds- 접두로 바꾸세요"),
       );
     }
   }
@@ -853,7 +857,7 @@ export function formatInitSummary(r: InitResult): string {
   const t = r.tokens;
   const c = r.coverage;
   const lines: string[] = [];
-  if (r.dryRun) lines.push("(dry-run — 아무것도 쓰지 않았습니다)");
+  if (r.dryRun) lines.push(tr("(dry-run: nothing was written)", "(dry-run — 아무것도 쓰지 않았습니다)"));
   // 실제로 쓰였거나 이미 같은 내용인 토큰 파일만 "→ …"에 적는다.
   const fileNames = tokenFileNames(r);
   const tokenOutcomes = r.outcomes.slice(0, fileNames.length);
@@ -869,23 +873,23 @@ export function formatInitSummary(r: InitResult): string {
         : ` → ${ok.map((n) => `${r.outDir}/${n}`).join(", ")}`;
   if (r.tokenSource.kind === "js-theme") {
     lines.push(
-      `토큰: 기존 JS 테마 사용 — ${r.tokenSource.files.join(", ")} (색 ${t.color} · 간격 ${t.spacing} · 모서리 ${t.radius} · 글꼴 크기 ${t.fontSize})`,
+      tr(`Tokens: using the existing JS theme ${r.tokenSource.files.join(", ")} (color ${t.color} · spacing ${t.spacing} · radius ${t.radius} · font size ${t.fontSize})`, `토큰: 기존 JS 테마 사용 — ${r.tokenSource.files.join(", ")} (색 ${t.color} · 간격 ${t.spacing} · 모서리 ${t.radius} · 글꼴 크기 ${t.fontSize})`),
     );
   } else {
     lines.push(
-      `토큰: 색 ${t.color} · 간격 ${t.spacing} · 모서리 ${t.radius} · 글꼴 크기 ${t.fontSize} (병합된 원값 ${t.mergedValues})${target}`,
+      tr(`Tokens: color ${t.color} · spacing ${t.spacing} · radius ${t.radius} · font size ${t.fontSize} (merged raw values: ${t.mergedValues})${target}`, `토큰: 색 ${t.color} · 간격 ${t.spacing} · 모서리 ${t.radius} · 글꼴 크기 ${t.fontSize} (병합된 원값 ${t.mergedValues})${target}`),
     );
   }
-  const rate = c.rate === null ? "해당 없음" : `${(c.rate * 100).toFixed(1)}%`;
+  const rate = c.rate === null ? tr("n/a", "해당 없음") : `${(c.rate * 100).toFixed(1)}%`;
   const alphaCount = r.alphaDropped.reduce((n, a) => n + a.count, 0);
-  const alphaNote = alphaCount > 0 ? `, 알파 ${alphaCount}건 포함` : "";
+  const alphaNote = alphaCount > 0 ? tr(`, including ${alphaCount} with alpha`, `, 알파 ${alphaCount}건 포함`) : "";
   lines.push(
     c.total === 0
-      ? "커버리지: 하드코딩 값이 없음"
-      : `커버리지: 하드코딩 ${c.total}건 중 치환 가능 ${c.replaceable}건(${rate}) (같은 값/정확 ${c.byConfidence.exact}건은 migrate 기본, 근사 ${c.byConfidence.close}건은 --close${alphaNote})`,
+      ? tr("Coverage: no hardcoded values", "커버리지: 하드코딩 값이 없음")
+      : tr(`Coverage: ${c.replaceable} of ${c.total} hardcoded values replaceable (${rate}) (${c.byConfidence.exact} exact matches by default in migrate, ${c.byConfidence.close} close matches with --close${alphaNote})`, `커버리지: 하드코딩 ${c.total}건 중 치환 가능 ${c.replaceable}건(${rate}) (같은 값/정확 ${c.byConfidence.exact}건은 migrate 기본, 근사 ${c.byConfidence.close}건은 --close${alphaNote})`),
   );
   if (r.alphaDropped.length > 0) {
-    lines.push(`알파 제외: 투명도가 있는 색 ${r.alphaDropped.length}종은 토큰 값에서 알파가 빠짐 (리포트 참고)`);
+    lines.push(tr(`Alpha dropped: ${r.alphaDropped.length} colors with transparency lost their alpha in token values (see the report)`, `알파 제외: 투명도가 있는 색 ${r.alphaDropped.length}종은 토큰 값에서 알파가 빠짐 (리포트 참고)`));
   }
   const created = r.scaffolds.filter((s) => s.status === "created").length;
   const updated = r.scaffolds.filter((s) => s.status === "updated").length;
@@ -894,61 +898,61 @@ export function formatInitSummary(r: InitResult): string {
   const skippedDetail =
     skipped === 0 ? "" : ` (${r.skippedScaffolds.map((s) => `${s.item} — ${s.reason}`).join("; ")})`;
   if (r.reactNative) {
-    lines.push(`스캐폴드: 만들지 않음 (${r.skippedScaffolds.map((s) => `${s.item}: ${s.reason}`).join("; ")})`);
+    lines.push(tr(`Scaffolds: none created (${r.skippedScaffolds.map((s) => `${s.item}: ${s.reason}`).join("; ")})`, `스캐폴드: 만들지 않음 (${r.skippedScaffolds.map((s) => `${s.item}: ${s.reason}`).join("; ")})`));
   } else {
-    lines.push(`스캐폴드: 생성 ${created}${updated > 0 ? ` · 갱신 ${updated}` : ""} · 유지 ${kept} · 건너뜀 ${skipped}${skippedDetail}`);
+    lines.push(tr(`Scaffolds: created ${created}${updated > 0 ? ` · updated ${updated}` : ""} · unchanged ${kept} · skipped ${skipped}${skippedDetail}`, `스캐폴드: 생성 ${created}${updated > 0 ? ` · 갱신 ${updated}` : ""} · 유지 ${kept} · 건너뜀 ${skipped}${skippedDetail}`));
   }
   if (r.tailwindPreset !== null) {
     const p = r.tailwindPreset;
-    const how = p.version === 4 ? "진입 CSS에서 @import하면" : "tailwind.config의 presets에 추가하면";
+    const how = p.version === 4 ? tr("@import it from your entry CSS", "진입 CSS에서 @import하면") : tr("add it to presets in tailwind.config", "tailwind.config의 presets에 추가하면");
     lines.push(
-      `Tailwind 프리셋: ${p.file} — ${p.linked ? "연결됨" : `연결 안 됨: ${how} migrate가 클래스명(bg-ds-…)으로 치환`}`,
+      tr(`Tailwind preset: ${p.file} (${p.linked ? "linked" : `not linked: ${how} and migrate will replace values with class names (bg-ds-…)`})`, `Tailwind 프리셋: ${p.file} — ${p.linked ? "연결됨" : `연결 안 됨: ${how} migrate가 클래스명(bg-ds-…)으로 치환`}`),
     );
   }
   if (!r.reactNative && r.naming.value === "legacy" && r.tailwindPreset?.version !== 4) {
-    lines.push("토큰 이름: 이전 형식(접두 없음) — dsmith migrate --rename-prefix로 바꿀 수 있음");
+    lines.push(tr("Token names: legacy format (no prefix). dsmith migrate --rename-prefix can switch them", "토큰 이름: 이전 형식(접두 없음) — dsmith migrate --rename-prefix로 바꿀 수 있음"));
   }
-  if (r.tokensLoaded !== null && !r.tokensLoaded.css) lines.push(`참고: ${TOKENS_NOT_LOADED_NOTE(r.outDir)}`);
-  for (const w of r.warnings) lines.push(`경고: ${w}`);
-  const stale = r.decisions.stale > 0 ? `, stale ${r.decisions.stale}건` : "";
+  if (r.tokensLoaded !== null && !r.tokensLoaded.css) lines.push(tr(`Note: ${TOKENS_NOT_LOADED_NOTE(r.outDir)}`, `참고: ${TOKENS_NOT_LOADED_NOTE(r.outDir)}`));
+  for (const w of r.warnings) lines.push(tr(`Warning: ${w}`, `경고: ${w}`));
+  const stale = r.decisions.stale > 0 ? tr(`, stale ${r.decisions.stale}`, `, stale ${r.decisions.stale}건`) : "";
   // 힌트는 고를 것이 있을 때만(pending·stale)
   const open = r.decisions.pending > 0 || r.decisions.stale > 0;
   const hint = !open
     ? ""
     : r.reactNative
-      ? " — /ds-decide 로 고르기"
+      ? tr(" (pick with /ds-decide)", " — /ds-decide 로 고르기")
       : r.all
-      ? " — 스캐폴드는 추천안 기준, /ds-decide 로 확정한 뒤 다시 실행"
-      : " — /ds-decide 로 고르거나 --all 로 추천안 사용";
-  lines.push(`결정: pending ${r.decisions.pending}건${stale}${hint}`);
+      ? tr(" (scaffolds follow the recommendations; confirm with /ds-decide and run again)", " — 스캐폴드는 추천안 기준, /ds-decide 로 확정한 뒤 다시 실행")
+      : tr(" (pick with /ds-decide, or use the recommendations with --all)", " — /ds-decide 로 고르거나 --all 로 추천안 사용");
+  lines.push(tr(`Decisions: pending ${r.decisions.pending}${stale}${hint}`, `결정: pending ${r.decisions.pending}건${stale}${hint}`));
   if (r.tokenHold === "modified") {
     lines.push(
       r.reactNative
-        ? "사람이 고친 토큰 파일 — 보류했습니다. 덮어쓰려면 --force"
-        : "사람이 고친 토큰 파일 — 세 파일을 함께 보류했습니다. 덮어쓰려면 --force",
+        ? tr("The token file was edited by hand, so it was held back. --force overwrites", "사람이 고친 토큰 파일 — 보류했습니다. 덮어쓰려면 --force")
+        : tr("Token files were edited by hand, so all three were held back. --force overwrites", "사람이 고친 토큰 파일 — 세 파일을 함께 보류했습니다. 덮어쓰려면 --force"),
     );
   } else if (r.tokenHold === "invalid") {
     lines.push(
       r.reactNative
-        ? "토큰 파일을 쓸 수 없는 경로라 보류했습니다 (--force로도 쓸 수 없음)"
-        : "토큰 파일을 쓸 수 없는 경로가 있어 세 파일을 함께 보류했습니다 (--force로도 쓸 수 없음)",
+        ? tr("The token file path cannot be written, so it was held back (--force cannot write it either)", "토큰 파일을 쓸 수 없는 경로라 보류했습니다 (--force로도 쓸 수 없음)")
+        : tr("A token file path cannot be written, so all three were held back (--force cannot write them either)", "토큰 파일을 쓸 수 없는 경로가 있어 세 파일을 함께 보류했습니다 (--force로도 쓸 수 없음)"),
     );
   } else if (r.tokenHold === "renamed") {
     lines.push(
-      `migrate로 적용한 var() 참조가 있는데 토큰 ${r.renamedTokens.length}개의 값이 바뀌거나 사라져 토큰 묶음(과 Tailwind 프리셋)을 보류했습니다. 덮어쓰려면 --force`,
+      tr(`migrate has applied var() references and ${r.renamedTokens.length} tokens would change value or disappear, so the token files (and the Tailwind preset) were held back. --force overwrites`, `migrate로 적용한 var() 참조가 있는데 토큰 ${r.renamedTokens.length}개의 값이 바뀌거나 사라져 토큰 묶음(과 Tailwind 프리셋)을 보류했습니다. 덮어쓰려면 --force`),
     );
   }
   for (const [i, o] of tokenOutcomes.entries()) {
     if (o.status === "skipped-invalid") {
-      lines.push(`쓰지 못한 토큰 파일(skipped-invalid): ${fileNames[i]} — ${o.reason ?? "경로가 안전하지 않음"}`);
+      lines.push(tr(`Token file not written (skipped-invalid): ${fileNames[i]}: ${o.reason ?? "unsafe path"}`, `쓰지 못한 토큰 파일(skipped-invalid): ${fileNames[i]} — ${o.reason ?? "경로가 안전하지 않음"}`));
     }
   }
-  if (r.catalog === "refreshed") lines.push("카탈로그: 토큰·토큰 파일 해시를 갱신함 (.dsmith/catalog.json) — 컴포넌트·AGENTS.md는 `dsmith ai`로 갱신");
-  if (r.catalog === "needs-ai") lines.push("다음: dsmith ai");
-  if (r.report !== null) lines.push(`리포트: ${r.report}`);
+  if (r.catalog === "refreshed") lines.push(tr("Catalog: refreshed tokens and token file hashes (.dsmith/catalog.json). Refresh components and AGENTS.md with `dsmith ai`", "카탈로그: 토큰·토큰 파일 해시를 갱신함 (.dsmith/catalog.json) — 컴포넌트·AGENTS.md는 `dsmith ai`로 갱신"));
+  if (r.catalog === "needs-ai") lines.push(tr("Next: dsmith ai", "다음: dsmith ai"));
+  if (r.report !== null) lines.push(tr(`Report: ${r.report}`, `리포트: ${r.report}`));
   if (r.dryRun) {
     for (const o of r.outcomes) {
-      lines.push(`쓸 예정: ${o.file} (${o.status})`);
+      lines.push(tr(`Would write: ${o.file} (${o.status})`, `쓸 예정: ${o.file} (${o.status})`));
       if (o.diff !== undefined) lines.push(o.diff.trimEnd());
     }
   }

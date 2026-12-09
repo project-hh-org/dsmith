@@ -1,6 +1,7 @@
 import { searchComponents, type ComponentMatch } from "@dsmith-dev/core";
 import { precedence, standing } from "../rank.js";
 import type { Workspace } from "../workspace.js";
+import { t } from "@dsmith-dev/core";
 
 export interface SearchComponentInput {
   intent: string;
@@ -36,13 +37,13 @@ export function searchComponent(ws: Workspace, input: SearchComponentInput): { m
 
   const all = sorted.map((m): SearchMatch => {
     const f = flags.get(m);
-    if (f?.scaffold === true) return { ...m, why: `${m.why}; 골격(구현 전) — 새 UI에 쓰지 말 것`, status: "scaffold" };
+    if (f?.scaffold === true) return { ...m, why: t(`${m.why}; scaffold (not implemented), do not use in new UI`, `${m.why}; 골격(구현 전) — 새 UI에 쓰지 말 것`), status: "scaffold" };
     const rivals = sorted.filter((o) => o !== m && o.score === m.score && !scaffoldOf(o));
     const beatsDecided = f?.decided === true && rivals.some((o) => flags.get(o)?.decided !== true);
     const strong = (x: ComponentMatch): boolean => rankOf(x)[1] === 1;
     const beatsPlain = strong(m) && rivals.some((o) => !strong(o) && flags.get(o)?.decided !== true);
-    if (beatsDecided) return { ...m, why: `${m.why}; 동점이면 결정된 선택지 우선` };
-    if (beatsPlain) return { ...m, why: `${m.why}; 동점이면 ${f?.isDs === true ? "DS 모듈" : "카탈로그 항목"} 우선` };
+    if (beatsDecided) return { ...m, why: t(`${m.why}; on a tie, the decided option comes first`, `${m.why}; 동점이면 결정된 선택지 우선`) };
+    if (beatsPlain) return { ...m, why: t(`${m.why}; on a tie, ${f?.isDs === true ? "the DS module" : "the catalog entry"} comes first`, `${m.why}; 동점이면 ${f?.isDs === true ? "DS 모듈" : "카탈로그 항목"} 우선`) };
     return m;
   });
   return { matches: all.slice(0, input.limit ?? DEFAULT_LIMIT), matched: all.length };

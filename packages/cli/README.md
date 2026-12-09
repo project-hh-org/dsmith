@@ -103,6 +103,10 @@ On a sample app that already had design tokens and components, Claude Code (Sonn
 
 The difference in token usage is +91.8 points (95% CI +85.9 to +97.0). This is one model, one agent and one repository, and the UI was not rendered. Methods and limits are in the [benchmark report](https://github.com/project-hh-org/dsmith/blob/main/benchmarks/results/2026-11-08-legacy-demo-final.md).
 
+## Output language
+
+Messages are in English by default. Use `--lang ko` for Korean, or set `DSMITH_LANG=ko` or `"lang": "ko"` in `.dsmith/config.json`. Without any of these, dsmith follows the system locale. Generated files are always in English.
+
 ## Requirements
 
 - Node.js 20 or later
@@ -116,7 +120,7 @@ dsmith collects nothing: no telemetry, analytics or accounts. It reads and write
 ## Links
 
 - [Website](https://dsmith.project-hh.com)
-- [Full documentation (Korean)](https://github.com/project-hh-org/dsmith#readme)
+- [Full documentation](https://github.com/project-hh-org/dsmith#readme)
 - [Changelog](https://github.com/project-hh-org/dsmith/blob/main/packages/cli/CHANGELOG.md)
 - [Issues](https://github.com/project-hh-org/dsmith/issues)
 

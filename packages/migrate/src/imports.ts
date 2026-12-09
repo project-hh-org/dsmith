@@ -1,5 +1,6 @@
 import { moduleKeyOf, parseTsx, traverse, type ModuleContext, type TextPatch, type TsPaths } from "@dsmith-dev/core";
 import { specifierForModule } from "./specifier.js";
+import { t as tr } from "@dsmith-dev/core";
 
 // ───────────────────────── 최소 AST 모양 ─────────────────────────
 
@@ -147,9 +148,9 @@ export function planNamedImport(ctx: { file: string; code: string; tsPaths: TsPa
   try {
     ast = parseTsx(code, file);
   } catch (err) {
-    return { kind: "conflict", reason: `파싱 실패: ${err instanceof Error ? err.message : String(err)}` };
+    return { kind: "conflict", reason: tr(`parse failed: ${err instanceof Error ? err.message : String(err)}`, `파싱 실패: ${err instanceof Error ? err.message : String(err)}`) };
   }
-  if ((ast.errors ?? []).length > 0) return { kind: "conflict", reason: "파싱 오류가 있는 파일" };
+  if ((ast.errors ?? []).length > 0) return { kind: "conflict", reason: tr("file has parse errors", "파싱 오류가 있는 파일") };
   const body = ast.program.body as unknown as Base[];
   const decls = importDeclsOf(body, file, tsPaths, moduleContext);
   const isDefault = need.name === "default";
@@ -180,7 +181,7 @@ export function planNamedImport(ctx: { file: string; code: string; tsPaths: TsPa
 
   // 같은 로컬 이름의 다른 바인딩
   if (hasBindingNamed(ast, wanted, sameModule)) {
-    return { kind: "conflict", reason: `\`${wanted}\` 이름이 이 파일에서 이미 다른 바인딩으로 쓰임` };
+    return { kind: "conflict", reason: tr(`the name \`${wanted}\` is already bound to something else in this file`, `\`${wanted}\` 이름이 이 파일에서 이미 다른 바인딩으로 쓰임`) };
   }
 
   // 같은 module에서 같은 이름을 타입 전용으로만 import하고 있다 → 두 번째 선언을 더하지 않고 그 import를 값 import로 바꾼다

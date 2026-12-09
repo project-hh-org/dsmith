@@ -437,7 +437,7 @@ describe("fixtures/mixed-app 자연 상태 0 (overrides 없음): audit → init 
 
     await runAiCommand({ root });
     const agents = fs.readFileSync(path.join(root, "AGENTS.md"), "utf-8");
-    const tokenLine = agents.split("\n").find((l) => l.startsWith("- 토큰 파일")) ?? "";
+    const tokenLine = agents.split("\n").find((l) => l.startsWith("- Token files")) ?? "";
     expect(tokenLine).toContain("`design-system/tokens.css`");
     expect(tokenLine.match(/design-system\/tokens\.css/g)).toHaveLength(1);
     const catalog = await readCatalog(root);

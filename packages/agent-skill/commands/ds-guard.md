@@ -1,31 +1,31 @@
 ---
 name: ds-guard
-description: 하드코딩 스타일이 다시 늘지 않게 ESLint 규칙과 PR 검사(guard --ci) 설정을 레포에 만든다. "하드코딩 막아줘", "린트 규칙 추가", "PR에서 DS 검사", "guard" 같은 요청에 쓴다.
+description: Sets up ESLint rules and a PR check (guard --ci) in the repo so hardcoded styles do not creep back. Use for requests like "stop hardcoded styles", "add a lint rule", "check the DS in PRs", or "guard".
 args: "[--ci github]"
 uses: ["cli:guard init --dry-run"]
 ---
 
-`.dsmith/guard.json` 스냅샷과 ESLint 설정을 만든다. 이 레포에 토큰이 없으면 먼저 `/ds-init`을 안내하고 멈춘다.
+Create the `.dsmith/guard.json` snapshot and the ESLint config. If this repo has no tokens, suggest `/ds-init` first and stop.
 
-1. `npx dsmith guard init --dry-run --json {{args}}`를 실행하고 stdout JSON을 읽는다. 아직 아무 파일도 쓰지 않는다. stderr의 힌트·경고도 그대로 전한다.
-2. 쓸 파일과 상태를 보여준다:
-   - 스냅샷 `snapshot`, 토큰·DS 컴포넌트 수 `counts`
-   - 워크플로 `workflow`(`--ci github`일 때만 있다), `outcomes`의 파일별 결과
-   - ESLint 상태 `eslint`: `insert`는 설정에 블록을 끼워 넣는다. 그 밖의 상태는 아래대로 말한다
-     - `legacy`(eslintrc): 지원하지 않는다. flat config(`eslint.config.*`)로 옮긴 뒤 다시 한다
-     - `unsupported-shape`: 설정 모양을 몰라 고치지 않는다. `snippet`을 보여주고 직접 붙이게 한다
-     - `needs-ts-parser`: TS 파일이 있는데 TS 파서가 설정에 없다. 설정은 건드리지 않는다. 안내와 `snippet`을 전한다
-     - `not-eslint`·`no-config`: ESLint 설정이 없다. `guard --ci`는 그대로 쓸 수 있다고 말한다
-3. 사람이 확인하면 1단계와 같은 인자에서 `--dry-run`을 빼고 `npx dsmith guard init --json`을 실행한다.
-4. `notes`를 그대로 전한다. 빠뜨리지 않을 것:
-   - `.dsmith/guard.json`을 커밋해야 CI와 ESLint가 같은 기준을 쓴다
-   - `@dsmith-dev/eslint-plugin`을 설치한다
-   - ESLint 규칙은 JS/TS만 검사한다. CSS·SCSS는 `guard --ci`가 검사한다
-   - `eslint --cache`를 쓰면 `guard.json`을 바꾼 뒤 첫 실행은 캐시 없이 돌린다
-5. PR 검사는 `npx dsmith guard --ci --base <기준 브랜치>`다. 신규 하드코딩이 있으면 종료 코드 1이다. 코멘트는 `--comment`로 달며 실패해도 종료 코드는 그대로다.
+1. Run `npx dsmith guard init --dry-run --json {{args}}` and read the stdout JSON. No files are written yet. Pass on any hints and warnings from stderr as they are.
+2. Show the files to write and their status:
+   - Snapshot `snapshot`, token and DS component counts `counts`
+   - Workflow `workflow` (only with `--ci github`), and the per-file results in `outcomes`
+   - ESLint status `eslint`: `insert` adds a block to the config. Explain the other statuses like this:
+     - `legacy` (eslintrc): not supported. Move to flat config (`eslint.config.*`) and run again
+     - `unsupported-shape`: the config shape is unknown, so it is not edited. Show `snippet` for the person to paste in
+     - `needs-ts-parser`: there are TS files but no TS parser in the config. The config is not touched. Pass on the note and `snippet`
+     - `not-eslint` or `no-config`: no ESLint config. Say that `guard --ci` still works
+3. When the person confirms, run `npx dsmith guard init --json` with the arguments from step 1 minus `--dry-run`.
+4. Pass on `notes` as they are. Do not leave out:
+   - Commit `.dsmith/guard.json` so CI and ESLint use the same baseline
+   - Install `@dsmith-dev/eslint-plugin`
+   - The ESLint rules check JS/TS only. `guard --ci` checks CSS and SCSS
+   - With `eslint --cache`, run once without the cache after `guard.json` changes
+5. The PR check is `npx dsmith guard --ci --base <base branch>`. It exits with code 1 when there are new hardcoded values. `--comment` posts a PR comment; the exit code stays the same even if commenting fails.
 
-규칙:
-- JSON에 없는 숫자는 말하지 않는다.
-- 쓴 파일은 `outcomes`에 있는 것만 말한다. 사람이 고친 블록은 `--force` 없이 덮어쓰지 않으니, 답 없이 `--force`를 붙이지 않는다.
-- 깨진 `guard.json`이면 init이 멈춘다. 파일 이름을 알리고 `--force`로 다시 만들지 묻는다.
-- 오류가 나면 이유를 그대로 전한다.
+Rules:
+- Do not state numbers that are not in the JSON.
+- Mention only files listed in `outcomes` as written. Blocks a person edited are not overwritten without `--force`, so do not add `--force` without an answer.
+- If `guard.json` is broken, init stops. Give the file name and ask whether to recreate it with `--force`.
+- If there is an error, pass on the reason as is.

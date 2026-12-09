@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { loadTokens } from "../tokens/load.js";
 import type { Catalog, CatalogSource, CatalogToken, CatalogTokenFile } from "./model.js";
+import { t as tr } from "@dsmith-dev/extractor-api";
 
 const compareCodeUnits = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -56,7 +57,7 @@ export async function readCatalogTokens(
   return {
     tokens,
     files,
-    warnings: loaded.warnings.filter((w) => !w.startsWith("토큰 파일에서 색 토큰")),
+    warnings: loaded.warnings.filter((w) => !w.startsWith(tr("No color tokens found", "토큰 파일에서 색 토큰"))),
     ignored: loaded.ignored,
   };
 }

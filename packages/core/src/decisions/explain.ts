@@ -9,6 +9,7 @@ import { buildTokenClusterCard } from "./token-card.js";
 import { candidatesOf, similarItems } from "./candidates.js";
 import { readGitHistory } from "./git-history.js";
 import type { DecisionCard, DecisionKind, DecisionsFile, GitHistory } from "./model.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export interface ExplainOptions {
   isDsModule: (module: string) => boolean;
@@ -84,14 +85,14 @@ async function otherDeclarationRanges(
   return ranges;
 }
 
-const CHECK_LIST = "list_decisions(또는 decide --list)로 항목을 확인하세요";
+const CHECK_LIST = t("Check the items with list_decisions (or decide --list)", "list_decisions(또는 decide --list)로 항목을 확인하세요");
 
 function notFound(index: Index, item: string, kind: DecisionKind | undefined, decisions?: DecisionsFile): Extract<ExplainResult, { error: "not-found" }> {
   const available = kind === undefined ? [] : candidatesOf(index, item, undefined, decisions).map((c) => c.kind);
   if (kind !== undefined && available.length > 0) {
     return {
       error: "not-found",
-      message: `'${item}'에 ${kind} 종류의 항목은 없음 (있는 종류: ${available.join(", ")}). ${CHECK_LIST}`,
+      message: t(`'${item}' has no item of kind ${kind} (available kinds: ${available.join(", ")}). ${CHECK_LIST}`, `'${item}'에 ${kind} 종류의 항목은 없음 (있는 종류: ${available.join(", ")}). ${CHECK_LIST}`),
       candidates: similarItems(index, item).filter((name) => name !== item),
       availableKinds: available,
     };
@@ -101,11 +102,11 @@ function notFound(index: Index, item: string, kind: DecisionKind | undefined, de
   if (key !== undefined && decisions?.items.some((r) => r.kind === "token-cluster" && r.item === key) === true) {
     return {
       error: "not-found",
-      message: `결정할 항목이 아님: ${item} — 색 토큰의 결정 항목 키는 '${key}'입니다 (CSS 변수 --color-${key}). decide --explain ${key}`,
+      message: t(`not a decision item: ${item}. The decision key of this color token is '${key}' (CSS variable --color-${key}). decide --explain ${key}`, `결정할 항목이 아님: ${item} — 색 토큰의 결정 항목 키는 '${key}'입니다 (CSS 변수 --color-${key}). decide --explain ${key}`),
       candidates: [key],
     };
   }
-  return { error: "not-found", message: `결정할 항목이 아님: ${item}. ${CHECK_LIST}`, candidates: similarItems(index, item) };
+  return { error: "not-found", message: t(`not a decision item: ${item}. ${CHECK_LIST}`, `결정할 항목이 아님: ${item}. ${CHECK_LIST}`), candidates: similarItems(index, item) };
 }
 
 /**

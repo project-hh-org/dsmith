@@ -9,6 +9,7 @@ import { extractComponentUsage, type ModuleContext } from "./component-usage.js"
 import { extractFileStyles, extractorMatchers } from "./extract-file.js";
 import type { RefResolver } from "../tokens/ref-resolver.js";
 import { readTsconfigPaths, type TsPaths } from "./specifier.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export interface Index {
   root: string;
@@ -54,7 +55,7 @@ function messageOf(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-const NUL_PLACEHOLDER_REASON = "NUL 바이트만 있는 파일 — 클라우드 동기화 플레이스홀더일 수 있음";
+const NUL_PLACEHOLDER_REASON = t("file contains only NUL bytes; it may be a cloud sync placeholder", "NUL 바이트만 있는 파일 — 클라우드 동기화 플레이스홀더일 수 있음");
 const NUL_PROBE_BYTES = 512;
 
 /** 비어 있지 않고 앞 512바이트(짧으면 전체)가 모두 0x00인지. 크기는 맞지만 내용이 내려받아지지 않은 동기화 플레이스홀더가 이렇다. */

@@ -1,47 +1,47 @@
 ---
 name: ds-migrate
-description: 하드코딩 스타일 값을 토큰 참조로, 결정된 중복 컴포넌트를 DS 컴포넌트로 바꾸는 마이그레이션을 계획하고, 사람이 확인하면 새 브랜치에 적용·커밋한다. "토큰으로 일괄 전환", "하드코딩 치환", "migrate" 같은 요청에 쓴다.
+description: Plans a migration that replaces hardcoded style values with token references and decided duplicate components with DS components, then applies and commits it on a new branch once the person confirms. Use for requests like "switch everything to tokens", "replace hardcoded values", or "migrate".
 args: "[--files <glob> | --category <c>]"
 uses: ["cli:migrate"]
 ---
 
-새 UI 코드는 AGENTS.md의 DS 규칙(디자인 토큰·DS 컴포넌트)을 따른다. 이 명령은 그 규칙에 맞는 토큰·컴포넌트를 찾을 때 쓴다.
+New UI code follows the DS rules in AGENTS.md (design tokens and DS components). Use this command to find the tokens and components those rules call for.
 
-계획은 파일을 쓰지 않는다. 이 레포에 audit·init 결과가 없으면 먼저 `/ds-audit`, `/ds-init`를 안내한다.
+Planning writes no files. If this repo has no audit or init results, suggest `/ds-audit` and `/ds-init` first.
 
-1. `npx dsmith migrate --json {{args}}`를 실행하고 stdout JSON을 읽는다. stderr의 힌트·경고도 그대로 전한다. 토큰이 없다는 오류면 `/ds-init`을 안내하고 멈춘다.
-2. 계획을 표로 보여준다. 숫자는 `plan`과 `projected`의 값만 쓴다:
-   - 치환: `plan.planned`, 파일 수 `plan.files.length`, 카테고리별 `plan.byCategory`. React Native·JS 테마 토큰은 `colors.surface` 같은 테마 참조로 바꾸고, 파일에 import가 없으면 `plan.files[].imports`로 더한다
-   - 건너뜀: 사유별 `plan.skipped`와 `plan.skippedItems`. 사유는 풀어서 말한다 (`translucent-color`는 반투명 색, `multi-value`는 값이 여러 개인 단축 속성, `no-token-ref` 등. `js-ref-in-string`은 문자열 일부라 식으로 못 바꿈, `js-binding-conflict`는 같은 이름의 다른 바인딩이 있어 import를 못 더함)
-   - `plan.close`: `--close`를 주지 않으면 치환하지 않고 건수만 알린다. 렌더링되는 값이 바뀔 수 있어 따로 보여주고, 포함할지 사람에게 묻는다
-   - 컴포넌트 `plan.components`: 결정된 것만 치환한다. 바꾸지 않은 것은 `plan.componentHeld`의 `reason`으로 푼다:
-     - `decision-pending`: 결정이 안 끝남. `/ds-decide`로 먼저 고르게 한다
-     - `mapping-missing`: 대상에 없는 prop(또는 허용하지 않는 값). `/ds-decide`로 `--map`을 채우라고 안내한다
-     - `target-props-unknown`: 대상 컴포넌트의 props를 읽지 못해(npm 패키지 미설치·카탈로그에 props 없음) 호출부 prop을 확인할 수 없음. 패키지를 설치하고 `npx dsmith ai`를 다시 실행하거나, 직접 확인한 prop을 `/ds-decide`의 `--map`에 같은 이름으로 넣게 한다
-     - `mapping-conflict`: 이름을 바꾸면 같은 요소에 같은 속성이 둘이 됨. `--map`을 고쳐야 한다
-     - `non-jsx-use`: `<Name.Sub>`·`styled(Name)`·`as={Name}`·값 전달처럼 JSX 태그가 아닌 곳에서 써서 prop 대응을 확인할 수 없음. 그 파일은 사람이 손으로 바꾼다
-     - `spread-props`: `{...props}` 스프레드가 있어 prop 대응을 확인할 수 없음
-     - `export-unknown`: 대상의 내보내기 방식(named·default)을 알 수 없음
-     - `overlap`: 토큰 치환과 소스 구간이 겹침
-     - `rolled-back`: 치환 뒤 재검증(재파싱·컴포넌트 재추출)에 실패해 그 파일은 변경하지 않음
-   - 예상 점수 `projected.before`·`projected.after`. 토큰 치환과 계획된 컴포넌트 import 편집을 모두 반영한 값이다
-   - `plan.tokens.loaded.css`가 `false`면 `plan.notes`의 "토큰 스타일시트가 로드되지 않음" 안내를 그대로 전한다. init이 쓴 `tokens.css`를 아무도 import하지 않아 치환된 `var()`가 값을 갖지 못한다. 전역 엔트리(예: `app/layout.tsx`)에 import를 더하라고 권한다. 적용을 막는 조건은 아니다
-   - `plan.notes`의 나머지: Tailwind 프리셋이 연결되지 않았다는 안내가 있으면 그대로 전한다
-3. `plan.stale.changed > 0 || plan.stale.added > 0`이면(배열 길이) audit 뒤에 파일이 바뀐 것이니 `npx dsmith audit`를 다시 하라고 알린다.
-4. 사람이 확인하면 1단계와 같은 인자로 `npx dsmith migrate --apply --branch ds/migrate-<날짜>`를 실행한다. close를 포함하기로 했으면 `--close`도 붙인다. 토큰·프리셋 파일이 아직 커밋되지 않았다는 오류가 나면 먼저 커밋하게 하거나, 사람이 원하면 `--with-tokens`로 같은 커밋에 넣는다. 확인 전에는 `--apply`를 쓰지 않는다.
-5. 결과를 전한다: 브랜치와 커밋, 리포트 경로, 마이그레이션 id. 되돌리기는 `npx dsmith migrate --revert <id>`다. PR은 dsmith가 열지 않으니 사람이 직접 연다고 말한다.
+1. Run `npx dsmith migrate --json {{args}}` and read the stdout JSON. Pass on any hints and warnings from stderr as they are. If the error says there are no tokens, suggest `/ds-init` and stop.
+2. Show the plan as a table. Use only numbers from `plan` and `projected`:
+   - Replacements: `plan.planned`, file count `plan.files.length`, per category `plan.byCategory`. React Native and JS theme tokens become theme references such as `colors.surface`; when a file lacks the import, `plan.files[].imports` adds it
+   - Skipped: per reason `plan.skipped` and `plan.skippedItems`. Spell the reasons out (`translucent-color` is a semi-transparent color, `multi-value` is a shorthand with several values, `no-token-ref` and so on; `js-ref-in-string` is part of a string so no expression fits, `js-binding-conflict` means another binding has the same name so the import cannot be added)
+   - `plan.close`: without `--close` these are not replaced; only report the count. Rendered values may change, so show them separately and ask the person whether to include them
+   - Components `plan.components`: only decided ones are replaced. Explain the rest with the `reason` in `plan.componentHeld`:
+     - `decision-pending`: not decided yet. Have the person pick with `/ds-decide` first
+     - `mapping-missing`: a prop (or value) the target does not accept. Suggest filling in `--map` with `/ds-decide`
+     - `target-props-unknown`: the target's props could not be read (npm package not installed, or no props in the catalog), so call-site props cannot be checked. Install the package and run `npx dsmith ai` again, or put props they checked into `--map` with the same name via `/ds-decide`
+     - `mapping-conflict`: renaming would put the same attribute twice on one element. `--map` needs fixing
+     - `non-jsx-use`: used outside a JSX tag (`<Name.Sub>`, `styled(Name)`, `as={Name}`, passed as a value), so the prop mapping cannot be checked. The person changes that file by hand
+     - `spread-props`: a `{...props}` spread means the prop mapping cannot be checked
+     - `export-unknown`: the target's export style (named or default) is unknown
+     - `overlap`: overlaps a token replacement
+     - `rolled-back`: the check after replacing (re-parse, component re-extract) failed, so that file was not changed
+   - Projected score `projected.before` and `projected.after`. They include both token replacements and planned component import edits
+   - If `plan.tokens.loaded.css` is `false`, pass on the note in `plan.notes` that the token stylesheet is not loaded. Nothing imports the `tokens.css` that init wrote, so the replaced `var()` references have no values. Recommend adding the import to a global entry (e.g. `app/layout.tsx`). It does not block applying
+   - The rest of `plan.notes`: if there is a note that the Tailwind preset is not linked, pass it on as is
+3. If `plan.stale.changed > 0 || plan.stale.added > 0` (array lengths), files changed after the audit; tell the person to run `npx dsmith audit` again.
+4. When the person confirms, run `npx dsmith migrate --apply --branch ds/migrate-<date>` with the same arguments as step 1. Add `--close` if they chose to include close matches. If it fails because token or preset files are not committed yet, have them commit first, or put them in the same commit with `--with-tokens` if they want. Never use `--apply` before they confirm.
+5. Report the result: branch and commit, report path, migration id. Undo is `npx dsmith migrate --revert <id>`. dsmith does not open the PR; say the person opens it.
 
-`--branch` 결과는 셋 중 하나다:
-- 커밋됨: 브랜치와 커밋 해시를 전한다.
-- 커밋 없이 남음(일부 파일 실패): 브랜치에 변경이 남아 있다. 출력의 되돌리기 명령을 그대로 전한다.
-- 브랜치를 버림: 적용된 것이 없다는 뜻이다.
+`--branch` ends in one of three ways:
+- Committed: give the branch and commit hash.
+- Left uncommitted (some files failed): the changes stay on the branch. Pass on the undo command from the output as is.
+- Branch discarded: nothing was applied.
 
-토큰 이름이 이전 형식(`--color-*`, init 요약의 "토큰 이름: 이전 형식")이고 Tailwind 4라면 `npx dsmith migrate --rename-prefix`(계획만) → 사람이 확인하면 `--apply --branch ds/rename-prefix`로 `--ds-` 접두로 옮기라고 안내한다. 되돌리기는 `npx dsmith migrate --revert <id>`다.
+If token names use the legacy format (`--color-*`; the init summary says "Token names: legacy format") and the repo uses Tailwind 4, suggest `npx dsmith migrate --rename-prefix` (plan only), then `--apply --branch ds/rename-prefix` after the person confirms, to move to the `--ds-` prefix. Undo is `npx dsmith migrate --revert <id>`.
 
-종료 코드가 1이면 되돌려진 파일, 계획 뒤 바뀐 파일이 있거나 일부만 되돌려진 것이다. 해당 파일과 이유를 `applied`에서 읽어 전한다.
+Exit code 1 means some files were rolled back, changed after planning, or only partly reverted. Read those files and reasons from `applied` and pass them on.
 
-규칙:
-- JSON에 없는 숫자는 말하지 않는다. 백분율 변환 외의 계산을 하지 않는다.
-- `--branch`는 git 2.23 이상, git 작성자 정보, 커밋되지 않은 변경이 없는 대상 파일, 커밋된 토큰·프리셋 파일, 아직 없는 브랜치 이름이 필요하다. 오류가 나면 이유를 그대로 전한다.
-- push하거나 PR을 열지 않는다.
-- 적용 뒤 점수는 `actual`을 말한다.
+Rules:
+- Do not state numbers that are not in the JSON. Do no arithmetic other than converting to percentages.
+- `--branch` needs git 2.23 or newer, a git author, no uncommitted changes in the files to change, committed token and preset files, and a branch name that does not exist yet. If there is an error, pass on the reason as is.
+- Do not push or open a PR.
+- After applying, report the `actual` score.

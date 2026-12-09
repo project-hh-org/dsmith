@@ -291,7 +291,7 @@ describe("planComponentEdits: local-definition", () => {
     expect(edits).toHaveLength(1);
     expect(edits[0]).toMatchObject({ kind: "annotate", item: "Badge", line: 2 });
     expect(after).toBe(
-      'const x = 1;\n// dsmith: src/components/Badge.tsx로 통합됨 — 삭제 검토 (import { Badge } from "@/components/Badge")\nfunction Badge({ children }: { children: string }) {\n  return <span>{children}</span>;\n}\nexport const O = () => <Badge>a</Badge>;\n',
+      'const x = 1;\n// dsmith: merged into src/components/Badge.tsx; consider deleting (import { Badge } from "@/components/Badge")\nfunction Badge({ children }: { children: string }) {\n  return <span>{children}</span>;\n}\nexport const O = () => <Badge>a</Badge>;\n',
     );
     expect(after.split("\n").length).toBe(code.split("\n").length + 1);
   });

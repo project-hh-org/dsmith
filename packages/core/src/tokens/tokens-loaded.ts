@@ -3,6 +3,7 @@ import path from "node:path";
 import fg from "fast-glob";
 import { DEFAULT_EXCLUDE } from "../index/indexer.js";
 import { stripComments } from "./tailwind-preset.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 /**
  * init이 쓴 `<initDir>/tokens.css`를 어딘가에서 불러오는가 — migrate가 쓴 `var(--…)`가 값을 가지려면 전역에 로드돼 있어야 한다.
@@ -15,7 +16,7 @@ export interface TokensStylesheetLoaded {
 }
 
 export const TOKENS_NOT_LOADED_NOTE = (initDir: string): string =>
-  `토큰 스타일시트가 로드되지 않음: ${initDir === "." ? "" : `${initDir}/`}tokens.css를 전역 엔트리(예: app/layout.tsx, src/main.tsx, globals.css)에서 import하세요 — 치환된 var()가 비어 보입니다`;
+  t(`The token stylesheet is not loaded: import ${initDir === "." ? "" : `${initDir}/`}tokens.css from a global entry (e.g. app/layout.tsx, src/main.tsx, globals.css), or the replaced var() values will look empty`, `토큰 스타일시트가 로드되지 않음: ${initDir === "." ? "" : `${initDir}/`}tokens.css를 전역 엔트리(예: app/layout.tsx, src/main.tsx, globals.css)에서 import하세요 — 치환된 var()가 비어 보입니다`);
 
 const SOURCE_GLOB = "**/*.{css,scss,sass,less,html,htm,js,jsx,ts,tsx,mjs,cjs,mts,cts,vue,svelte,astro,mdx}";
 const STYLE_EXT = /\.(?:css|scss|sass|less)$/;

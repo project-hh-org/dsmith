@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { t } from "@dsmith-dev/core";
 
 /**
  * 슬래시 명령 소스. `commands/<name>.md` 한 파일이 도구 중립 명령 하나이고, 렌더러가 도구별 파일로 바꾼다.
@@ -34,47 +35,47 @@ function fail(file: string, message: string): never {
 
 function parseCommand(file: string, text: string): CommandSource {
   const match = FRONTMATTER_RE.exec(text);
-  if (match === null) return fail(file, "frontmatter(---)가 없음");
+  if (match === null) return fail(file, t("no frontmatter (---)", "frontmatter(---)가 없음"));
   const [, rawFront = "", rawBody = ""] = match;
 
   let front: unknown;
   try {
     front = parse(rawFront);
   } catch (err) {
-    return fail(file, `frontmatter를 YAML로 읽을 수 없음 — ${(err as Error).message}`);
+    return fail(file, t(`cannot read frontmatter as YAML: ${(err as Error).message}`, `frontmatter를 YAML로 읽을 수 없음 — ${(err as Error).message}`));
   }
-  if (front === null || typeof front !== "object" || Array.isArray(front)) return fail(file, "frontmatter가 객체가 아님");
+  if (front === null || typeof front !== "object" || Array.isArray(front)) return fail(file, t("frontmatter is not an object", "frontmatter가 객체가 아님"));
   const fm = front as Record<string, unknown>;
 
   const unknownKeys = Object.keys(fm).filter((k) => !FRONTMATTER_KEYS.includes(k));
   if (unknownKeys.length > 0) {
-    return fail(file, `알 수 없는 frontmatter 키: ${unknownKeys.join(", ")} (허용: ${FRONTMATTER_KEYS.join(", ")})`);
+    return fail(file, t(`unknown frontmatter keys: ${unknownKeys.join(", ")} (allowed: ${FRONTMATTER_KEYS.join(", ")})`, `알 수 없는 frontmatter 키: ${unknownKeys.join(", ")} (허용: ${FRONTMATTER_KEYS.join(", ")})`));
   }
 
   const stem = file.replace(/\.md$/, "");
   const { name, description, args, uses } = fm;
   if (typeof name !== "string" || !NAME_RE.test(name) || name.length > 64) {
-    return fail(file, `name은 소문자·숫자·하이픈(≤64자)이어야 함: ${JSON.stringify(name)}`);
+    return fail(file, t(`name must be lowercase letters, digits and hyphens (≤64 chars): ${JSON.stringify(name)}`, `name은 소문자·숫자·하이픈(≤64자)이어야 함: ${JSON.stringify(name)}`));
   }
-  if (name !== stem) return fail(file, `name(${name})이 파일명(${stem})과 다름`);
+  if (name !== stem) return fail(file, t(`name (${name}) differs from the file name (${stem})`, `name(${name})이 파일명(${stem})과 다름`));
   if (typeof description !== "string" || description.trim() === "" || description.length > 1024) {
-    return fail(file, "description은 1~1024자 문자열이어야 함");
+    return fail(file, t("description must be a string of 1 to 1024 chars", "description은 1~1024자 문자열이어야 함"));
   }
-  if (args !== undefined && typeof args !== "string") return fail(file, "args는 문자열이어야 함");
-  if (!Array.isArray(uses)) return fail(file, "uses는 문자열 배열이어야 함(없으면 [])");
+  if (args !== undefined && typeof args !== "string") return fail(file, t("args must be a string", "args는 문자열이어야 함"));
+  if (!Array.isArray(uses)) return fail(file, t("uses must be an array of strings ([] if none)", "uses는 문자열 배열이어야 함(없으면 [])"));
   for (const u of uses) {
     if (typeof u !== "string" || !USES_RE.test(u)) {
-      return fail(file, `uses 항목 형식 위반(cli:<명령> 또는 mcp:<도구>): ${JSON.stringify(u)}`);
+      return fail(file, t(`invalid uses entry (cli:<command> or mcp:<tool>): ${JSON.stringify(u)}`, `uses 항목 형식 위반(cli:<명령> 또는 mcp:<도구>): ${JSON.stringify(u)}`));
     }
   }
 
   const body = rawBody.replace(/\r\n/g, "\n").replace(/^\n+/, "").replace(/\n+$/, "");
   const lines = body === "" ? 0 : body.split("\n").length;
-  if (lines > MAX_BODY_LINES) return fail(file, `본문이 ${lines}줄 — ${MAX_BODY_LINES}줄 이하여야 함`);
+  if (lines > MAX_BODY_LINES) return fail(file, t(`body has ${lines} lines; it must be at most ${MAX_BODY_LINES}`, `본문이 ${lines}줄 — ${MAX_BODY_LINES}줄 이하여야 함`));
   const argSlots = body.split("{{args}}").length - 1;
-  if (argSlots > 1) return fail(file, `{{args}}는 본문에 최대 1회(현재 ${argSlots}회)`);
-  if (args !== undefined && argSlots === 0) return fail(file, "args를 선언했으면 본문에 {{args}}가 있어야 함");
-  if (args === undefined && argSlots === 1) return fail(file, "본문에 {{args}}가 있으면 frontmatter에 args를 선언해야 함");
+  if (argSlots > 1) return fail(file, t(`{{args}} may appear at most once in the body (found ${argSlots})`, `{{args}}는 본문에 최대 1회(현재 ${argSlots}회)`));
+  if (args !== undefined && argSlots === 0) return fail(file, t("args is declared, so the body needs {{args}}", "args를 선언했으면 본문에 {{args}}가 있어야 함"));
+  if (args === undefined && argSlots === 1) return fail(file, t("the body has {{args}}, so frontmatter must declare args", "본문에 {{args}}가 있으면 frontmatter에 args를 선언해야 함"));
 
   return { name, description, ...(args !== undefined ? { args } : {}), uses: uses as string[], body };
 }

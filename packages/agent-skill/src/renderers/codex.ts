@@ -16,6 +16,7 @@ import path from "node:path";
 import type { PlannedWrite } from "@dsmith-dev/core";
 import type { CommandSource } from "../commands.js";
 import { TOML_MARKERS, skillMarkdown, surfaces, withCli, type RenderContext, type Renderer, type RenderOutput } from "./shared.js";
+import { t } from "@dsmith-dev/core";
 
 function mcpBlock(ctx: RenderContext): string {
   const args = ctx.mcp.args.map((a) => JSON.stringify(a)).join(", ");
@@ -36,7 +37,7 @@ export const codexRenderer: Renderer = {
       ? withCli(commands, ctx.cli).map((c) => ({
           file: path.join(base, ".agents", "skills", c.name, "SKILL.md"),
           region: { kind: "file" },
-          content: skillMarkdown(c, "<사용자가 함께 준 인자, 없으면 생략>"),
+          content: skillMarkdown(c, "<arguments the user gave, omit if none>"),
         }))
       : [];
     if (!on.mcp) return { writes, notes: [] };
@@ -47,7 +48,7 @@ export const codexRenderer: Renderer = {
     });
     const notes =
       ctx.scope === "repo"
-        ? ["Codex는 신뢰한 프로젝트에서만 .codex/config.toml을 읽습니다. 이 레포를 신뢰 프로젝트로 지정하세요."]
+        ? [t("Codex reads .codex/config.toml only in trusted projects. Mark this repo as trusted.", "Codex는 신뢰한 프로젝트에서만 .codex/config.toml을 읽습니다. 이 레포를 신뢰 프로젝트로 지정하세요.")]
         : [];
     return { writes, notes };
   },

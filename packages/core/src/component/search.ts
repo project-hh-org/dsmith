@@ -1,4 +1,5 @@
 import type { ComponentSummary } from "./summary.js";
+import { t as tr } from "@dsmith-dev/extractor-api";
 
 export const COMPONENT_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   date: ["DatePicker", "Calendar", "DateInput"],
@@ -150,7 +151,7 @@ export function searchComponents(summaries: ComponentSummary[], intent: string):
     for (const t of terms) {
       if (t === lowerName && !korean.has(t)) {
         score += EXACT_NAME_BONUS;
-        nameWhy.push("이름 전체 일치");
+        nameWhy.push(tr("full name match", "이름 전체 일치"));
         break;
       }
     }
@@ -158,13 +159,13 @@ export function searchComponents(summaries: ComponentSummary[], intent: string):
       if (parts.includes(t)) {
         score += 3;
         const ko = korean.get(t);
-        nameWhy.push(ko === undefined ? `이름 '${t}' 일치` : `한국어 '${ko}'→${t}`);
+        nameWhy.push(ko === undefined ? tr(`name '${t}' matches`, `이름 '${t}' 일치`) : tr(`Korean '${ko}'→${t}`, `한국어 '${ko}'→${t}`));
       }
     }
     for (const [key, list] of groups) {
       if (list.some((n) => n.toLowerCase() === s.name.toLowerCase())) {
         score += 2;
-        synonymWhy.push(`동의어 ${key}→${s.name}`);
+        synonymWhy.push(tr(`synonym ${key}→${s.name}`, `동의어 ${key}→${s.name}`));
       }
     }
     for (const t of terms) {

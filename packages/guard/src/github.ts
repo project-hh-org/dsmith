@@ -1,5 +1,6 @@
 import { COMMENT_MARKER } from "./comment.js";
 import type { GuardCiResult } from "./ci.js";
+import { t } from "@dsmith-dev/core";
 
 export interface PrContext {
   apiUrl: string;
@@ -21,16 +22,16 @@ export function prContextFromEnv(env: Record<string, string | undefined>, readFi
     repo ? null : "GITHUB_REPOSITORY",
     eventPath ? null : "GITHUB_EVENT_PATH",
   ].filter((n): n is string => n !== null);
-  if (missing.length > 0 || !token || !repo || !eventPath) return { error: `GitHub 환경 변수가 없습니다: ${missing.join(", ")}` };
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return { error: `GITHUB_REPOSITORY 형식이 올바르지 않습니다: ${repo}` };
+  if (missing.length > 0 || !token || !repo || !eventPath) return { error: t(`Missing GitHub environment variables: ${missing.join(", ")}`, `GitHub 환경 변수가 없습니다: ${missing.join(", ")}`) };
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return { error: t(`Invalid GITHUB_REPOSITORY: ${repo}`, `GITHUB_REPOSITORY 형식이 올바르지 않습니다: ${repo}`) };
   let number: unknown;
   try {
     const event = JSON.parse(readFile(eventPath)) as { pull_request?: { number?: unknown } };
     number = event.pull_request?.number;
   } catch (err) {
-    return { error: `GITHUB_EVENT_PATH를 읽을 수 없습니다: ${(err as Error).message}` };
+    return { error: t(`Cannot read GITHUB_EVENT_PATH: ${(err as Error).message}`, `GITHUB_EVENT_PATH를 읽을 수 없습니다: ${(err as Error).message}`) };
   }
-  if (typeof number !== "number" || !Number.isInteger(number) || number < 1) return { error: "pull_request 이벤트가 아니라 PR 번호를 알 수 없습니다" };
+  if (typeof number !== "number" || !Number.isInteger(number) || number < 1) return { error: t("Not a pull_request event, so the PR number is unknown", "pull_request 이벤트가 아니라 PR 번호를 알 수 없습니다") };
   return { apiUrl: (env["GITHUB_API_URL"] || DEFAULT_API_URL).replace(/\/+$/, ""), repo, number, token };
 }
 
@@ -85,7 +86,7 @@ export async function upsertComment(
       const res = await opts.fetchImpl(`${base}/issues/comments/${found.id}`, { method: "PATCH", headers: json, body: JSON.stringify({ body }) });
       return res.ok ? { status: "updated" } : await fail(res);
     }
-    if (!opts.createIfClean) return { status: "skipped", reason: "신규 지적이 없고 기존 코멘트도 없음" };
+    if (!opts.createIfClean) return { status: "skipped", reason: t("no new findings and no existing comment", "신규 지적이 없고 기존 코멘트도 없음") };
     const res = await opts.fetchImpl(`${base}/issues/${ctx.number}/comments`, { method: "POST", headers: json, body: JSON.stringify({ body }) });
     return res.ok ? { status: "created" } : await fail(res);
   } catch (err) {

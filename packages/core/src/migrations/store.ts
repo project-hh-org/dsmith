@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { atomicWrite } from "../fs/safe-write.js";
 import type { MigrationRecord } from "./model.js";
+import { t } from "@dsmith-dev/extractor-api";
 
 export const MIGRATIONS_DIR = ".dsmith/migrations";
 
@@ -10,7 +11,7 @@ const dirOf = (root: string): string => path.join(root, ...MIGRATIONS_DIR.split(
 
 function assertId(id: string): void {
   if (id === "" || id.includes("/") || id.includes("\\") || id.includes("..")) {
-    throw new Error(`마이그레이션 id가 올바르지 않음: ${id}`);
+    throw new Error(t(`invalid migration id: ${id}`, `마이그레이션 id가 올바르지 않음: ${id}`));
   }
 }
 
@@ -58,11 +59,11 @@ export async function readMigration(root: string, id: string): Promise<Migration
   try {
     parsed = JSON.parse(text);
   } catch (err) {
-    throw new Error(`${MIGRATIONS_DIR}/${id}.json을 JSON으로 읽을 수 없음: ${(err as Error).message}`);
+    throw new Error(t(`cannot read ${MIGRATIONS_DIR}/${id}.json as JSON: ${(err as Error).message}`, `${MIGRATIONS_DIR}/${id}.json을 JSON으로 읽을 수 없음: ${(err as Error).message}`));
   }
   const version = (parsed as { version?: unknown } | null)?.version;
   if (version !== 1) {
-    throw new Error(`${MIGRATIONS_DIR}/${id}.json의 version이 ${String(version)}이라 읽을 수 없음 (이 dsmith는 1만 읽는다 — dsmith를 올리세요)`);
+    throw new Error(t(`cannot read ${MIGRATIONS_DIR}/${id}.json: its version is ${String(version)} (this dsmith reads only version 1; upgrade dsmith)`, `${MIGRATIONS_DIR}/${id}.json의 version이 ${String(version)}이라 읽을 수 없음 (이 dsmith는 1만 읽는다 — dsmith를 올리세요)`));
   }
   return parsed as MigrationRecord;
 }

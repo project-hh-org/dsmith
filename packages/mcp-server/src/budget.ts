@@ -1,3 +1,4 @@
+import { t } from "@dsmith-dev/core";
 /** 도구 응답 하나의 추정 토큰 상한 기본값. 목록형은 커서로, 객체형은 축약으로, 마지막엔 잘라서 지킨다. */
 export const DEFAULT_TOKEN_BUDGET = 1500;
 
@@ -57,11 +58,11 @@ export interface PaginateOptions<T> {
   enrich?: ((item: T) => T) | undefined;
 }
 
-export const STALE_CURSOR = "데이터가 바뀜 — cursor 없이 다시";
+export const STALE_CURSOR = t("data changed; call again without cursor", "데이터가 바뀜 — cursor 없이 다시");
 
 function parseCursor(cursor: string | undefined, total: number, stamp: string | undefined): number {
   if (cursor === undefined) return 0;
-  const bad = (): Error => new Error(`잘못된 cursor: ${JSON.stringify(cursor.slice(0, 40))}`);
+  const bad = (): Error => new Error(t(`invalid cursor: ${JSON.stringify(cursor.slice(0, 40))}`, `잘못된 cursor: ${JSON.stringify(cursor.slice(0, 40))}`));
   let offsetText = cursor;
   if (stamp !== undefined) {
     const m = /^(\d+)\.(.+)$/.exec(cursor);
@@ -173,7 +174,7 @@ type Shrunk<T> = T & { truncated?: true; omitted?: Record<string, number> };
  * 최상위 값은 배열이 아닌 객체여야 한다.
  */
 export function shrinkToBudget<T extends object>(value: T, budget: number, opts: ShrinkOptions = {}): Shrunk<T> {
-  if (Array.isArray(value)) throw new TypeError("shrinkToBudget: 최상위 배열은 줄일 수 없음 — 객체로 감싸서 넘길 것");
+  if (Array.isArray(value)) throw new TypeError(t("shrinkToBudget: cannot shrink a top-level array; wrap it in an object", "shrinkToBudget: 최상위 배열은 줄일 수 없음 — 객체로 감싸서 넘길 것"));
   if (estimateTokens(toText(value)) <= budget) return value;
 
   const copy = structuredClone(value) as Record<string, unknown>;

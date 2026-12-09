@@ -3,6 +3,7 @@ import type { Rule } from "eslint";
 import { eligibleFindings, moduleContextOf, moduleKeyOf, parseTsx, type Finding, type GuardSnapshot } from "@dsmith-dev/core";
 import { analyze, withStaleNotice, type Analysis } from "../analyze.js";
 import { BUILTIN_EXTRACTORS } from "../registry.js";
+import { t } from "@dsmith-dev/core";
 
 interface Options {
   reportIneligible?: boolean;
@@ -93,8 +94,8 @@ export const noHardcodedStyle: Rule.RuleModule = {
     ],
     messages: {
       finding: "{{message}}",
-      replace: "{{token}}로 바꾸기",
-      replaceStale: "{{token}}로 바꾸기 (guard.json이 낡아 자동 수정하지 않음 — 토큰이 바뀌었는지 확인)",
+      replace: t("Replace with {{token}}", "{{token}}로 바꾸기"),
+      replaceStale: t("Replace with {{token}} (not auto-fixed because guard.json is stale; check whether the token changed)", "{{token}}로 바꾸기 (guard.json이 낡아 자동 수정하지 않음 — 토큰이 바뀌었는지 확인)"),
     },
   },
   create(context) {
@@ -115,7 +116,7 @@ export const noHardcodedStyle: Rule.RuleModule = {
           }
           if ("needsImport" in fix) {
             // 고칠 값은 알지만 import가 없다 — fix·suggest 없이 안내만(import 삽입은 `dsmith migrate`가 한다)
-            context.report({ loc: { line: f.line, column: f.column }, messageId: "finding", data: { message: `${data.message} (import 필요: ${fix.needsImport})` } });
+            context.report({ loc: { line: f.line, column: f.column }, messageId: "finding", data: { message: t(`${data.message} (needs import: ${fix.needsImport})`, `${data.message} (import 필요: ${fix.needsImport})`) } });
             continue;
           }
           const loc = { start: sourceCode.getLocFromIndex(fix.start), end: sourceCode.getLocFromIndex(fix.end) };

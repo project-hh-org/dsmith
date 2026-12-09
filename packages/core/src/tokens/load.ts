@@ -9,6 +9,7 @@ import { collectCssVariables, readCssVariableTokens } from "./css-variables.js";
 import { readJsThemeTokens } from "./js-theme.js";
 import { proposalTokens } from "./proposal.js";
 import { readW3cTokens } from "./w3c.js";
+import { t as tr } from "@dsmith-dev/extractor-api";
 
 export type TokenSourceKind = "token-file" | "proposal" | "catalog";
 
@@ -95,7 +96,7 @@ export async function loadTokens(
       (isJson ? jsonSources : isJs && !isCss ? jsSources : sources).push({ file, code });
       files.push(file);
     } catch {
-      warnings.push(`토큰 파일을 읽을 수 없음: ${file}`);
+      warnings.push(tr(`cannot read token file: ${file}`, `토큰 파일을 읽을 수 없음: ${file}`));
     }
   }
 
@@ -158,7 +159,7 @@ export async function loadTokens(
     warnings.push(...read.warnings);
     for (const token of read.tokens) {
       if (seen.has(token.name)) {
-        warnings.push(`토큰 이름이 겹쳐 먼저 읽은 것을 씀: ${token.name} (${file})`);
+        warnings.push(tr(`duplicate token name, using the first one read: ${token.name} (${file})`, `토큰 이름이 겹쳐 먼저 읽은 것을 씀: ${token.name} (${file})`));
         continue;
       }
       seen.add(token.name);
@@ -167,7 +168,7 @@ export async function loadTokens(
   }
 
   if (files.length > 0 && !tokens.some((t) => t.category === "color")) {
-    warnings.push("토큰 파일에서 색 토큰을 찾지 못함");
+    warnings.push(tr("No color tokens found in the token files", "토큰 파일에서 색 토큰을 찾지 못함"));
   }
 
   const fromFile = new Set(tokens.map((t) => t.category));

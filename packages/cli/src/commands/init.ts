@@ -1,5 +1,6 @@
 import { formatInitSummary, runInit, type InitResult } from "@dsmith-dev/init";
 import { cliVersion } from "../version.js";
+import { t } from "@dsmith-dev/core";
 
 export interface InitCommandOptions {
   root: string;
@@ -21,8 +22,8 @@ export async function runInitCommand(opts: InitCommandOptions): Promise<InitComm
   let top: number | undefined;
   if (opts.top !== undefined) {
     top = Number(opts.top);
-    if (!Number.isInteger(top) || top < 1) throw new Error(`--top은 1 이상의 정수여야 합니다: ${opts.top}`);
-    if (opts.all !== true) throw new Error("--top은 --all과 함께 씁니다");
+    if (!Number.isInteger(top) || top < 1) throw new Error(t(`--top must be an integer of 1 or more: ${opts.top}`, `--top은 1 이상의 정수여야 합니다: ${opts.top}`));
+    if (opts.all !== true) throw new Error(t("--top goes with --all", "--top은 --all과 함께 씁니다"));
   }
   const result = await runInit({
     root: opts.root,

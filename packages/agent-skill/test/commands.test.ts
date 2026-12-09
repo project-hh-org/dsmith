@@ -32,7 +32,7 @@ describe("loadCommands — 실제 명령 소스", () => {
     const byName = new Map((await loadCommands()).map((c) => [c.name, c]));
     for (const name of ["ds", "ds-check", "ds-migrate"]) {
       const first = (byName.get(name)?.body ?? "").split("\n")[0] ?? "";
-      expect(first, name).toBe("새 UI 코드는 AGENTS.md의 DS 규칙(디자인 토큰·DS 컴포넌트)을 따른다. 이 명령은 그 규칙에 맞는 토큰·컴포넌트를 찾을 때 쓴다.");
+      expect(first, name).toBe("New UI code follows the DS rules in AGENTS.md (design tokens and DS components). Use this command to find the tokens and components those rules call for.");
       // 모든 레포에서 참인 문구 — 특정 스타일링 방식을 전제하지 않는다
       expect(first, name).not.toMatch(/var\(--|ds-|Tailwind/);
     }
@@ -41,7 +41,7 @@ describe("loadCommands — 실제 명령 소스", () => {
   it("어떤 명령도 Tailwind 기본 스케일 클래스나 하드코딩 값을 쓰라고 하지 않는다", async () => {
     for (const c of await loadCommands()) {
       // 규칙 줄(쓰지 말라는 문장)과 코드 예시를 뺀 본문에 기본 스케일 클래스 모양이 없어야 한다
-      const text = c.body.split("\n").filter((l) => !l.includes("쓰지 않는다")).join("\n");
+      const text = c.body.split("\n").filter((l) => !/\bdo not\b/i.test(l)).join("\n");
       expect(text, c.name).not.toMatch(/\b(?:p|m|px|py|mx|my|gap|text|bg|border)-(?:\d|(?:red|blue|gray|green|slate)-\d)/);
       expect(text, c.name).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     }
@@ -73,6 +73,7 @@ describe("loadCommands — 실제 명령 소스", () => {
   it("어떤 명령도 '아직 제공되지 않음'을 말하지 않고 버전 번호를 약속하지 않는다", async () => {
     for (const c of await loadCommands()) {
       expect(c.body, c.name).not.toContain("아직 제공되지 않음");
+      expect(c.body, c.name).not.toMatch(/not (?:available|provided) yet/i);
       expect(c.body, c.name).not.toMatch(/\d+\.\d+\.\d+/);
     }
   });
@@ -82,17 +83,17 @@ describe("loadCommands — 실제 명령 소스", () => {
     expect(c?.uses).toEqual(["cli:migrate"]);
     expect(c?.args).toBe("[--files <glob> | --category <c>]");
     expect(c?.body).toContain("npx dsmith migrate --json {{args}}");
-    expect(c?.body).toContain("1단계와 같은 인자로 `npx dsmith migrate --apply --branch ds/migrate-<날짜>`");
+    expect(c?.body).toContain("run `npx dsmith migrate --apply --branch ds/migrate-<date>` with the same arguments as step 1");
     expect(c?.body).toContain("npx dsmith migrate --revert <id>");
-    expect(c?.body).toContain("PR은 dsmith가 열지 않으니 사람이 직접 연다");
+    expect(c?.body).toContain("dsmith does not open the PR; say the person opens it");
     expect(c?.body).toContain("/ds-init");
     expect(c?.body).toContain("/ds-decide");
     expect(c?.body).toContain("`--close`");
     expect(c?.body).toContain("`plan.stale.changed > 0 || plan.stale.added > 0`");
-    expect(c?.body).not.toContain("`plan.stale`이 있으면");
+    expect(c?.body).not.toContain("If `plan.stale` is present");
     // M5: JSON 값이 아닌 숫자(파일 수)는 말하지 않는다. 이름은 JSON 필드와 정확히 같아야 한다
     expect(c?.body).toContain("`plan.files.length`");
-    expect(c?.body).not.toContain("파일 수 `files`");
+    expect(c?.body).not.toContain("file count `files`");
     // I1: 토큰 스타일시트 안내
     expect(c?.body).toContain("`plan.tokens.loaded.css`");
     expect(c?.body).toContain("--with-tokens");
@@ -100,7 +101,7 @@ describe("loadCommands — 실제 명령 소스", () => {
     for (const reason of ["decision-pending", "mapping-missing", "target-props-unknown", "mapping-conflict", "non-jsx-use", "spread-props", "export-unknown", "overlap", "rolled-back"]) {
       expect(c?.body, reason).toContain(`\`${reason}\``);
     }
-    expect(c?.body).toContain("JSON에 없는 숫자는 말하지 않는다");
+    expect(c?.body).toContain("Do not state numbers that are not in the JSON");
     expect(c?.body.match(/\{\{args\}\}/g)).toHaveLength(1);
   });
 
@@ -114,19 +115,19 @@ describe("loadCommands — 실제 명령 소스", () => {
     expect(c?.body).toContain(".dsmith/guard.json");
     expect(c?.body).toContain("@dsmith-dev/eslint-plugin");
     expect(c?.body).toContain("guard --ci");
-    expect(c?.body).toContain("JSON에 없는 숫자는 말하지 않는다");
+    expect(c?.body).toContain("Do not state numbers that are not in the JSON");
   });
 
   it("ds-decide는 props 차이가 있으면 --map을 묻고 모르면 비워 둔다", async () => {
     const body = (await loadCommands()).find((x) => x.name === "ds-decide")?.body ?? "";
-    expect(body).toContain("`differences`에 props 차이가 있으면 사람에게 대응을 묻고 `--map <from>:<to>`를 함께 넘긴다");
+    expect(body).toContain("If the card's `differences` show prop differences, ask the person how they map and pass `--map <from>:<to>` too");
     expect(body).toContain("`prop=value:prop=value`");
-    expect(body).toContain("대응을 모르면 비워 둔다 — migrate가 그 사용을 보류한다");
+    expect(body).toContain("If the mapping is unknown, leave it empty; migrate will hold back those uses");
   });
 
   it("ds-decide는 recommendation.note가 있으면 그대로 보여 주라고 안내한다", async () => {
     const body = (await loadCommands()).find((x) => x.name === "ds-decide")?.body ?? "";
-    expect(body).toContain("`recommendation.note`가 있으면 추천 옆에 그대로 보여 준다");
+    expect(body).toContain("If `recommendation.note` is present, show it as is next to the recommendation");
   });
 
   it("ds-init·ds-ai는 dry-run 미리보기를 먼저 부르고 같은 인자로 실제 실행을 안내한다", async () => {
@@ -137,7 +138,7 @@ describe("loadCommands — 실제 명령 소스", () => {
     expect(init?.body).toContain("npx dsmith init --json");
     expect(init?.body).toContain("skipped-exists");
     expect(init?.body).toContain("`coverage.byConfidence`");
-    expect(init?.body).not.toContain("migrate가 바꿀 수 있는 예상치");
+    expect(init?.body).not.toContain("estimate of what migrate can change");
     const ai = commands.find((c) => c.name === "ds-ai");
     expect(ai?.uses).toEqual(["cli:ai --dry-run"]);
     expect(ai?.body).toContain("npx dsmith ai --dry-run --json {{args}}");
@@ -167,29 +168,29 @@ describe("loadCommands — 실제 명령 소스", () => {
     expect(ds?.body).toContain("state");
     expect(ds?.body).toMatch(/audit.*decide.*init.*ai/s);
     expect(ds?.body).not.toContain("아직 제공되지 않음");
-    expect(ds?.body).toContain("사람이 확인한 뒤에만 적용한다");
-    expect(ds?.body).not.toContain("`/ds-init`, `/ds-ai`, `/ds-migrate` 단계");
-    expect(ds?.body).toContain("직접 입력해 달라고 하고 멈춘다");
+    expect(ds?.body).toContain("apply only after the person confirms");
+    expect(ds?.body).not.toContain("`/ds-init`, `/ds-ai` and `/ds-migrate` steps");
+    expect(ds?.body).toContain("ask the person to type that command (e.g. `/ds-audit`) themselves, and stop");
   });
 
   it("/ds는 상태 1·2에서도 ai를 거치게 안내하고 40줄 이하다", async () => {
     const ds = (await loadCommands()).find((c) => c.name === "ds");
     const body = ds?.body ?? "";
-    expect(body).toContain("- 0 (DS 없음): `/ds-audit` → `/ds-decide` → `/ds-init` → `/ds-ai` → `/ds-migrate` → `/ds-guard`");
-    expect(body).toContain("- 1 (DS는 있으나 도입이 약함): `/ds-audit` → `/ds-decide` → `/ds-ai` → `/ds-migrate` → `/ds-guard`");
-    expect(body).toContain("- 2 (DS 사용 중): `/ds-ai` → `/ds-check` → `/ds-guard`");
+    expect(body).toContain("- 0 (no DS): `/ds-audit` → `/ds-decide` → `/ds-init` → `/ds-ai` → `/ds-migrate` → `/ds-guard`");
+    expect(body).toContain("- 1 (a DS exists but adoption is weak): `/ds-audit` → `/ds-decide` → `/ds-ai` → `/ds-migrate` → `/ds-guard`");
+    expect(body).toContain("- 2 (DS in use): `/ds-ai` → `/ds-check` → `/ds-guard`");
     expect(body.split("\n").length).toBeLessThanOrEqual(40);
   });
 
   it("/ds-init은 {{args}}를 한 번만 쓰고 4단계에서 --all 선택을 붙이게 한다", async () => {
     const init = (await loadCommands()).find((c) => c.name === "ds-init");
     expect(init?.body.match(/\{\{args\}\}/g)).toHaveLength(1);
-    expect(init?.body).toContain("3단계에서 `--all`을 골랐으면 `--all`을 붙여");
+    expect(init?.body).toContain("plus `--all` if they chose it in step 3");
   });
 
   it("/ds-audit은 중복이 없고 상태 0이면 /ds-init을 제안한다", async () => {
     const audit = (await loadCommands()).find((c) => c.name === "ds-audit");
-    expect(audit?.body).toContain("없고 `detect.state`가 0이면 `/ds-init`");
+    expect(audit?.body).toContain("otherwise `/ds-init` if `detect.state` is 0");
   });
 });
 
@@ -279,7 +280,7 @@ describe("명령 본문 규칙", () => {
     const commands = await loadCommands();
     for (const name of ["ds-check", "ds-decide"]) {
       const body = commands.find((c) => c.name === name)?.body ?? "";
-      expect(body, name).toContain("`truncated`가 true면 `nextCursor`를 `cursor`로 넘겨 이어 받는다");
+      expect(body, name).toContain("If `truncated` is true, pass `nextCursor` as `cursor` to get the rest");
       expect(body, name).toContain("`omitted`");
     }
   });
@@ -288,7 +289,7 @@ describe("명령 본문 규칙", () => {
     const body = (await loadCommands()).find((c) => c.name === "ds-check")?.body ?? "";
     expect(body).toContain("git diff --name-only HEAD");
     expect(body).toContain("git ls-files --others --exclude-standard");
-    expect(body).toContain("검사할 파일이 없으면 그렇게 말하고 멈춘다");
+    expect(body).toContain("If there are no files to check, say so and stop");
   });
 
   it("ds-decide는 항목·옵션 id를 따옴표로 감싸고 대체 목록은 --status pending을 쓴다", async () => {

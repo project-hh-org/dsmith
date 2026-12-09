@@ -25,6 +25,7 @@ import {
 import { isDsSpecifier, readDetect, type DetectResult } from "@dsmith-dev/detect";
 import type { ServerDeps } from "./index.js";
 import { buildCandidates } from "./rank.js";
+import { t } from "@dsmith-dev/core";
 
 export interface Workspace {
   root: string;
@@ -104,7 +105,7 @@ export async function openWorkspace(deps: ServerDeps): Promise<WorkspaceHandle> 
     try {
       await extractor.prepare?.(root);
     } catch (err) {
-      log(`dsmith mcp: prepare(${extractor.name}) 실패: ${messageOf(err)}`);
+      log(t(`dsmith mcp: prepare(${extractor.name}) failed: ${messageOf(err)}`, `dsmith mcp: prepare(${extractor.name}) 실패: ${messageOf(err)}`));
     }
   }
 
@@ -126,8 +127,8 @@ export async function openWorkspace(deps: ServerDeps): Promise<WorkspaceHandle> 
       try {
         return await read();
       } catch (err) {
-        if (fallback === undefined) throw new Error(`${DSMITH_DIR}/${file}을 읽을 수 없음: ${messageOf(err)}`);
-        log(`dsmith mcp: ${DSMITH_DIR}/${file}을 다시 읽지 못해 이전 데이터를 유지함: ${messageOf(err)}`);
+        if (fallback === undefined) throw new Error(t(`cannot read ${DSMITH_DIR}/${file}: ${messageOf(err)}`, `${DSMITH_DIR}/${file}을 읽을 수 없음: ${messageOf(err)}`));
+        log(t(`dsmith mcp: could not re-read ${DSMITH_DIR}/${file}, keeping the previous data: ${messageOf(err)}`, `dsmith mcp: ${DSMITH_DIR}/${file}을 다시 읽지 못해 이전 데이터를 유지함: ${messageOf(err)}`));
         stamps[k] = prevStamps?.[k] ?? "";
         return fallback;
       }
@@ -137,7 +138,7 @@ export async function openWorkspace(deps: ServerDeps): Promise<WorkspaceHandle> 
     const detect = await piece("detect", "detect.json", () => readDetect(root).then((v) => v ?? undefined), prev?.detect);
     if (index === undefined || detect === undefined) {
       if (prev === null) return null;
-      throw new Error(`${DSMITH_DIR}/index.json·detect.json이 없어짐`);
+      throw new Error(t(`${DSMITH_DIR}/index.json and detect.json are gone`, `${DSMITH_DIR}/index.json·detect.json이 없어짐`));
     }
     const decisions = (await piece("decisions", "decisions.json", () => readDecisions(root), prev?.decisions)) ?? { version: 1 as const, items: [] };
 
@@ -147,7 +148,7 @@ export async function openWorkspace(deps: ServerDeps): Promise<WorkspaceHandle> 
       try {
         catalog = await readCatalog(root);
       } catch (err) {
-        log(`dsmith mcp: ${DSMITH_DIR}/catalog.json을 읽지 못해 ${catalog === null ? "카탈로그 없이 진행함" : "이전 카탈로그를 유지함"}: ${messageOf(err)}`);
+        log(t(`dsmith mcp: could not read ${DSMITH_DIR}/catalog.json, ${catalog === null ? "continuing without a catalog" : "keeping the previous catalog"}: ${messageOf(err)}`, `dsmith mcp: ${DSMITH_DIR}/catalog.json을 읽지 못해 ${catalog === null ? "카탈로그 없이 진행함" : "이전 카탈로그를 유지함"}: ${messageOf(err)}`));
         if (catalog !== null && prevStamps !== null) stamps.catalog = prevStamps.catalog;
       }
     }
@@ -169,7 +170,7 @@ export async function openWorkspace(deps: ServerDeps): Promise<WorkspaceHandle> 
         if (useCatalog && catalog !== null) {
           const stale = await staleCatalogTokenFiles(root, catalog);
           if (stale.length > 0) {
-            log(`dsmith mcp: 토큰 파일이 카탈로그 생성 뒤에 바뀜(${stale.join(", ")}) — 카탈로그 토큰 대신 토큰 파일에서 읽음. \`dsmith ai\`로 카탈로그를 갱신하세요`);
+            log(t(`dsmith mcp: token files changed after the catalog was built (${stale.join(", ")}); reading tokens from the token files instead of the catalog. Run \`dsmith ai\` to refresh the catalog`, `dsmith mcp: 토큰 파일이 카탈로그 생성 뒤에 바뀜(${stale.join(", ")}) — 카탈로그 토큰 대신 토큰 파일에서 읽음. \`dsmith ai\`로 카탈로그를 갱신하세요`));
             useCatalog = false;
           }
         }
@@ -181,13 +182,13 @@ export async function openWorkspace(deps: ServerDeps): Promise<WorkspaceHandle> 
         stamps.tokens = tokensStamp;
       } catch (err) {
         if (tokens === undefined || tokenSources === undefined) throw err;
-        log(`dsmith mcp: 토큰을 다시 읽지 못해 이전 데이터를 유지함: ${messageOf(err)}`);
+        log(t(`dsmith mcp: could not re-read tokens, keeping the previous data: ${messageOf(err)}`, `dsmith mcp: 토큰을 다시 읽지 못해 이전 데이터를 유지함: ${messageOf(err)}`));
         stamps.tokens = prevStamps?.tokens ?? "";
       }
     } else {
       stamps.tokens = tokensStamp;
     }
-    if (tokens === undefined || tokenSources === undefined) throw new Error("토큰을 읽을 수 없음");
+    if (tokens === undefined || tokenSources === undefined) throw new Error(t("cannot read tokens", "토큰을 읽을 수 없음"));
 
     // JS 테마 참조(`colors.text`)를 토큰 사용으로 세는 해석기 — 토큰이 바뀔 때만 다시 만든다. JS 토큰이 없으면 만들지 않는다
     let resolveRef = prev?.resolveRef;
@@ -222,7 +223,7 @@ export async function openWorkspace(deps: ServerDeps): Promise<WorkspaceHandle> 
     await deps.ensureIndex(root);
     loaded = await load(null, null);
   }
-  if (loaded === null) throw new Error(`${DSMITH_DIR}/index.json·detect.json을 만들 수 없음: ${root}`);
+  if (loaded === null) throw new Error(t(`cannot build ${DSMITH_DIR}/index.json and detect.json: ${root}`, `${DSMITH_DIR}/index.json·detect.json을 만들 수 없음: ${root}`));
   let current = loaded;
 
   // 동시에 들어온 요청이 같은 재읽기를 겹쳐 하지 않도록 직렬화한다.
@@ -234,7 +235,7 @@ export async function openWorkspace(deps: ServerDeps): Promise<WorkspaceHandle> 
           const next = await load(current.ws, current.stamps);
           if (next !== null) current = next;
         } catch (err) {
-          log(`dsmith mcp: 이전 데이터를 유지함: ${messageOf(err)}`);
+          log(t(`dsmith mcp: keeping the previous data: ${messageOf(err)}`, `dsmith mcp: 이전 데이터를 유지함: ${messageOf(err)}`));
         }
         return current.ws;
       });

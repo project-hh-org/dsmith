@@ -1,4 +1,5 @@
 import { runGit } from "@dsmith-dev/core";
+import { t } from "@dsmith-dev/core";
 
 export interface ChangedFiles {
   base: string;
@@ -10,7 +11,7 @@ export interface ChangedFiles {
 }
 
 const GIT_TIMEOUT_MS = 30_000;
-const FETCH_HINT = "--base 브랜치를 fetch했는지 확인(actions/checkout fetch-depth: 0)";
+const FETCH_HINT = t("Make sure the --base branch was fetched (actions/checkout fetch-depth: 0)", "--base 브랜치를 fetch했는지 확인(actions/checkout fetch-depth: 0)");
 
 function failure(stderr: string, fallback: string): Error {
   const first = stderr.split("\n").find((l) => l.trim() !== "")?.trim() ?? fallback;
@@ -23,14 +24,14 @@ function failure(stderr: string, fallback: string): Error {
  * 실패하면 Error(stderr 첫 줄 + "--base 브랜치를 fetch했는지 확인(actions/checkout fetch-depth: 0)")
  */
 export async function changedFiles(root: string, base: string): Promise<ChangedFiles> {
-  if (base === "" || base.startsWith("-")) throw new Error(`--base 값이 올바르지 않습니다: ${JSON.stringify(base)}`);
+  if (base === "" || base.startsWith("-")) throw new Error(t(`Invalid --base value: ${JSON.stringify(base)}`, `--base 값이 올바르지 않습니다: ${JSON.stringify(base)}`));
   const mb = await runGit(root, ["merge-base", base, "HEAD"], { timeoutMs: GIT_TIMEOUT_MS });
   const mergeBase = mb.stdout.trim();
-  if (!mb.ok || mergeBase === "") throw failure(mb.stderr, mb.error?.message ?? `git merge-base ${base} HEAD 실패`);
+  if (!mb.ok || mergeBase === "") throw failure(mb.stderr, mb.error?.message ?? t(`git merge-base ${base} HEAD failed`, `git merge-base ${base} HEAD 실패`));
   const diff = await runGit(root, ["diff", "--relative", "--name-status", "-z", "-M", "--diff-filter=ACMR", `${base}...HEAD`], {
     timeoutMs: GIT_TIMEOUT_MS,
   });
-  if (!diff.ok) throw failure(diff.stderr, diff.error?.message ?? `git diff ${base}...HEAD 실패`);
+  if (!diff.ok) throw failure(diff.stderr, diff.error?.message ?? t(`git diff ${base}...HEAD failed`, `git diff ${base}...HEAD 실패`));
 
   const tokens = diff.stdout.split("\0");
   const found = new Set<string>();
@@ -67,6 +68,6 @@ export async function fileAtBase(root: string, mergeBase: string, file: string):
   const res = await runGit(root, ["show", `${mergeBase}:./${file}`], { timeoutMs: GIT_TIMEOUT_MS });
   if (res.ok) return res.stdout;
   if (res.code !== null && ABSENT.test(res.stderr)) return null;
-  const detail = res.stderr.split("\n").find((l) => l.trim() !== "")?.trim() ?? res.error?.message ?? `종료 코드 ${res.code ?? "?"}`;
-  throw new Error(`git show ${mergeBase.slice(0, 7)}:./${file} 실패: ${detail}`);
+  const detail = res.stderr.split("\n").find((l) => l.trim() !== "")?.trim() ?? res.error?.message ?? t(`exit code ${res.code ?? "?"}`, `종료 코드 ${res.code ?? "?"}`);
+  throw new Error(t(`git show ${mergeBase.slice(0, 7)}:./${file} failed: ${detail}`, `git show ${mergeBase.slice(0, 7)}:./${file} 실패: ${detail}`));
 }

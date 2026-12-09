@@ -31,6 +31,7 @@ import {
   type StrLit,
 } from "./imports.js";
 import { specifierForModule } from "./specifier.js";
+import { t as tr } from "@dsmith-dev/core";
 
 export type ComponentSkipReason =
   | "decision-pending"
@@ -499,7 +500,7 @@ function checkAttributes(ctx: FileCtx, t: ChosenTarget, el: Opening, out: AttrOu
     } else if (t.mapping[name] !== undefined) {
       finalName = t.mapping[name]!;
     } else if (valueKeys.has(name) && literal === undefined && valueNode !== null) {
-      out.missing.push(`${name}={…}(값 대응 불가)`);
+      out.missing.push(tr(`${name}={…} (value cannot be mapped)`, `${name}={…}(값 대응 불가)`));
       continue;
     }
 
@@ -523,7 +524,7 @@ function checkAttributes(ctx: FileCtx, t: ChosenTarget, el: Opening, out: AttrOu
     if (allowed !== undefined) {
       const values = mappedValue ? (finalValue === undefined ? undefined : [finalValue]) : leaves;
       if (values === null) {
-        out.missing.push(`동적 값: ${finalName}`);
+        out.missing.push(tr(`dynamic value: ${finalName}`, `동적 값: ${finalName}`));
         continue;
       }
       const bad = (values ?? []).filter((v) => !allowed.includes(v));
@@ -539,7 +540,7 @@ function checkAttributes(ctx: FileCtx, t: ChosenTarget, el: Opening, out: AttrOu
       const q0 = ctx.code[valueNode.start]!;
       const q = finalValue.includes(q0) ? (q0 === '"' ? "'" : '"') : q0;
       if (finalValue.includes(q)) {
-        out.missing.push(`${finalName}="${finalValue}"(따옴표 충돌)`);
+        out.missing.push(tr(`${finalName}="${finalValue}" (quote clash)`, `${finalName}="${finalValue}"(따옴표 충돌)`));
         continue;
       }
       const between = ctx.code.slice(nameNode.end, valueNode.start);
@@ -559,7 +560,7 @@ function checkAttributes(ctx: FileCtx, t: ChosenTarget, el: Opening, out: AttrOu
   for (const f of finals) byFinal.set(f.to, [...(byFinal.get(f.to) ?? []), f]);
   for (const [to, list] of byFinal) {
     const renamed = list.filter((f) => f.from !== f.to);
-    if (list.length > 1 && renamed.length > 0) out.conflicts.push(`${list.map((f) => f.from).join(", ")}이(가) 모두 ${to}가 되어 속성이 중복됨(이름을 바꾸는 쪽: ${renamed.map((f) => `${f.from}→${f.to}`).join(", ")})`);
+    if (list.length > 1 && renamed.length > 0) out.conflicts.push(tr(`${list.map((f) => f.from).join(", ")} would all become ${to}, duplicating the attribute (renamed: ${renamed.map((f) => `${f.from}→${f.to}`).join(", ")})`, `${list.map((f) => f.from).join(", ")}이(가) 모두 ${to}가 되어 속성이 중복됨(이름을 바꾸는 쪽: ${renamed.map((f) => `${f.from}→${f.to}`).join(", ")})`));
   }
 }
 
@@ -666,7 +667,7 @@ function planItem(ctx: FileCtx, t: ChosenTarget, held: HeldComponentEdit[]): Ite
       file: ctx.file,
       line: lineOf(decl),
       reason: "non-jsx-use",
-      detail: `${nsUse.local}.${t.item}을(를) 네임스페이스 import로 사용(${lineOf(nsUse.node)}줄) — prop 대응을 확인할 수 없음`,
+      detail: tr(`${nsUse.local}.${t.item} is used through a namespace import (line ${lineOf(nsUse.node)}), so the prop mapping cannot be checked`, `${nsUse.local}.${t.item}을(를) 네임스페이스 import로 사용(${lineOf(nsUse.node)}줄) — prop 대응을 확인할 수 없음`),
     });
     return null;
   }
@@ -676,14 +677,14 @@ function planItem(ctx: FileCtx, t: ChosenTarget, held: HeldComponentEdit[]): Ite
     held.push({ item: t.item, file: ctx.file, line: lineOf(at), reason, detail });
     return null;
   };
-  if (renamed !== null) return hold("export-unknown", `${t.item}는 다른 이름(as)으로 가져온 것이라 대상의 내보내기와 맞출 수 없음`, renamed);
-  if (t.exportKind === null) return hold("export-unknown", `${t.file ?? t.module}에서 ${t.item}의 내보내기 방식을 알 수 없음`);
+  if (renamed !== null) return hold("export-unknown", tr(`${t.item} is imported under another name (as), so it cannot be matched with the target export`, `${t.item}는 다른 이름(as)으로 가져온 것이라 대상의 내보내기와 맞출 수 없음`), renamed);
+  if (t.exportKind === null) return hold("export-unknown", tr(`unknown export style of ${t.item} in ${t.file ?? t.module}`, `${t.file ?? t.module}에서 ${t.item}의 내보내기 방식을 알 수 없음`));
 
   const locals = new Set(moves.map((m) => m.local));
   // JSX 여는 태그가 아닌 곳(멤버 태그 `<Button.Group>`, styled(Button), as={Button}, createElement(Button, …), 값 전달)에서 쓰이면 prop을 확인할 수 없다
   const nonTag = findNonTagUse(ctx.body, locals);
   if (nonTag !== null) {
-    return hold("non-jsx-use", `${nonTag.name}을(를) JSX 태그가 아닌 곳에서 사용(${lineOf(nonTag.node)}줄) — prop 대응을 확인할 수 없음`, nonTag.node);
+    return hold("non-jsx-use", tr(`${nonTag.name} is used outside a JSX tag (line ${lineOf(nonTag.node)}), so the prop mapping cannot be checked`, `${nonTag.name}을(를) JSX 태그가 아닌 곳에서 사용(${lineOf(nonTag.node)}줄) — prop 대응을 확인할 수 없음`), nonTag.node);
   }
   const out: AttrOut = { patches: [], missing: [], unverifiable: [], propsUnknown: [], conflicts: [], spread: false };
   let firstSpread: Opening | null = null;
@@ -693,29 +694,29 @@ function planItem(ctx: FileCtx, t: ChosenTarget, held: HeldComponentEdit[]): Ite
     checkAttributes(ctx, t, el, out);
     if (!before && out.spread) firstSpread = el;
   }
-  if (out.spread) return hold("spread-props", `{...props} 스프레드가 있어 prop 대응을 확인할 수 없음`, firstSpread ?? first);
+  if (out.spread) return hold("spread-props", tr(`{...props} spread present, so the prop mapping cannot be checked`, `{...props} 스프레드가 있어 prop 대응을 확인할 수 없음`), firstSpread ?? first);
   if (out.missing.length > 0 || out.unverifiable.length > 0) {
-    const dynamic = [...new Set(out.missing.filter((m) => m.startsWith("동적 값:")))];
-    const missing = [...new Set(out.missing.filter((m) => !m.startsWith("동적 값:")))];
+    const dynamic = [...new Set(out.missing.filter((m) => m.startsWith(tr("dynamic value:", "동적 값:"))))];
+    const missing = [...new Set(out.missing.filter((m) => !m.startsWith(tr("dynamic value:", "동적 값:"))))];
     const unverifiable = [...new Set(out.unverifiable)];
     const parts: string[] = [];
-    if (missing.length > 0) parts.push(`대상 ${t.file ?? t.module}에 없는 prop: ${missing.join(", ")}`);
-    if (dynamic.length > 0) parts.push(`${dynamic.join(", ")} (표현식이라 허용 값을 확인할 수 없음)`);
+    if (missing.length > 0) parts.push(tr(`props missing on target ${t.file ?? t.module}: ${missing.join(", ")}`, `대상 ${t.file ?? t.module}에 없는 prop: ${missing.join(", ")}`));
+    if (dynamic.length > 0) parts.push(tr(`${dynamic.join(", ")} (expressions, so allowed values cannot be checked)`, `${dynamic.join(", ")} (표현식이라 허용 값을 확인할 수 없음)`));
     if (unverifiable.length > 0) {
       const sample = unverifiable[0]!.split("→")[0]!;
-      parts.push(`상속 타입 확인 불가: ${(t.unknownInherits ?? []).join(", ")} — ${unverifiable.join(", ")} (직접 확인했다면 decide --map ${sample}:${sample}처럼 같은 이름으로 대응)`);
+      parts.push(tr(`cannot check inherited types: ${(t.unknownInherits ?? []).join(", ")}: ${unverifiable.join(", ")} (if you checked them yourself, map them to the same name, e.g. decide --map ${sample}:${sample})`, `상속 타입 확인 불가: ${(t.unknownInherits ?? []).join(", ")} — ${unverifiable.join(", ")} (직접 확인했다면 decide --map ${sample}:${sample}처럼 같은 이름으로 대응)`));
     }
-    return hold("mapping-missing", `${parts.join("; ")} — decide --map으로 대응을 주세요`);
+    return hold("mapping-missing", tr(`${parts.join("; ")}. Give a mapping with decide --map`, `${parts.join("; ")} — decide --map으로 대응을 주세요`));
   }
   if (out.propsUnknown.length > 0) {
     const unknown = [...new Set(out.propsUnknown)];
     const sample = unknown[0]!.split("→")[0]!.split("=")[0]!;
     return hold(
       "target-props-unknown",
-      `대상 ${t.file ?? t.module}의 props를 읽을 수 없어 확인할 수 없는 prop: ${unknown.join(", ")} (직접 확인했다면 decide --map ${sample}:${sample}처럼 같은 이름으로 대응하거나, 패키지를 설치한 뒤 ai를 다시 실행)`,
+      tr(`cannot read the props of target ${t.file ?? t.module}, so these props cannot be checked: ${unknown.join(", ")} (if you checked them yourself, map them to the same name, e.g. decide --map ${sample}:${sample}, or install the package and run ai again)`, `대상 ${t.file ?? t.module}의 props를 읽을 수 없어 확인할 수 없는 prop: ${unknown.join(", ")} (직접 확인했다면 decide --map ${sample}:${sample}처럼 같은 이름으로 대응하거나, 패키지를 설치한 뒤 ai를 다시 실행)`),
     );
   }
-  if (out.conflicts.length > 0) return hold("mapping-conflict", `속성 이름 충돌: ${[...new Set(out.conflicts)].join("; ")}`);
+  if (out.conflicts.length > 0) return hold("mapping-conflict", tr(`attribute name clash: ${[...new Set(out.conflicts)].join("; ")}`, `속성 이름 충돌: ${[...new Set(out.conflicts)].join("; ")}`));
   return {
     target: t,
     moves,
@@ -929,10 +930,10 @@ function planAnnotation(ctx: FileCtx, t: ChosenTarget): PlannedComponentEdit | n
   if (stmt === null) return null;
   const spec = specifierForModule(ctx.file, t.module, ctx.tsPaths, t.file !== null ? true : undefined);
   const importText = t.exportKind === "default" ? `import ${t.item} from "${spec}"` : `import { ${t.item} } from "${spec}"`;
-  const prefix = `// dsmith: ${t.file ?? t.module}로 통합됨`;
-  const comment = `${prefix} — 삭제 검토 (${importText})`;
-  // specifier(tsconfig paths)가 바뀌어도 같은 대상 파일의 주석이 이미 있으면 다시 달지 않는다
-  if (ctx.code.includes(prefix)) return null;
+  const prefix = `// dsmith: merged into ${t.file ?? t.module}`;
+  const comment = `${prefix}; consider deleting (${importText})`;
+  // specifier(tsconfig paths)가 바뀌어도 같은 대상 파일의 주석이 이미 있으면 다시 달지 않는다 (0.7 이전의 한국어 주석도)
+  if (ctx.code.includes(prefix) || ctx.code.includes(`// dsmith: ${t.file ?? t.module}로 통합됨`)) return null;
   const lineStart = ctx.code.lastIndexOf("\n", stmt.start - 1) + 1;
   const indent = ctx.code.slice(lineStart, stmt.start);
   if (indent.trim() !== "") return null;

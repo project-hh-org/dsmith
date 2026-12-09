@@ -26,6 +26,7 @@ import {
 import { renderComment } from "./comment.js";
 import { changedFiles, fileAtBase } from "./diff.js";
 import { prContextFromEnv, upsertComment } from "./github.js";
+import { t } from "@dsmith-dev/core";
 
 export interface GuardCiOptions {
   root: string;
@@ -129,7 +130,7 @@ async function untrackedTokenFiles(root: string, snapshot: GuardSnapshot): Promi
 export async function runGuardCi(opts: GuardCiOptions): Promise<GuardCiResult> {
   const root = path.resolve(opts.root);
   const snapshotFile = path.join(root, GUARD_FILE);
-  if (!fs.existsSync(snapshotFile)) throw new Error(`${GUARD_FILE}이 없습니다 — 먼저 \`dsmith guard init\`을 실행하고 커밋하세요`);
+  if (!fs.existsSync(snapshotFile)) throw new Error(t(`${GUARD_FILE} is missing. Run \`dsmith guard init\` and commit the result first`, `${GUARD_FILE}이 없습니다 — 먼저 \`dsmith guard init\`을 실행하고 커밋하세요`));
   const headSnapshot = readGuardSnapshotSync(snapshotFile);
 
   const changed = await changedFiles(root, opts.base);
