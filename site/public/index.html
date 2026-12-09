@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en" data-page="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>dsmith · Keep AI-written code on your design system</title>
+<meta name="description" content="dsmith is an open-source CLI and MCP server that finds hardcoded colors, spacing, radius and font sizes in web and React Native codebases, drafts design tokens, migrates code to token references, and keeps AI-written code on your design system. Try it with npx dsmith audit.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://dsmith.project-hh.com/">
+<link rel="alternate" hreflang="en" href="https://dsmith.project-hh.com/">
+<link rel="alternate" hreflang="ko" href="https://dsmith.project-hh.com/ko.html">
+<link rel="alternate" hreflang="x-default" href="https://dsmith.project-hh.com/">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://dsmith.project-hh.com/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="dsmith">
+<meta property="og:title" content="dsmith · Keep AI-written code on your design system">
+<meta property="og:description" content="Find hardcoded style values, draft design tokens, migrate to token references, and stop AI agents from hardcoding styles. Open source CLI + MCP server.">
+<meta property="og:url" content="https://dsmith.project-hh.com/">
+<meta property="og:image" content="https://dsmith.project-hh.com/preview-en.png">
+<meta property="og:image:width" content="2560">
+<meta property="og:image:height" content="1600">
+<meta property="og:image:alt" content="dsmith landing page: Keep AI-written code on your design system">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="dsmith · Keep AI-written code on your design system">
+<meta name="twitter:description" content="Find hardcoded style values, draft design tokens, migrate to token references, and stop AI agents from hardcoding styles. Open source CLI + MCP server.">
+<meta name="twitter:image" content="https://dsmith.project-hh.com/preview-en.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "dsmith", "url": "https://dsmith.project-hh.com/", "description": "dsmith is an open-source CLI and MCP server that finds hardcoded colors, spacing, radius and font sizes in web and React Native codebases, drafts design tokens, migrates code to token references, and keeps AI-written code on your design system. Try it with npx dsmith audit.", "inLanguage": "en", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Design system tooling", "operatingSystem": "macOS, Linux, Windows (Node.js 20 or later)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "downloadUrl": "https://www.npmjs.com/package/dsmith", "installUrl": "https://www.npmjs.com/package/dsmith", "softwareHelp": "https://github.com/project-hh-org/dsmith#readme", "image": "https://dsmith.project-hh.com/preview-en.png", "featureList": ["Audit hardcoded colors, spacing, radius and font sizes", "Draft W3C design tokens, CSS variables and TypeScript constants", "Migrate hardcoded values to token references, reversibly", "AGENTS.md rules that keep AI coding agents on the design system", "ESLint plugin and pull-request check against new hardcoded values", "Read-only MCP server with six design-system tools"], "keywords": "design tokens, design system, hardcoded styles, AGENTS.md, MCP server, Tailwind, React Native, ESLint, AI coding agents", "publisher": {"@type": "Organization", "name": "project-hh.com", "url": "https://project-hh.com"}, "sameAs": ["https://github.com/project-hh-org/dsmith", "https://www.npmjs.com/package/dsmith", "https://glama.ai/mcp/servers/@project-hh-org/dsmith", "https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system", "https://m8ven.ai/mcp/project-hh-org/dsmith"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "dsmith", "codeRepository": "https://github.com/project-hh-org/dsmith", "programmingLanguage": "TypeScript", "runtimePlatform": "Node.js", "license": "https://opensource.org/licenses/MIT", "url": "https://dsmith.project-hh.com/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "What is dsmith?", "acceptedAnswer": {"@type": "Answer", "text": "dsmith is an open-source CLI and MCP server that finds hardcoded colors, spacing, radius and font sizes in web and React Native codebases, drafts design tokens from them (W3C design tokens, CSS variables, TypeScript constants), migrates code to token references, and keeps AI-written code on your design system."}}, {"@type": "Question", "name": "How do I try it?", "acceptedAnswer": {"@type": "Answer", "text": "Run npx dsmith audit in your repository. It needs Node.js 20 or later and no install, account or API key. The audit writes a Markdown report to .dsmith/reports/."}}, {"@type": "Question", "name": "How does dsmith keep AI coding agents on my design system?", "acceptedAnswer": {"@type": "Answer", "text": "npx dsmith install writes a design-system section into AGENTS.md, which Claude Code, Codex, Cursor and Gemini CLI read. In the dsmith benchmark (12 prompts x 3 runs, Claude Code with Sonnet), the share of new style values that used tokens rose from 4.8% to 96.5%. An optional MCP server (npx -y dsmith mcp) adds six read-only lookup tools."}}, {"@type": "Question", "name": "Which styling approaches does dsmith support?", "acceptedAnswer": {"@type": "Answer", "text": "Tailwind CSS, CSS and SCSS files, styled-components, Emotion, the MUI sx prop, JSX inline styles and React Native StyleSheet. CSS Modules are detected but not analyzed yet."}}, {"@type": "Question", "name": "Does dsmith send my code anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. dsmith runs locally with no telemetry, analytics, accounts or API keys. The MCP server talks to your AI tool over stdio only, makes no network requests, and all six of its tools are read-only."}}, {"@type": "Question", "name": "Is dsmith free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. dsmith is open source under the MIT license."}}]}</script>
+<meta name="theme-color" content="#f7f5f0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2430'/%3E%3Ccircle cx='12' cy='16' r='5' fill='%23f08a24'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%233b82f6'/%3E%3C/svg%3E">
+<style>
+  /* This page follows its own advice: every value below comes from a token. */
+  :root {
+    color-scheme: light dark;
+    --ds-color-paper: #f7f5f0;
+    --ds-color-surface: #ffffff;
+    --ds-color-surface-sunken: #efece5;
+    --ds-color-ink: #1f2430;
+    --ds-color-ink-muted: #5d6470;
+    --ds-color-line: #ddd8cd;
+    --ds-color-hard: #e07714;
+    --ds-color-hard-soft: #fdeedd;
+    --ds-color-token: #2f6fe0;
+    --ds-color-token-soft: #e3ecfd;
+    --ds-color-ok: #16a34a;
+    --ds-color-code-bg: #1f2430;
+    --ds-color-code-fg: #e8e6e1;
+    --ds-color-code-muted: #8b92a0;
+    --ds-space-1: 4px; --ds-space-2: 8px; --ds-space-3: 12px; --ds-space-4: 16px;
+    --ds-space-5: 24px; --ds-space-6: 32px; --ds-space-7: 48px; --ds-space-8: 72px; --ds-space-9: 112px;
+    --ds-radius-sm: 6px; --ds-radius-md: 10px; --ds-radius-lg: 16px; --ds-radius-pill: 999px;
+    --ds-font-size-xs: 0.8125rem; --ds-font-size-sm: 0.9375rem; --ds-font-size-md: 1.0625rem;
+    --ds-font-size-lg: 1.25rem; --ds-font-size-xl: 1.75rem; --ds-font-size-2xl: 2.5rem; --ds-font-size-3xl: clamp(2.4rem, 5.6vw, 4rem);
+    --ds-font-sans: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    --ds-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --ds-shadow-card: 0 1px 2px rgba(31, 36, 48, .06), 0 8px 24px rgba(31, 36, 48, .06);
+    --ds-width-page: 1120px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ds-color-paper: #15171c;
+      --ds-color-surface: #1d2027;
+      --ds-color-surface-sunken: #23262e;
+      --ds-color-ink: #ecebe7;
+      --ds-color-ink-muted: #a3a8b3;
+      --ds-color-line: #30343d;
+      --ds-color-hard: #f59a3c;
+      --ds-color-hard-soft: #3a2a19;
+      --ds-color-token: #7ea8ff;
+      --ds-color-token-soft: #1f2b45;
+      --ds-color-code-bg: #0f1115;
+      --ds-shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ds-color-paper); color: var(--ds-color-ink); font: var(--ds-font-size-md)/1.65 var(--ds-font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--ds-color-token); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: var(--ds-font-mono); }
+  :not(pre) > code { font-size: .9em; background: var(--ds-color-surface-sunken); padding: 1px var(--ds-space-1); border-radius: var(--ds-radius-sm); }
+  .wrap { max-width: var(--ds-width-page); margin: 0 auto; padding-left: max(var(--ds-space-5), env(safe-area-inset-left)); padding-right: max(var(--ds-space-5), env(safe-area-inset-right)); }
+  .hero > *, .bench > *, .mcp > * { min-width: 0; }
+
+  /* language switch: both languages live in the page, CSS shows one */
+  html[lang="en"] [lang="ko"], html[lang="ko"] [lang="en"] { display: none !important; }
+  html[lang="ko"] body { word-break: keep-all; overflow-wrap: anywhere; }
+
+  /* header */
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--ds-color-paper) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ds-color-line); }
+  .nav { display: flex; align-items: center; gap: var(--ds-space-5); height: 60px; }
+  .logo { display: flex; align-items: center; gap: var(--ds-space-2); font-weight: 700; font-size: var(--ds-font-size-lg); color: var(--ds-color-ink); letter-spacing: -.01em; }
+  .logo:hover { text-decoration: none; }
+  .logo-mark { display: inline-flex; }
+  .logo-mark i { width: 12px; height: 12px; border-radius: var(--ds-radius-pill); display: block; }
+  .logo-mark i:first-child { background: var(--ds-color-hard); }
+  .logo-mark i:last-child { background: var(--ds-color-token); margin-left: calc(var(--ds-space-1) * -1); box-shadow: 0 0 0 2px var(--ds-color-paper); }
+  .nav-links { display: flex; gap: var(--ds-space-5); margin-left: auto; font-size: var(--ds-font-size-sm); }
+  .nav-links a { color: var(--ds-color-ink-muted); }
+  .nav-links a:hover { color: var(--ds-color-ink); text-decoration: none; }
+  .lang-btn { font: inherit; font-size: var(--ds-font-size-xs); color: var(--ds-color-ink); background: var(--ds-color-surface); border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-pill); padding: var(--ds-space-1) var(--ds-space-3); cursor: pointer; }
+  .lang-btn:hover { border-color: var(--ds-color-ink-muted); }
+  @media (max-width: 760px) { .nav-links .hide-sm { display: none; } .nav-links { gap: var(--ds-space-4); } }
+
+  /* hero */
+  .hero { padding-top: var(--ds-space-8); padding-bottom: var(--ds-space-7); display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--ds-space-7); align-items: center; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: var(--ds-space-7); } }
+  .eyebrow { display: inline-flex; align-items: center; gap: var(--ds-space-2); font-size: var(--ds-font-size-xs); color: var(--ds-color-ink-muted); background: var(--ds-color-surface); border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-pill); padding: var(--ds-space-1) var(--ds-space-3); margin-bottom: var(--ds-space-5); }
+  .eyebrow b { color: var(--ds-color-ok); font-weight: 600; }
+  h1 { font-size: var(--ds-font-size-3xl); line-height: 1.08; letter-spacing: -.03em; margin: 0 0 var(--ds-space-5); }
+  h1 .hard { color: var(--ds-color-hard); }
+  h1 .token { color: var(--ds-color-token); }
+  .lede { font-size: var(--ds-font-size-lg); color: var(--ds-color-ink-muted); margin: 0 0 var(--ds-space-6); max-width: 34em; line-height: 1.55; }
+  .cta { display: flex; flex-wrap: wrap; gap: var(--ds-space-3); align-items: center; }
+  .cmd { display: inline-flex; align-items: center; gap: var(--ds-space-3); background: var(--ds-color-code-bg); color: var(--ds-color-code-fg); border-radius: var(--ds-radius-md); padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-3) var(--ds-space-4); font-family: var(--ds-font-mono); font-size: var(--ds-font-size-sm); }
+  .cmd .prompt { color: var(--ds-color-code-muted); user-select: none; }
+  .copy { font: inherit; font-family: var(--ds-font-sans); font-size: var(--ds-font-size-xs); color: var(--ds-color-code-fg); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); border-radius: var(--ds-radius-sm); padding: 2px var(--ds-space-2); cursor: pointer; }
+  .copy:hover { background: rgba(255, 255, 255, .16); }
+  .btn { display: inline-flex; align-items: center; gap: var(--ds-space-2); font-size: var(--ds-font-size-sm); font-weight: 600; color: var(--ds-color-ink); background: var(--ds-color-surface); border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-md); padding: var(--ds-space-3) var(--ds-space-4); }
+  .btn:hover { text-decoration: none; border-color: var(--ds-color-ink-muted); }
+  .btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* diff card */
+  .diff { background: var(--ds-color-code-bg); color: var(--ds-color-code-fg); border-radius: var(--ds-radius-lg); box-shadow: var(--ds-shadow-card); overflow: hidden; font-family: var(--ds-font-mono); font-size: var(--ds-font-size-xs); }
+  .diff-bar { display: flex; align-items: center; gap: var(--ds-space-2); padding: var(--ds-space-3) var(--ds-space-4); border-bottom: 1px solid rgba(255, 255, 255, .08); color: var(--ds-color-code-muted); }
+  .diff-bar i { width: 10px; height: 10px; border-radius: var(--ds-radius-pill); background: rgba(255, 255, 255, .14); display: block; }
+  .diff-bar span { margin-left: var(--ds-space-2); }
+  .diff pre { white-space: normal; margin: 0; padding: var(--ds-space-4) 0; line-height: 1.8; overflow-x: auto; }
+  .diff .ln { display: block; padding: 0 var(--ds-space-5); white-space: pre; }
+  .diff .del { background: rgba(240, 138, 36, .14); }
+  .diff .del .v { color: #ffb36b; }
+  .diff .add { background: rgba(59, 130, 246, .16); }
+  .diff .add .v { color: #9cc0ff; }
+  .diff .sign { color: var(--ds-color-code-muted); user-select: none; display: inline-block; width: 1.4em; }
+  .diff .k { color: #c9a8ff; }
+  .diff .c { color: var(--ds-color-code-muted); }
+  .diff-foot { display: flex; justify-content: space-between; gap: var(--ds-space-3); padding: var(--ds-space-3) var(--ds-space-5); border-top: 1px solid rgba(255, 255, 255, .08); color: var(--ds-color-code-muted); font-family: var(--ds-font-sans); }
+  .diff-foot b { color: #7fd69b; font-weight: 600; }
+
+  /* sections */
+  section { padding: var(--ds-space-8) 0; }
+  section + section { border-top: 1px solid var(--ds-color-line); }
+  .kicker { font-size: var(--ds-font-size-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ds-color-token); margin: 0 0 var(--ds-space-3); }
+  h2 { font-size: var(--ds-font-size-2xl); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 var(--ds-space-4); }
+  .section-lede { color: var(--ds-color-ink-muted); max-width: 40em; margin: 0 0 var(--ds-space-7); }
+  h3 { font-size: var(--ds-font-size-lg); margin: 0 0 var(--ds-space-2); letter-spacing: -.01em; }
+
+  /* problem */
+  .problem { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ds-space-5); }
+  @media (max-width: 820px) { .problem { grid-template-columns: 1fr; } }
+  .card { background: var(--ds-color-surface); border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-lg); padding: var(--ds-space-5); }
+  .card p { margin: 0; color: var(--ds-color-ink-muted); font-size: var(--ds-font-size-sm); }
+  .swatch { display: flex; gap: var(--ds-space-1); margin-bottom: var(--ds-space-4); }
+  .swatch i { width: 22px; height: 22px; border-radius: var(--ds-radius-sm); display: block; border: 1px solid rgba(0, 0, 0, .06); }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--ds-space-3); counter-reset: step; }
+  @media (max-width: 980px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  .step { position: relative; background: var(--ds-color-surface); border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-lg); padding: var(--ds-space-5) var(--ds-space-4); }
+  .step::before { counter-increment: step; content: "0" counter(step); font-family: var(--ds-font-mono); font-size: var(--ds-font-size-xs); color: var(--ds-color-ink-muted); }
+  .step h3 { margin-top: var(--ds-space-2); }
+  .step code.c { display: inline-block; font-size: var(--ds-font-size-xs); color: var(--ds-color-token); background: var(--ds-color-token-soft); padding: 2px var(--ds-space-2); border-radius: var(--ds-radius-sm); margin-bottom: var(--ds-space-3); }
+  .step p { margin: 0; font-size: var(--ds-font-size-sm); color: var(--ds-color-ink-muted); }
+  .step.hl { border-color: var(--ds-color-token); box-shadow: 0 0 0 3px var(--ds-color-token-soft); }
+
+  .flow { margin: 0 0 var(--ds-space-6); border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-lg); overflow: hidden; background: var(--ds-color-surface); box-shadow: var(--ds-shadow-card); }
+  .flow img { display: block; width: 100%; height: auto; }
+
+  /* where to find */
+  .where { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ds-space-3); }
+  @media (max-width: 900px) { .where { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .where { grid-template-columns: 1fr; } }
+  a.card { display: block; color: var(--ds-color-ink); transition: border-color .15s; }
+  a.card:hover { text-decoration: none; border-color: var(--ds-color-token); }
+  a.card .go { display: block; margin-top: var(--ds-space-3); font-size: var(--ds-font-size-xs); color: var(--ds-color-token); font-family: var(--ds-font-mono); word-break: break-all; }
+
+  /* faq */
+  .faq { display: grid; gap: var(--ds-space-3); max-width: 860px; }
+  .qa { background: var(--ds-color-surface); border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-lg); padding: var(--ds-space-4) var(--ds-space-5); }
+  .qa summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: var(--ds-space-4); }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary::after { content: "+"; color: var(--ds-color-ink-muted); font-family: var(--ds-font-mono); }
+  .qa[open] summary::after { content: "−"; }
+  .qa p { margin: var(--ds-space-3) 0 0; color: var(--ds-color-ink-muted); font-size: var(--ds-font-size-sm); }
+
+  /* benchmark */
+  .bench { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--ds-space-7); align-items: start; }
+  @media (max-width: 900px) { .bench { grid-template-columns: 1fr; } }
+  .bars { display: grid; gap: var(--ds-space-5); }
+  .bar-row .label { display: flex; justify-content: space-between; font-size: var(--ds-font-size-sm); margin-bottom: var(--ds-space-2); }
+  .bar-row .label b { font-variant-numeric: tabular-nums; }
+  .track { height: 14px; background: var(--ds-color-surface-sunken); border-radius: var(--ds-radius-pill); overflow: hidden; }
+  .fill { height: 100%; border-radius: var(--ds-radius-pill); width: 0; transition: width 1.1s cubic-bezier(.2, .7, .2, 1); }
+  .fill.base { background: var(--ds-color-hard); }
+  .fill.ds { background: var(--ds-color-token); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-space-3); }
+  .stat { background: var(--ds-color-surface); border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-lg); padding: var(--ds-space-4) var(--ds-space-5); }
+  .stat b { display: block; font-size: var(--ds-font-size-xl); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: var(--ds-font-size-xs); color: var(--ds-color-ink-muted); }
+  .fine { font-size: var(--ds-font-size-xs); color: var(--ds-color-ink-muted); margin-top: var(--ds-space-5); }
+
+  /* commands */
+  .cmds { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ds-space-3); }
+  @media (max-width: 900px) { .cmds { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .cmds { grid-template-columns: 1fr; } }
+  .cmds .card h3 { font-family: var(--ds-font-mono); font-size: var(--ds-font-size-md); }
+  .cmds .card h3 span { color: var(--ds-color-ink-muted); font-weight: 400; }
+
+  /* mcp */
+  .mcp { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-space-7); align-items: start; }
+  @media (max-width: 900px) { .mcp { grid-template-columns: 1fr; } }
+  .code { background: var(--ds-color-code-bg); color: var(--ds-color-code-fg); border-radius: var(--ds-radius-lg); padding: var(--ds-space-5); font-size: var(--ds-font-size-xs); line-height: 1.7; overflow-x: auto; margin: 0 0 var(--ds-space-4); position: relative; }
+  .code .copy { position: absolute; top: var(--ds-space-3); right: var(--ds-space-3); }
+  .code .s { color: #9cc0ff; }
+  .code .c { color: var(--ds-color-code-muted); }
+  .tools { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-lg); background: var(--ds-color-surface); overflow: hidden; }
+  .tools li { padding: var(--ds-space-3) var(--ds-space-5); border-top: 1px solid var(--ds-color-line); font-size: var(--ds-font-size-sm); }
+  .tools li:first-child { border-top: 0; }
+  .tools code { background: none; padding: 0; font-weight: 600; color: var(--ds-color-ink); }
+  .tools span { display: block; color: var(--ds-color-ink-muted); }
+  .note { display: flex; gap: var(--ds-space-3); background: var(--ds-color-token-soft); border-radius: var(--ds-radius-md); padding: var(--ds-space-4); font-size: var(--ds-font-size-sm); margin-top: var(--ds-space-4); }
+  .note::before { content: "i"; flex: none; width: 20px; height: 20px; border-radius: var(--ds-radius-pill); background: var(--ds-color-token); color: var(--ds-color-surface); font: 600 var(--ds-font-size-xs)/20px var(--ds-font-mono); text-align: center; }
+
+  /* support + trust */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
+  .chip { font-size: var(--ds-font-size-sm); background: var(--ds-color-surface); border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-pill); padding: var(--ds-space-2) var(--ds-space-4); }
+  .chip.muted { color: var(--ds-color-ink-muted); border-style: dashed; }
+  .trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--ds-space-5); margin-top: var(--ds-space-7); }
+  @media (max-width: 900px) { .trust { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .trust { grid-template-columns: 1fr; } }
+  .trust h3 { font-size: var(--ds-font-size-md); }
+  .trust p { margin: 0; color: var(--ds-color-ink-muted); font-size: var(--ds-font-size-sm); }
+  .tick { display: inline-flex; width: 22px; height: 22px; border-radius: var(--ds-radius-pill); background: var(--ds-color-token-soft); color: var(--ds-color-token); align-items: center; justify-content: center; font-size: var(--ds-font-size-xs); margin-bottom: var(--ds-space-3); }
+
+  /* final cta + footer */
+  .final { text-align: center; }
+  .final h2 { margin-bottom: var(--ds-space-5); }
+  .final .cta { justify-content: center; }
+  footer { border-top: 1px solid var(--ds-color-line); padding: var(--ds-space-6) 0 var(--ds-space-7); font-size: var(--ds-font-size-sm); color: var(--ds-color-ink-muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: var(--ds-space-5); justify-content: space-between; }
+  footer nav { display: flex; flex-wrap: wrap; gap: var(--ds-space-5); }
+  footer a { color: var(--ds-color-ink-muted); }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .fill { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="dsmith home"><span class="logo-mark" aria-hidden="true"><i></i><i></i></span>dsmith</a>
+    <nav class="nav-links" aria-label="Main">
+      <a class="hide-sm" href="#how"><span lang="en">How it works</span><span lang="ko">작동 방식</span></a>
+      <a class="hide-sm" href="#benchmark"><span lang="en">Benchmark</span><span lang="ko">벤치마크</span></a>
+      <a class="hide-sm" href="#mcp">MCP</a>
+      <a class="hide-sm" href="#where"><span lang="en">Get dsmith</span><span lang="ko">설치·등재처</span></a>
+      <a href="https://github.com/project-hh-org/dsmith">GitHub</a>
+      <a href="https://www.npmjs.com/package/dsmith">npm</a>
+    </nav>
+    <button class="lang-btn" type="button" id="lang-btn" aria-label="Switch language"><span lang="en">한국어</span><span lang="ko">English</span></button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow"><b>●</b> <span lang="en">Open source · MIT · CLI + MCP server</span><span lang="ko">오픈소스 · MIT · CLI + MCP 서버</span></div>
+      <h1>
+        <span lang="en">Keep AI-written code on your <span class="token">design system</span>.</span>
+        <span lang="ko">AI가 쓴 코드도<br><span class="token">디자인 시스템</span> 위에.</span>
+      </h1>
+      <p class="lede">
+        <span lang="en">dsmith finds the hardcoded colors, spacing, radius and font sizes in your web or React Native codebase, drafts design tokens from them, moves your code onto those tokens, and stops new hardcoded values from coming back.</span>
+        <span lang="ko">dsmith는 웹·React Native 코드베이스에 흩어진 하드코딩된 색, 간격, 모서리, 글자 크기를 찾아 디자인 토큰 초안을 만들고, 코드를 토큰 참조로 옮기고, 새 하드코딩이 다시 들어오지 않게 막습니다.</span>
+      </p>
+      <div class="cta">
+        <div class="cmd"><span class="prompt">$</span><span data-copy>npx dsmith audit</span><button class="copy" type="button"><span lang="en">Copy</span><span lang="ko">복사</span></button></div>
+        <a class="btn" href="https://github.com/project-hh-org/dsmith"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      </div>
+    </div>
+
+    <div class="diff" role="img" aria-label="Example: dsmith migrate replaces hardcoded values with design token references">
+      <div class="diff-bar"><i></i><i></i><i></i><span>src/components/Card.tsx</span></div>
+      <pre><span class="ln c"><span class="sign"> </span>// dsmith migrate --apply</span>
+<span class="ln"><span class="sign"> </span><span class="k">const</span> styles = {</span>
+<span class="ln del"><span class="sign">-</span>  color: <span class="v">"#3b82f6"</span>,</span>
+<span class="ln add"><span class="sign">+</span>  color: <span class="v">"var(--ds-color-blue-400)"</span>,</span>
+<span class="ln del"><span class="sign">-</span>  padding: <span class="v">"16px"</span>,</span>
+<span class="ln add"><span class="sign">+</span>  padding: <span class="v">"var(--ds-space-4)"</span>,</span>
+<span class="ln del"><span class="sign">-</span>  borderRadius: <span class="v">"8px"</span>,</span>
+<span class="ln add"><span class="sign">+</span>  borderRadius: <span class="v">"var(--ds-radius-md)"</span>,</span>
+<span class="ln"><span class="sign"> </span>};</span></pre>
+      <div class="diff-foot"><span lang="en">3 hardcoded → 3 tokens</span><span lang="ko">하드코딩 3 → 토큰 3</span><b lang="en">✓ reversible</b><b lang="ko">✓ 되돌리기 가능</b></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker"><span lang="en">The problem</span><span lang="ko">문제</span></p>
+      <h2><span lang="en">Design systems drift one hex code at a time.</span><span lang="ko">디자인 시스템은 hex 코드 하나씩 무너집니다.</span></h2>
+      <p class="section-lede"><span lang="en">The tokens exist, but the code keeps writing <code>#3b82f6</code> and <code>16px</code>. AI coding agents make it faster: they don't know your design system unless something tells them.</span><span lang="ko">토큰은 있는데 코드에는 계속 <code>#3b82f6</code>와 <code>16px</code>가 쓰입니다. AI 코딩 에이전트는 이 속도를 더 높입니다. 누가 알려 주지 않으면 우리 디자인 시스템을 모르니까요.</span></p>
+      <div class="problem">
+        <div class="card">
+          <div class="swatch" aria-hidden="true"><i style="background:#3b82f6"></i><i style="background:#3a80f5"></i><i style="background:#3c83f7"></i><i style="background:#2f7af0"></i></div>
+          <h3><span lang="en">Near-duplicate values</span><span lang="ko">비슷하지만 다른 값</span></h3>
+          <p><span lang="en">Four blues that should be one. dsmith clusters them and tells you which token each one belongs to.</span><span lang="ko">하나여야 할 파란색이 넷. dsmith가 묶어서 각 값이 어느 토큰에 해당하는지 알려 줍니다.</span></p>
+        </div>
+        <div class="card">
+          <div class="swatch" aria-hidden="true"><i style="background:var(--ds-color-surface-sunken)"></i><i style="background:var(--ds-color-line)"></i><i style="background:var(--ds-color-ink-muted)"></i></div>
+          <h3><span lang="en">Duplicate components</span><span lang="ko">중복 컴포넌트</span></h3>
+          <p><span lang="en">Three <code>Button</code>s in three folders. dsmith lays out the options and records which one you keep.</span><span lang="ko">폴더마다 하나씩 있는 <code>Button</code>. dsmith가 선택지를 정리하고, 어떤 것을 남길지 기록합니다.</span></p>
+        </div>
+        <div class="card">
+          <div class="swatch" aria-hidden="true"><i style="background:var(--ds-color-hard)"></i><i style="background:var(--ds-color-hard)"></i><i style="background:var(--ds-color-token)"></i></div>
+          <h3><span lang="en">AI agents that guess</span><span lang="ko">추측하는 AI 에이전트</span></h3>
+          <p><span lang="en">Without context an agent reaches for raw values and default Tailwind classes. dsmith gives it the rules.</span><span lang="ko">맥락이 없으면 에이전트는 날 값과 Tailwind 기본 클래스를 씁니다. dsmith가 규칙을 건넵니다.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <p class="kicker"><span lang="en">How it works</span><span lang="ko">작동 방식</span></p>
+      <h2><span lang="en">From audit to guardrail, in your repo.</span><span lang="ko">진단부터 방어까지, 내 레포 안에서.</span></h2>
+      <p class="section-lede"><span lang="en">Each step writes plain files you can read and commit. Commands that change code show a plan first and can be undone.</span><span lang="ko">단계마다 읽고 커밋할 수 있는 평범한 파일을 씁니다. 코드를 바꾸는 명령은 먼저 계획을 보여 주고, 되돌릴 수 있습니다.</span></p>
+      <figure class="flow"><img lang="en" src="dsmith-flow-en.gif" width="1280" height="720" loading="lazy" alt="dsmith flow: detect and count hardcoded values in existing code, draft tokens, hand the rules to AI agents through AGENTS.md, and block new hardcoded values in CI"><img lang="ko" src="dsmith-flow-ko.gif" width="1280" height="720" loading="lazy" alt="dsmith 흐름: 기존 코드의 하드코딩을 감지·집계하고, 토큰 초안을 만들고, AGENTS.md로 AI 에이전트에 규칙을 전달하고, CI에서 새 하드코딩을 막는다"></figure>
+      <div class="steps">
+        <div class="step">
+          <h3><span lang="en">Audit</span><span lang="ko">진단</span></h3>
+          <code class="c">dsmith audit</code>
+          <p><span lang="en">Detects how you style, counts hardcoded values and duplicate components, and suggests token candidates.</span><span lang="ko">스타일링 방식을 감지하고, 하드코딩 값과 중복 컴포넌트를 세고, 토큰 후보를 제안합니다.</span></p>
+        </div>
+        <div class="step">
+          <h3><span lang="en">Draft tokens</span><span lang="ko">토큰 초안</span></h3>
+          <code class="c">dsmith init</code>
+          <p><span lang="en">Writes W3C design tokens, CSS variables, TS constants and a Tailwind preset from what you already use.</span><span lang="ko">이미 쓰는 값에서 W3C 디자인 토큰, CSS 변수, TS 상수, Tailwind 프리셋을 만듭니다.</span></p>
+        </div>
+        <div class="step hl">
+          <h3><span lang="en">Teach your AI</span><span lang="ko">AI에게 알려 주기</span></h3>
+          <code class="c">dsmith install</code>
+          <p><span lang="en">Adds a design-system section to <code>AGENTS.md</code> so Claude Code, Codex, Cursor, Gemini CLI and others use your tokens.</span><span lang="ko"><code>AGENTS.md</code>에 디자인 시스템 섹션을 넣어 Claude Code, Codex, Cursor, Gemini CLI 등이 토큰을 쓰게 합니다.</span></p>
+        </div>
+        <div class="step">
+          <h3><span lang="en">Migrate</span><span lang="ko">옮기기</span></h3>
+          <code class="c">dsmith migrate</code>
+          <p><span lang="en">Replaces exact matches with token references on a new branch, verified file by file. Revert any run.</span><span lang="ko">정확히 일치하는 값을 새 브랜치에서 토큰 참조로 바꾸고 파일마다 검증합니다. 언제든 되돌릴 수 있습니다.</span></p>
+        </div>
+        <div class="step">
+          <h3><span lang="en">Guard</span><span lang="ko">지키기</span></h3>
+          <code class="c">dsmith guard</code>
+          <p><span lang="en">ESLint rules and a pull-request check that flag only the hardcoded values a PR adds.</span><span lang="ko">ESLint 규칙과 PR 검사로, 그 PR이 새로 들인 하드코딩만 잡아냅니다.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmark">
+    <div class="wrap bench">
+      <div>
+        <p class="kicker"><span lang="en">Benchmark</span><span lang="ko">벤치마크</span></p>
+        <h2><span lang="en">Same agent, same prompts. Very different code.</span><span lang="ko">같은 에이전트, 같은 프롬프트. 전혀 다른 코드.</span></h2>
+        <p class="section-lede" style="margin-bottom: var(--ds-space-6)"><span lang="en">We gave an AI coding agent 12 UI tasks on a legacy web app, three times each, with and without <code>dsmith install</code>, and scored every file it wrote for token use.</span><span lang="ko">레거시 웹 앱에서 AI 코딩 에이전트에게 UI 작업 12개를 각각 세 번씩, <code>dsmith install</code>이 있을 때와 없을 때로 맡기고, 작성한 파일마다 토큰 사용률을 채점했습니다.</span></p>
+        <div class="bars" id="bars">
+          <div class="bar-row">
+            <div class="label"><span lang="en">Without dsmith</span><span lang="ko">dsmith 없이</span><b>4.8%</b></div>
+            <div class="track"><div class="fill base" data-w="4.8"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="label"><span lang="en">With <code>dsmith install</code></span><span lang="ko"><code>dsmith install</code> 후</span><b>96.5%</b></div>
+            <div class="track"><div class="fill ds" data-w="96.5"></div></div>
+          </div>
+        </div>
+        <p class="fine"><span lang="en">Token usage rate of new style values. Claude Code (<code>claude -p</code>, Sonnet), 12 prompts × 3 runs, Nov 2026. One model and one repo; read the limits in the</span><span lang="ko">새로 쓴 스타일 값의 토큰 사용률. Claude Code(<code>claude -p</code>, Sonnet), 프롬프트 12개 × 3회, 2026년 11월. 모델 하나, 레포 하나 기준이며 한계는</span> <a href="https://github.com/project-hh-org/dsmith/blob/main/benchmarks/results/2026-11-08-legacy-demo-final.md"><span lang="en">full report</span><span lang="ko">전체 보고서</span></a><span lang="ko">에 있습니다</span>.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>+91.8<small>%p</small></b><span lang="en">token usage (95% CI +85.9 to +97.0)</span><span lang="ko">토큰 사용률 (95% CI +85.9 ~ +97.0)</span></div>
+        <div class="stat"><b>17 → 0</b><span lang="en">off-system components per run</span><span lang="ko">DS 밖 컴포넌트 (반복당)</span></div>
+        <div class="stat"><b>2.5 → 87.5%</b><span lang="en">by an independent scorer</span><span lang="ko">독립 채점기 기준</span></div>
+        <div class="stat"><b>0</b><span lang="en">type errors introduced</span><span lang="ko">늘어난 타입 오류</span></div>
+        <div class="stat" style="grid-column: 1 / -1"><b>92.8 → 100%</b><span lang="en">on a production Expo (React Native) app that already used a theme well</span><span lang="ko">이미 테마를 잘 쓰던 실제 Expo(React Native) 앱에서도</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="commands">
+    <div class="wrap">
+      <p class="kicker"><span lang="en">Commands</span><span lang="ko">명령</span></p>
+      <h2><span lang="en">Nothing to install. Run it with npx.</span><span lang="ko">설치 없이 npx로 바로.</span></h2>
+      <p class="section-lede"><span lang="en">Works with npm, pnpm (<code>pnpm dlx dsmith</code>). Requires Node.js 20 or later.</span><span lang="ko">npm, pnpm(<code>pnpm dlx dsmith</code>)에서 됩니다. Node.js 20 이상이 필요합니다.</span></p>
+      <div class="cmds">
+        <div class="card"><h3>detect</h3><p><span lang="en">Styling approach, existing design system and starting state.</span><span lang="ko">스타일링 방식, 기존 디자인 시스템, 시작 상태 판별.</span></p></div>
+        <div class="card"><h3>audit</h3><p><span lang="en">Hardcoded value distribution, duplicate components, token candidates, as a Markdown report.</span><span lang="ko">하드코딩 값 분포, 중복 컴포넌트, 토큰 후보를 마크다운 리포트로.</span></p></div>
+        <div class="card"><h3>decide</h3><p><span lang="en">Decision cards for duplicate components. Pick one and dsmith records it.</span><span lang="ko">중복 컴포넌트의 결정 카드. 고르면 dsmith가 기록합니다.</span></p></div>
+        <div class="card"><h3>init <span>--dry-run</span></h3><p><span lang="en">Token files, CSS variables, TS constants, component scaffolds and coverage.</span><span lang="ko">토큰 파일, CSS 변수, TS 상수, 컴포넌트 골격과 커버리지.</span></p></div>
+        <div class="card"><h3>ai</h3><p><span lang="en">Component catalog with props and allowed values, plus the <code>AGENTS.md</code> section.</span><span lang="ko">props와 허용 값이 담긴 컴포넌트 카탈로그와 <code>AGENTS.md</code> 섹션.</span></p></div>
+        <div class="card"><h3>install <span>--mcp</span></h3><p><span lang="en">Rules for your AI tools. Optional MCP server and slash commands.</span><span lang="ko">AI 도구용 규칙. MCP 서버와 슬래시 명령은 선택.</span></p></div>
+        <div class="card"><h3>migrate <span>--apply</span></h3><p><span lang="en">Plan first, then apply on a branch with one commit. <code>--revert</code> undoes it.</span><span lang="ko">먼저 계획, 그다음 브랜치에 커밋 하나로 적용. <code>--revert</code>로 되돌리기.</span></p></div>
+        <div class="card"><h3>guard <span>--ci</span></h3><p><span lang="en">ESLint plugin and a GitHub Actions check that comments on pull requests.</span><span lang="ko">ESLint 플러그인과 PR에 코멘트를 남기는 GitHub Actions 검사.</span></p></div>
+        <div class="card"><h3>mcp</h3><p><span lang="en">The stdio MCP server your AI tool starts. You never run it by hand.</span><span lang="ko">AI 도구가 띄우는 stdio MCP 서버. 직접 실행할 일은 없습니다.</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mcp">
+    <div class="wrap mcp">
+      <div>
+        <p class="kicker">MCP server</p>
+        <h2><span lang="en">Design-system answers for any MCP client.</span><span lang="ko">어떤 MCP 클라이언트에서도 디자인 시스템 답을.</span></h2>
+        <p class="section-lede" style="margin-bottom: var(--ds-space-5)"><span lang="en">Six read-only tools that tell an agent which token or component to use. Stdio only, no network, no API keys.</span><span lang="ko">어떤 토큰과 컴포넌트를 써야 하는지 알려 주는 읽기 전용 도구 6개. stdio만 쓰고, 네트워크와 API 키가 필요 없습니다.</span></p>
+        <pre class="code"><button class="copy" type="button" data-target="mcp-json"><span lang="en">Copy</span><span lang="ko">복사</span></button><span id="mcp-json">{
+  "mcpServers": {
+    "dsmith": {
+      "command": <span class="s">"npx"</span>,
+      "args": [<span class="s">"-y"</span>, <span class="s">"dsmith"</span>, <span class="s">"mcp"</span>]
+    }
+  }
+}</span></pre>
+        <pre class="code"><span class="c"># <span lang="en">or let dsmith write it for the AI tools in your repo</span><span lang="ko">또는 레포의 AI 도구 설정을 dsmith가 써 주게</span></span>
+npx dsmith install --mcp</pre>
+        <div class="note"><span><span lang="en">In our benchmark the <code>AGENTS.md</code> section alone did best, so that is what <code>dsmith install</code> sets up by default. Add the MCP server when you want an agent to look things up on demand.</span><span lang="ko">벤치마크에서는 <code>AGENTS.md</code> 섹션만 있을 때 결과가 가장 좋았습니다. 그래서 <code>dsmith install</code>의 기본은 그것뿐입니다. 에이전트가 필요할 때 직접 찾아보게 하려면 MCP 서버를 더하세요.</span></span></div>
+      </div>
+      <ul class="tools">
+        <li><code>resolve_token</code><span lang="en">Nearest design token for a hardcoded value, with distance and confidence.</span><span lang="ko">하드코딩 값에 가장 가까운 토큰과 거리·신뢰도.</span></li>
+        <li><code>lint_snippet</code><span lang="en">Finds hardcoded colors and spacing in a snippet and suggests tokens.</span><span lang="ko">코드 조각의 하드코딩 색·간격을 찾고 토큰을 제안.</span></li>
+        <li><code>search_component</code><span lang="en">Searches components by intent, for example "date picker".</span><span lang="ko">"date picker"처럼 하려는 일로 컴포넌트 검색.</span></li>
+        <li><code>get_component</code><span lang="en">Props with allowed values, variants, usage count and source file.</span><span lang="ko">허용 값이 담긴 props, 변형, 사용 횟수, 정의 파일.</span></li>
+        <li><code>explain_decision</code><span lang="en">Options, impact and a recommendation for a duplicate component or token cluster.</span><span lang="ko">중복 컴포넌트·토큰 묶음의 선택지, 영향, 추천.</span></li>
+        <li><code>list_decisions</code><span lang="en">What still needs a decision, and what has been decided.</span><span lang="ko">결정이 필요한 것과 이미 결정된 것.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="wrap">
+      <p class="kicker"><span lang="en">Supported styling</span><span lang="ko">지원하는 스타일링</span></p>
+      <h2><span lang="en">Reads the way you already write styles.</span><span lang="ko">지금 쓰는 방식 그대로 읽습니다.</span></h2>
+      <div class="chips" style="margin-top: var(--ds-space-5)">
+        <span class="chip">Tailwind CSS</span>
+        <span class="chip">CSS / SCSS</span>
+        <span class="chip">styled-components</span>
+        <span class="chip">Emotion</span>
+        <span class="chip">MUI <code>sx</code></span>
+        <span class="chip"><span lang="en">JSX inline styles</span><span lang="ko">JSX 인라인 스타일</span></span>
+        <span class="chip">React Native StyleSheet</span>
+        <span class="chip muted"><span lang="en">CSS Modules (detected, not yet analyzed)</span><span lang="ko">CSS Modules (감지만, 분석 예정)</span></span>
+      </div>
+      <div class="trust">
+        <div><div class="tick">✓</div><h3><span lang="en">Runs locally</span><span lang="ko">로컬에서만</span></h3><p><span lang="en">No telemetry, accounts or API keys. Your code never leaves your machine.</span><span lang="ko">텔레메트리, 계정, API 키 없음. 코드가 내 컴퓨터 밖으로 나가지 않습니다.</span></p></div>
+        <div><div class="tick">✓</div><h3><span lang="en">Plan before write</span><span lang="ko">쓰기 전에 계획</span></h3><p><span lang="en"><code>migrate</code> only plans by default, and <code>--dry-run</code> writes nothing at all.</span><span lang="ko"><code>migrate</code>는 기본이 계획만이고, <code>--dry-run</code>은 아무것도 쓰지 않습니다.</span></p></div>
+        <div><div class="tick">✓</div><h3><span lang="en">Reversible</span><span lang="ko">되돌릴 수 있음</span></h3><p><span lang="en">Every migration is recorded and can be reverted. Your hand-edited files are never overwritten silently.</span><span lang="ko">모든 마이그레이션은 기록되고 되돌릴 수 있습니다. 사람이 고친 파일을 몰래 덮어쓰지 않습니다.</span></p></div>
+        <div><div class="tick">✓</div><h3><span lang="en">One rule engine</span><span lang="ko">하나의 규칙 엔진</span></h3><p><span lang="en">migrate, ESLint, the PR check and the MCP server all use the same rules, so they never disagree.</span><span lang="ko">migrate, ESLint, PR 검사, MCP 서버가 같은 규칙을 써서 서로 다른 답을 내지 않습니다.</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <p class="kicker">FAQ</p>
+      <h2><span lang="en">Questions people ask.</span><span lang="ko">자주 묻는 질문.</span></h2>
+      <div class="faq">
+        <details class="qa"><summary><span lang="en">What is dsmith?</span><span lang="ko">dsmith는 무엇인가요?</span></summary><p><span lang="en">dsmith is an open-source CLI and MCP server that finds hardcoded colors, spacing, radius and font sizes in web and React Native codebases, drafts design tokens from them (W3C design tokens, CSS variables, TypeScript constants), migrates code to token references, and keeps AI-written code on your design system.</span><span lang="ko">dsmith는 웹·React Native 코드베이스에서 하드코딩된 색, 간격, 모서리, 글자 크기를 찾아 디자인 토큰 초안(W3C 디자인 토큰, CSS 변수, TypeScript 상수)을 만들고, 코드를 토큰 참조로 옮기고, AI가 쓴 코드도 디자인 시스템을 따르게 하는 오픈소스 CLI이자 MCP 서버입니다.</span></p></details>
+        <details class="qa"><summary><span lang="en">How do I try it?</span><span lang="ko">어떻게 써 보나요?</span></summary><p><span lang="en">Run <code>npx dsmith audit</code> in your repository. It needs Node.js 20 or later and no install, account or API key. The audit writes a Markdown report to .dsmith/reports/.</span><span lang="ko">레포에서 <code>npx dsmith audit</code>를 실행하세요. Node.js 20 이상만 있으면 되고 설치, 계정, API 키가 필요 없습니다. 결과는 .dsmith/reports/에 마크다운 리포트로 저장됩니다.</span></p></details>
+        <details class="qa"><summary><span lang="en">How does dsmith keep AI coding agents on my design system?</span><span lang="ko">AI 코딩 에이전트가 디자인 시스템을 따르게 하는 방법은요?</span></summary><p><span lang="en"><code>npx dsmith install</code> writes a design-system section into <code>AGENTS.md</code>, which Claude Code, Codex, Cursor and Gemini CLI read. In the dsmith benchmark (12 prompts x 3 runs, Claude Code with Sonnet), the share of new style values that used tokens rose from 4.8% to 96.5%. An optional MCP server (npx -y dsmith mcp) adds six read-only lookup tools.</span><span lang="ko"><code>npx dsmith install</code>이 <code>AGENTS.md</code>에 디자인 시스템 섹션을 넣고, Claude Code, Codex, Cursor, Gemini CLI가 이를 읽습니다. dsmith 벤치마크(프롬프트 12개 x 3회, Claude Code·Sonnet)에서 새로 쓴 스타일 값의 토큰 사용률이 4.8%에서 96.5%로 올랐습니다. 선택으로 MCP 서버(npx -y dsmith mcp)를 붙이면 읽기 전용 조회 도구 6개를 쓸 수 있습니다.</span></p></details>
+        <details class="qa"><summary><span lang="en">Which styling approaches does dsmith support?</span><span lang="ko">어떤 스타일링 방식을 지원하나요?</span></summary><p><span lang="en">Tailwind CSS, CSS and SCSS files, styled-components, Emotion, the MUI sx prop, JSX inline styles and React Native StyleSheet. CSS Modules are detected but not analyzed yet.</span><span lang="ko">Tailwind CSS, CSS·SCSS 파일, styled-components, Emotion, MUI sx prop, JSX 인라인 스타일, React Native StyleSheet를 지원합니다. CSS Modules는 감지만 하고 아직 분석하지 않습니다.</span></p></details>
+        <details class="qa"><summary><span lang="en">Does dsmith send my code anywhere?</span><span lang="ko">dsmith가 내 코드를 어딘가로 보내나요?</span></summary><p><span lang="en">No. dsmith runs locally with no telemetry, analytics, accounts or API keys. The MCP server talks to your AI tool over stdio only, makes no network requests, and all six of its tools are read-only.</span><span lang="ko">아니요. dsmith는 로컬에서만 실행되며 텔레메트리, 분석, 계정, API 키가 없습니다. MCP 서버는 AI 도구와 stdio로만 통신하고 네트워크 요청을 하지 않으며, 도구 6개는 모두 읽기 전용입니다.</span></p></details>
+        <details class="qa"><summary><span lang="en">Is dsmith free?</span><span lang="ko">무료인가요?</span></summary><p><span lang="en">Yes. dsmith is open source under the MIT license.</span><span lang="ko">네. dsmith는 MIT 라이선스 오픈소스입니다.</span></p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="where">
+    <div class="wrap">
+      <p class="kicker"><span lang="en">Where to find dsmith</span><span lang="ko">dsmith를 찾을 수 있는 곳</span></p>
+      <h2><span lang="en">Use it from the tools you already have.</span><span lang="ko">이미 쓰는 도구에서 바로.</span></h2>
+      <p class="section-lede"><span lang="en">The CLI is on npm, the MCP server is listed in the official MCP Registry and the main directories, and the agent skill is free on Agensi.</span><span lang="ko">CLI는 npm에, MCP 서버는 공식 MCP 레지스트리와 주요 디렉터리에, 에이전트 스킬은 Agensi에 무료로 올라가 있습니다.</span></p>
+      <div class="where">
+        <a class="card" href="https://www.npmjs.com/package/dsmith"><h3>npm</h3><p><span lang="en">The <code>dsmith</code> CLI and the <code>@dsmith-dev/*</code> packages, including the ESLint plugin and MCP server.</span><span lang="ko"><code>dsmith</code> CLI와 ESLint 플러그인, MCP 서버를 포함한 <code>@dsmith-dev/*</code> 패키지.</span></p><span class="go">npmjs.com/package/dsmith</span></a>
+        <a class="card" href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.project-hh-org/dsmith"><h3><span lang="en">Official MCP Registry</span><span lang="ko">공식 MCP 레지스트리</span></h3><p><span lang="en">Listed as <code>io.github.project-hh-org/dsmith</code> and published on every release.</span><span lang="ko"><code>io.github.project-hh-org/dsmith</code>로 등재, 릴리스마다 자동 게시.</span></p><span class="go">registry.modelcontextprotocol.io</span></a>
+        <a class="card" href="https://glama.ai/mcp/servers/@project-hh-org/dsmith"><h3>Glama</h3><p><span lang="en">MCP server directory listing.</span><span lang="ko">MCP 서버 디렉터리 등재.</span></p><span class="go">glama.ai/mcp/servers/@project-hh-org/dsmith</span></a>
+        <a class="card" href="https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system"><h3>Agensi</h3><p><span lang="en">A free skill that walks an AI agent through keeping your code on the design system.</span><span lang="ko">AI 에이전트가 코드를 디자인 시스템 위에 두도록 안내하는 무료 스킬.</span></p><span class="go">agensi.io/skills/dsmith-…</span></a>
+        <a class="card" href="https://m8ven.ai/mcp/project-hh-org/dsmith"><h3>M8ven</h3><p><span lang="en">Trust Index listing for the MCP server.</span><span lang="ko">MCP 서버 Trust Index 등재.</span></p><span class="go">m8ven.ai/mcp/project-hh-org/dsmith</span></a>
+        <a class="card" href="https://github.com/project-hh-org/dsmith"><h3>GitHub</h3><p><span lang="en">Source, full documentation, benchmark reports and issues. MIT licensed.</span><span lang="ko">소스, 전체 문서, 벤치마크 보고서, 이슈. MIT 라이선스.</span></p><span class="go">github.com/project-hh-org/dsmith</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2><span lang="en">See what's hardcoded in your repo.</span><span lang="ko">내 레포에 무엇이 하드코딩돼 있는지 보세요.</span></h2>
+      <div class="cta">
+        <div class="cmd"><span class="prompt">$</span><span data-copy>npx dsmith audit</span><button class="copy" type="button"><span lang="en">Copy</span><span lang="ko">복사</span></button></div>
+        <a class="btn" href="https://github.com/project-hh-org/dsmith#readme"><span lang="en">Read the docs</span><span lang="ko">문서 보기</span> →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 project-hh.com · <span lang="en">MIT License</span><span lang="ko">MIT 라이선스</span></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/project-hh-org/dsmith">GitHub</a>
+      <a href="https://www.npmjs.com/package/dsmith">npm</a>
+      <a href="https://github.com/project-hh-org/dsmith/blob/main/SECURITY.md"><span lang="en">Security</span><span lang="ko">보안</span></a>
+      <a href="privacy.html"><span lang="en">Privacy policy</span><span lang="ko">개인정보 처리방침</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem("dsmith-lang"); } catch (e) {}
+    var lang = saved === "ko" || saved === "en" ? saved : (root.getAttribute("data-page") === "ko" || (navigator.language || "").toLowerCase().indexOf("ko") === 0 ? "ko" : "en");
+    root.lang = lang;
+    document.getElementById("lang-btn").addEventListener("click", function () {
+      lang = root.lang === "ko" ? "en" : "ko";
+      root.lang = lang;
+      try { localStorage.setItem("dsmith-lang", lang); } catch (e) {}
+    });
+
+    document.querySelectorAll(".copy").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.dataset.target ? document.getElementById(btn.dataset.target) : btn.parentElement.querySelector("[data-copy]");
+        var text = target.textContent;
+        var done = function () {
+          var original = btn.innerHTML;
+          btn.textContent = root.lang === "ko" ? "복사됨" : "Copied";
+          setTimeout(function () { btn.innerHTML = original; }, 1400);
+        };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+      });
+    });
+
+    var bars = document.getElementById("bars");
+    var grow = function () { bars.querySelectorAll(".fill").forEach(function (f) { f.style.width = f.dataset.w + "%"; }); };
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) { grow(); io.disconnect(); }
+      }, { threshold: 0.4 });
+      io.observe(bars);
+    } else { grow(); }
+  })();
+</script>
+</body>
+</html>

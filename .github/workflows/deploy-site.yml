@@ -1,0 +1,71 @@
+name: Deploy site
+
+# Publishes site/public to the S3 bucket behind https://dsmith.project-hh.com
+# and invalidates the CloudFront cache. One-time AWS setup: site/README.md.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/deploy-site.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # GitHub OIDC -> AWS IAM role, no long-lived keys
+
+env:
+  AWS_REGION: ap-northeast-2
+  BUCKET: dsmith.project-hh.com
+  SRC: site/public
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (rebuild <head> and ko.html from index.html)
+        run: |
+          python3 site/build.py
+          if ! git diff --quiet -- site/public; then
+            echo "::warning::site/build.py changed files. Deploying the rebuilt output; run it locally and commit to keep the repo in sync."
+            git diff --stat -- site/public
+          fi
+
+      - name: Check every file has an upload rule
+        run: |
+          unknown=$(find "$SRC" -type f ! -name '*.html' ! -name '*.txt' ! -name '*.xml' ! -name '*.png' ! -name '*.gif')
+          if [ -n "$unknown" ]; then echo "::error::No upload rule in deploy-site.yml for: $unknown"; exit 1; fi
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Upload with explicit content types. No --delete: files that exist only in the
+      # bucket (for example files uploaded by hand) are left alone.
+      - name: Upload to S3
+        run: |
+          up() { # $1 = glob, $2 = content type, $3 = cache-control
+            aws s3 cp "$SRC" "s3://$BUCKET/" --recursive --only-show-errors \
+              --exclude "*" --include "$1" \
+              --content-type "$2" --cache-control "$3"
+          }
+          up "*.html" "text/html; charset=utf-8" "public, max-age=300"
+          up "*.txt"  "text/plain; charset=utf-8" "public, max-age=300"
+          up "*.xml"  "application/xml"           "public, max-age=300"
+          up "*.png"  "image/png"                 "public, max-age=86400"
+          up "*.gif"  "image/gif"                 "public, max-age=86400"
+
+      - name: Invalidate CloudFront
+        run: |
+          id=$(aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/*" --query Invalidation.Id --output text)
+          echo "Invalidation $id created" >> "$GITHUB_STEP_SUMMARY"
