@@ -1,5 +1,13 @@
 # @dsmith-dev/extractor-styled
 
+## 0.7.0
+
+### Patch Changes
+
+- Updated dependencies [[`0481411`](https://github.com/project-hh-org/dsmith/commit/04814110b32d501c06d4c9cf01de99d7a28cda2d)]:
+  - @dsmith-dev/core@0.7.0
+  - @dsmith-dev/extractor-api@0.7.0
+
 ## 0.6.7
 
 ### Patch Changes
