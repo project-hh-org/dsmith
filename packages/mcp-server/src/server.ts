@@ -102,7 +102,10 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
       description:
         DS_PREFIX +
         "Map a raw style value (#3B82F6, 13px, var(--x)) to the closest design token (source says where the token came from: token-file, catalog or proposal). distance is oklch ΔE_ok for colors and px for lengths; confidence is high for ΔE < 0.005 or 0px, medium for ΔE < 0.03 or ≤ 2px, else low. Pass property (padding, border-radius, ...) to compare only that category. Use before writing any hardcoded color or spacing.",
-      inputSchema: z.object({ raw: z.string().min(1).max(MAX_TEXT), property: z.string().max(MAX_PROPERTY).optional() }),
+      inputSchema: z.object({
+        raw: z.string().min(1).max(MAX_TEXT).describe("Raw style value as written in code, e.g. #3B82F6, 13px or var(--x)."),
+        property: z.string().max(MAX_PROPERTY).optional().describe("CSS property the value is for (e.g. padding, border-radius), to compare only tokens of that category."),
+      }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
     (args) => guarded(async () => resolveToken(await workspace(), args)),
@@ -114,9 +117,9 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
       description:
         "Check a code snippet for hardcoded colors and spacing and suggest the nearest design token for each (suggestion has name, value, distance and confidence, as in resolve_token). filename picks the extractors (.tsx, .css, ...); without it the snippet is read as .tsx, so pass filename for CSS (a hint says so when nothing could be checked). Use on code you just wrote or are about to write, before saving it.",
       inputSchema: z.object({
-        code: z.string().max(100_000),
-        filename: z.string().max(MAX_TEXT).optional(),
-        cursor: z.string().max(MAX_CURSOR).optional(),
+        code: z.string().max(100_000).describe("Source code to check."),
+        filename: z.string().max(MAX_TEXT).optional().describe("File name or path whose extension picks the extractors (e.g. Card.tsx, styles.css). Defaults to .tsx."),
+        cursor: z.string().max(MAX_CURSOR).optional().describe("nextCursor from the previous page, to get the next page."),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
@@ -136,11 +139,11 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
     {
       description:
         DS_PREFIX +
-        "Find existing components in this repo by intent (e.g. 'date picker', '버튼'), including design-system components in the catalog that nothing uses yet. Returns up to limit matches (matched = count before limit); status scaffold marks an unimplemented shell made by dsmith init, listed after real implementations — do not use it in new UI. Use before creating a new component to avoid duplicates.",
+        "Find existing components in this repo by intent (e.g. 'date picker'; English or Korean), including design-system components in the catalog that nothing uses yet. Returns up to limit matches (matched = count before limit); status scaffold marks an unimplemented shell made by dsmith init, listed after real implementations — do not use it in new UI. Use before creating a new component to avoid duplicates.",
       inputSchema: z.object({
-        intent: z.string().min(1).max(MAX_TEXT),
-        limit: z.number().int().min(1).max(50).optional(),
-        cursor: z.string().max(MAX_CURSOR).optional(),
+        intent: z.string().min(1).max(MAX_TEXT).describe("What the component is for, in plain words or a name, e.g. 'date picker' or 'Modal'."),
+        limit: z.number().int().min(1).max(50).optional().describe("Most matches to return (1-50)."),
+        cursor: z.string().max(MAX_CURSOR).optional().describe("nextCursor from the previous page, to get the next page."),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
@@ -157,8 +160,19 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
     {
       description:
         DS_PREFIX +
-        "Get a component's props (with allowed values), variants, usage count and definition file from this repo. When the repo has a catalog (dsmith ai), the answer comes from it (source catalog: also description, deprecated, one usage example, origin); otherwise from the usage index and the definition file (source index). When several modules export the same name, returns the one chosen with decide, else the design-system or catalog one, else the most used (isDs and decided say which; the rest are in otherModules). status scaffold (with a note) means an unimplemented shell made by dsmith init. Use before using or changing a component.",
-      inputSchema: z.object({ name: z.string().min(1).max(MAX_TEXT), module: z.string().max(MAX_TEXT).optional() }),
+        "Look up one component's API before you use or change it: props with allowed values, variants, usage count and definition file. " +
+        "Reads the catalog (dsmith ai) when there is one, else the usage index. " +
+        "If several modules export the name, returns the decided, design-system or most-used one; the others are in otherModules. " +
+        "status scaffold means an unimplemented shell: do not use it in new UI. " +
+        "An unknown name is an error that lists similar names. To find a component by purpose, use search_component.",
+      inputSchema: z.object({
+        name: z.string().min(1).max(MAX_TEXT).describe("Exported component name, case-sensitive, e.g. Button."),
+        module: z
+          .string()
+          .max(MAX_TEXT)
+          .optional()
+          .describe("Module path to pick one of several components with this name, as listed in otherModules (e.g. components/ui/Button). Omit for the default pick."),
+      }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args): Promise<CallToolResult> => {
@@ -178,7 +192,10 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
     {
       description:
         "Explain a duplicate or locally redefined component, or a token-cluster (kind token-cluster: options are near-identical color hex values to merge into one token; recommendation is by usage; ruleCheck is n/a): options, differences, impact of each choice and a recommendation. impact.byOption[x] = call sites and files that would have to change if x is chosen (not x's usage; usage is options[].usageCount). ruleCheck.tokenUsageRate[x] = share of the rated styles in x's definition file that already use a token; null = nothing rated. ruleCheck.tokenMatchRate[x] (only when the repo has token files) = share of those styles that use a token or hardcode a value within close range of one. Use when several components do the same job and you must pick one.",
-      inputSchema: z.object({ item: z.string().min(1).max(MAX_TEXT), kind: z.enum(["duplicate", "local-definition", "token-cluster"]).optional() }),
+      inputSchema: z.object({
+        item: z.string().min(1).max(MAX_TEXT).describe("Component name or token-cluster id to explain, as listed by list_decisions."),
+        kind: z.enum(["duplicate", "local-definition", "token-cluster"]).optional().describe("Which kind of decision, when the same item has more than one."),
+      }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args): Promise<CallToolResult> => {
@@ -198,7 +215,10 @@ export function createDsmithServer(deps: ServerDeps): Promise<McpServer> {
     {
       description:
         "List duplicate or locally redefined components and token-cluster color groups (kind token-cluster; options are hex values) that still need a decision, and the ones already decided (those carry chosen = the picked option id; stale = true means the options changed since, so decide again). Use to see which choices are open before building UI.",
-      inputSchema: z.object({ status: z.enum(["pending", "decided"]).optional(), cursor: z.string().max(MAX_CURSOR).optional() }),
+      inputSchema: z.object({
+        status: z.enum(["pending", "decided"]).optional().describe("Only open (pending) or only decided items. Omit for both."),
+        cursor: z.string().max(MAX_CURSOR).optional().describe("nextCursor from the previous page, to get the next page."),
+      }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
     (args) =>
