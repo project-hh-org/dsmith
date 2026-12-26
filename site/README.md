@@ -93,3 +93,15 @@ Settings → Secrets and variables → Actions → **Variables** tab:
 | `CLOUDFRONT_DISTRIBUTION_ID` | The distribution ID, for example `E1ABCDEF234567` |
 
 Neither value is a secret: the role can only be assumed from this repository's `main` branch.
+
+### 4. CloudFront error page
+
+The bucket answers 403 for a missing key, so an unknown URL returns an XML error page.
+CloudFront → the distribution → Error pages → Create custom error response:
+
+- HTTP error code: `403: Forbidden`
+- Customize error response: Yes
+- Response page path: `/404.html`
+- HTTP response code: `404: Not Found`
+
+Check it with `curl -I https://dsmith.project-hh.com/nope`. It should return 404.

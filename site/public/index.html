@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>dsmith · Keep AI-written code on your design system</title>
-<meta name="description" content="dsmith is an open-source CLI and MCP server that finds hardcoded colors, spacing, radius and font sizes in web and React Native codebases, drafts design tokens, migrates code to token references, and keeps AI-written code on your design system. Try it with npx dsmith audit.">
+<meta name="description" content="Open-source CLI and MCP server that turns hardcoded colors, spacing and font sizes into design tokens and keeps AI-written code on your design system.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://dsmith.project-hh.com/">
 <link rel="alternate" hreflang="en" href="https://dsmith.project-hh.com/">
@@ -26,11 +26,12 @@
 <meta name="twitter:title" content="dsmith · Keep AI-written code on your design system">
 <meta name="twitter:description" content="Find hardcoded style values, draft design tokens, migrate to token references, and stop AI agents from hardcoding styles. Open source CLI + MCP server.">
 <meta name="twitter:image" content="https://dsmith.project-hh.com/preview-en.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "dsmith", "url": "https://dsmith.project-hh.com/", "description": "dsmith is an open-source CLI and MCP server that finds hardcoded colors, spacing, radius and font sizes in web and React Native codebases, drafts design tokens, migrates code to token references, and keeps AI-written code on your design system. Try it with npx dsmith audit.", "inLanguage": "en", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Design system tooling", "operatingSystem": "macOS, Linux, Windows (Node.js 20 or later)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "downloadUrl": "https://www.npmjs.com/package/dsmith", "installUrl": "https://www.npmjs.com/package/dsmith", "softwareHelp": "https://github.com/project-hh-org/dsmith#readme", "image": "https://dsmith.project-hh.com/preview-en.png", "featureList": ["Audit hardcoded colors, spacing, radius and font sizes", "Draft W3C design tokens, CSS variables and TypeScript constants", "Migrate hardcoded values to token references, reversibly", "AGENTS.md rules that keep AI coding agents on the design system", "ESLint plugin and pull-request check against new hardcoded values", "Read-only MCP server with six design-system tools"], "keywords": "design tokens, design system, hardcoded styles, AGENTS.md, MCP server, Tailwind, React Native, ESLint, AI coding agents", "publisher": {"@type": "Organization", "name": "project-hh.com", "url": "https://project-hh.com"}, "sameAs": ["https://github.com/project-hh-org/dsmith", "https://www.npmjs.com/package/dsmith", "https://glama.ai/mcp/servers/@project-hh-org/dsmith", "https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system", "https://m8ven.ai/mcp/project-hh-org/dsmith"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "dsmith", "url": "https://dsmith.project-hh.com/", "description": "Open-source CLI and MCP server that turns hardcoded colors, spacing and font sizes into design tokens and keeps AI-written code on your design system.", "inLanguage": "en", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Design system tooling", "operatingSystem": "macOS, Linux, Windows (Node.js 20 or later)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "downloadUrl": "https://www.npmjs.com/package/dsmith", "installUrl": "https://www.npmjs.com/package/dsmith", "softwareHelp": "https://github.com/project-hh-org/dsmith#readme", "image": "https://dsmith.project-hh.com/preview-en.png", "featureList": ["Audit hardcoded colors, spacing, radius and font sizes", "Draft W3C design tokens, CSS variables and TypeScript constants", "Migrate hardcoded values to token references, reversibly", "AGENTS.md rules that keep AI coding agents on the design system", "ESLint plugin and pull-request check against new hardcoded values", "Read-only MCP server with six design-system tools"], "keywords": "design tokens, design system, hardcoded styles, AGENTS.md, MCP server, Tailwind, React Native, ESLint, AI coding agents", "publisher": {"@type": "Organization", "name": "project-hh-org", "url": "https://github.com/project-hh-org"}, "sameAs": ["https://github.com/project-hh-org/dsmith", "https://www.npmjs.com/package/dsmith", "https://glama.ai/mcp/servers/project-hh-org/dsmith", "https://www.agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system", "https://m8ven.ai/mcp/project-hh-org/dsmith"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "dsmith", "codeRepository": "https://github.com/project-hh-org/dsmith", "programmingLanguage": "TypeScript", "runtimePlatform": "Node.js", "license": "https://opensource.org/licenses/MIT", "url": "https://dsmith.project-hh.com/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "What is dsmith?", "acceptedAnswer": {"@type": "Answer", "text": "dsmith is an open-source CLI and MCP server that finds hardcoded colors, spacing, radius and font sizes in web and React Native codebases, drafts design tokens from them (W3C design tokens, CSS variables, TypeScript constants), migrates code to token references, and keeps AI-written code on your design system."}}, {"@type": "Question", "name": "How do I try it?", "acceptedAnswer": {"@type": "Answer", "text": "Run npx dsmith audit in your repository. It needs Node.js 20 or later and no install, account or API key. The audit writes a Markdown report to .dsmith/reports/."}}, {"@type": "Question", "name": "How does dsmith keep AI coding agents on my design system?", "acceptedAnswer": {"@type": "Answer", "text": "npx dsmith install writes a design-system section into AGENTS.md, which Claude Code, Codex, Cursor and Gemini CLI read. In the dsmith benchmark (12 prompts x 3 runs, Claude Code with Sonnet), the share of new style values that used tokens rose from 4.8% to 96.5%. An optional MCP server (npx -y dsmith mcp) adds six read-only lookup tools."}}, {"@type": "Question", "name": "Which styling approaches does dsmith support?", "acceptedAnswer": {"@type": "Answer", "text": "Tailwind CSS, CSS and SCSS files, styled-components, Emotion, the MUI sx prop, JSX inline styles and React Native StyleSheet. CSS Modules are detected but not analyzed yet."}}, {"@type": "Question", "name": "Does dsmith send my code anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. dsmith runs locally with no telemetry, analytics, accounts or API keys. The MCP server talks to your AI tool over stdio only, makes no network requests, and all six of its tools are read-only."}}, {"@type": "Question", "name": "Is dsmith free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. dsmith is open source under the MIT license."}}]}</script>
 <meta name="theme-color" content="#f7f5f0">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2430'/%3E%3Ccircle cx='12' cy='16' r='5' fill='%23f08a24'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%233b82f6'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   /* This page follows its own advice: every value below comes from a token. */
   :root {
@@ -158,7 +159,7 @@
   .swatch i { width: 22px; height: 22px; border-radius: var(--ds-radius-sm); display: block; border: 1px solid rgba(0, 0, 0, .06); }
 
   /* steps */
-  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--ds-space-3); counter-reset: step; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--ds-space-3); counter-reset: step; }
   @media (max-width: 980px) { .steps { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
   .step { position: relative; background: var(--ds-color-surface); border: 1px solid var(--ds-color-line); border-radius: var(--ds-radius-lg); padding: var(--ds-space-5) var(--ds-space-4); }
@@ -262,7 +263,7 @@
       <a href="https://github.com/project-hh-org/dsmith">GitHub</a>
       <a href="https://www.npmjs.com/package/dsmith">npm</a>
     </nav>
-    <button class="lang-btn" type="button" id="lang-btn" aria-label="Switch language"><span lang="en">한국어</span><span lang="ko">English</span></button>
+    <button class="lang-btn" type="button" id="lang-btn"><span lang="en">한국어</span><span lang="ko">English</span></button>
   </div>
 </header>
 
@@ -330,33 +331,33 @@
       <h2><span lang="en">From audit to guardrail, in your repo.</span><span lang="ko">진단부터 방어까지, 내 레포 안에서.</span></h2>
       <p class="section-lede"><span lang="en">Each step writes plain files you can read and commit. Commands that change code show a plan first and can be undone.</span><span lang="ko">단계마다 읽고 커밋할 수 있는 평범한 파일을 씁니다. 코드를 바꾸는 명령은 먼저 계획을 보여 주고, 되돌릴 수 있습니다.</span></p>
       <figure class="flow"><img lang="en" src="dsmith-flow-en.gif" width="1280" height="720" loading="lazy" alt="dsmith flow: detect and count hardcoded values in existing code, draft tokens, hand the rules to AI agents through AGENTS.md, and block new hardcoded values in CI"><img lang="ko" src="dsmith-flow-ko.gif" width="1280" height="720" loading="lazy" alt="dsmith 흐름: 기존 코드의 하드코딩을 감지·집계하고, 토큰 초안을 만들고, AGENTS.md로 AI 에이전트에 규칙을 전달하고, CI에서 새 하드코딩을 막는다"></figure>
-      <div class="steps">
-        <div class="step">
+      <ol class="steps">
+        <li class="step">
           <h3><span lang="en">Audit</span><span lang="ko">진단</span></h3>
           <code class="c">dsmith audit</code>
           <p><span lang="en">Detects how you style, counts hardcoded values and duplicate components, and suggests token candidates.</span><span lang="ko">스타일링 방식을 감지하고, 하드코딩 값과 중복 컴포넌트를 세고, 토큰 후보를 제안합니다.</span></p>
-        </div>
-        <div class="step">
+        </li>
+        <li class="step">
           <h3><span lang="en">Draft tokens</span><span lang="ko">토큰 초안</span></h3>
           <code class="c">dsmith init</code>
           <p><span lang="en">Writes W3C design tokens, CSS variables, TS constants and a Tailwind preset from what you already use.</span><span lang="ko">이미 쓰는 값에서 W3C 디자인 토큰, CSS 변수, TS 상수, Tailwind 프리셋을 만듭니다.</span></p>
-        </div>
-        <div class="step hl">
+        </li>
+        <li class="step hl">
           <h3><span lang="en">Teach your AI</span><span lang="ko">AI에게 알려 주기</span></h3>
           <code class="c">dsmith install</code>
           <p><span lang="en">Adds a design-system section to <code>AGENTS.md</code> so Claude Code, Codex, Cursor, Gemini CLI and others use your tokens.</span><span lang="ko"><code>AGENTS.md</code>에 디자인 시스템 섹션을 넣어 Claude Code, Codex, Cursor, Gemini CLI 등이 토큰을 쓰게 합니다.</span></p>
-        </div>
-        <div class="step">
+        </li>
+        <li class="step">
           <h3><span lang="en">Migrate</span><span lang="ko">옮기기</span></h3>
           <code class="c">dsmith migrate</code>
           <p><span lang="en">Replaces exact matches with token references on a new branch, verified file by file. Revert any run.</span><span lang="ko">정확히 일치하는 값을 새 브랜치에서 토큰 참조로 바꾸고 파일마다 검증합니다. 언제든 되돌릴 수 있습니다.</span></p>
-        </div>
-        <div class="step">
+        </li>
+        <li class="step">
           <h3><span lang="en">Guard</span><span lang="ko">지키기</span></h3>
           <code class="c">dsmith guard</code>
           <p><span lang="en">ESLint rules and a pull-request check that flag only the hardcoded values a PR adds.</span><span lang="ko">ESLint 규칙과 PR 검사로, 그 PR이 새로 들인 하드코딩만 잡아냅니다.</span></p>
-        </div>
-      </div>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -482,8 +483,8 @@ npx dsmith install --mcp</pre>
       <div class="where">
         <a class="card" href="https://www.npmjs.com/package/dsmith"><h3>npm</h3><p><span lang="en">The <code>dsmith</code> CLI and the <code>@dsmith-dev/*</code> packages, including the ESLint plugin and MCP server.</span><span lang="ko"><code>dsmith</code> CLI와 ESLint 플러그인, MCP 서버를 포함한 <code>@dsmith-dev/*</code> 패키지.</span></p><span class="go">npmjs.com/package/dsmith</span></a>
         <a class="card" href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.project-hh-org/dsmith"><h3><span lang="en">Official MCP Registry</span><span lang="ko">공식 MCP 레지스트리</span></h3><p><span lang="en">Listed as <code>io.github.project-hh-org/dsmith</code> and published on every release.</span><span lang="ko"><code>io.github.project-hh-org/dsmith</code>로 등재, 릴리스마다 자동 게시.</span></p><span class="go">registry.modelcontextprotocol.io</span></a>
-        <a class="card" href="https://glama.ai/mcp/servers/@project-hh-org/dsmith"><h3>Glama</h3><p><span lang="en">MCP server directory listing.</span><span lang="ko">MCP 서버 디렉터리 등재.</span></p><span class="go">glama.ai/mcp/servers/@project-hh-org/dsmith</span></a>
-        <a class="card" href="https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system"><h3>Agensi</h3><p><span lang="en">A free skill that walks an AI agent through keeping your code on the design system.</span><span lang="ko">AI 에이전트가 코드를 디자인 시스템 위에 두도록 안내하는 무료 스킬.</span></p><span class="go">agensi.io/skills/dsmith-…</span></a>
+        <a class="card" href="https://glama.ai/mcp/servers/project-hh-org/dsmith"><h3>Glama</h3><p><span lang="en">MCP server directory listing.</span><span lang="ko">MCP 서버 디렉터리 등재.</span></p><span class="go">glama.ai/mcp/servers/@project-hh-org/dsmith</span></a>
+        <a class="card" href="https://www.agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system"><h3>Agensi</h3><p><span lang="en">A free skill that walks an AI agent through keeping your code on the design system.</span><span lang="ko">AI 에이전트가 코드를 디자인 시스템 위에 두도록 안내하는 무료 스킬.</span></p><span class="go">agensi.io/skills/dsmith-…</span></a>
         <a class="card" href="https://m8ven.ai/mcp/project-hh-org/dsmith"><h3>M8ven</h3><p><span lang="en">Trust Index listing for the MCP server.</span><span lang="ko">MCP 서버 Trust Index 등재.</span></p><span class="go">m8ven.ai/mcp/project-hh-org/dsmith</span></a>
         <a class="card" href="https://github.com/project-hh-org/dsmith"><h3>GitHub</h3><p><span lang="en">Source, full documentation, benchmark reports and issues. MIT licensed.</span><span lang="ko">소스, 전체 문서, 벤치마크 보고서, 이슈. MIT 라이선스.</span></p><span class="go">github.com/project-hh-org/dsmith</span></a>
       </div>

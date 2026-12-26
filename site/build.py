@@ -64,8 +64,8 @@ def head(lang):
     en = lang=='en'
     url = BASE if en else BASE+'ko.html'
     title = 'dsmith · Keep AI-written code on your design system' if en else 'dsmith · AI가 쓴 코드도 디자인 시스템 위에'
-    desc = ('dsmith is an open-source CLI and MCP server that finds hardcoded colors, spacing, radius and font sizes in web and React Native codebases, drafts design tokens, migrates code to token references, and keeps AI-written code on your design system. Try it with npx dsmith audit.'
-            if en else 'dsmith는 웹·React Native 코드베이스의 하드코딩된 색, 간격, 모서리, 글자 크기를 찾아 디자인 토큰 초안을 만들고, 코드를 토큰 참조로 옮기고, AI가 쓴 코드도 디자인 시스템을 따르게 하는 오픈소스 CLI·MCP 서버입니다. npx dsmith audit로 바로 써 보세요.')
+    desc = ('Open-source CLI and MCP server that turns hardcoded colors, spacing and font sizes into design tokens and keeps AI-written code on your design system.'
+            if en else '하드코딩된 색, 간격, 글자 크기를 찾아 디자인 토큰으로 바꾸고, AI가 쓴 코드도 디자인 시스템을 따르게 하는 오픈소스 CLI·MCP 서버. 웹과 React Native 지원.')
     ogdesc = ('Find hardcoded style values, draft design tokens, migrate to token references, and stop AI agents from hardcoding styles. Open source CLI + MCP server.'
               if en else '하드코딩된 스타일 값을 찾고, 디자인 토큰 초안을 만들고, 토큰 참조로 옮기고, AI 에이전트가 스타일을 하드코딩하지 못하게 막습니다. 오픈소스 CLI + MCP 서버.')
     img = BASE+('preview-en.png' if en else 'preview-ko.png')
@@ -83,8 +83,8 @@ def head(lang):
       "image":img,
       "featureList":["Audit hardcoded colors, spacing, radius and font sizes","Draft W3C design tokens, CSS variables and TypeScript constants","Migrate hardcoded values to token references, reversibly","AGENTS.md rules that keep AI coding agents on the design system","ESLint plugin and pull-request check against new hardcoded values","Read-only MCP server with six design-system tools"],
       "keywords":"design tokens, design system, hardcoded styles, AGENTS.md, MCP server, Tailwind, React Native, ESLint, AI coding agents",
-      "publisher":{"@type":"Organization","name":"project-hh.com","url":"https://project-hh.com"},
-      "sameAs":["https://github.com/project-hh-org/dsmith","https://www.npmjs.com/package/dsmith","https://glama.ai/mcp/servers/@project-hh-org/dsmith","https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system","https://m8ven.ai/mcp/project-hh-org/dsmith"]
+      "publisher":{"@type":"Organization","name":"project-hh-org","url":"https://github.com/project-hh-org"},
+      "sameAs":["https://github.com/project-hh-org/dsmith","https://www.npmjs.com/package/dsmith","https://glama.ai/mcp/servers/project-hh-org/dsmith","https://www.agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system","https://m8ven.ai/mcp/project-hh-org/dsmith"]
     }
     code = {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"dsmith","codeRepository":"https://github.com/project-hh-org/dsmith","programmingLanguage":"TypeScript","runtimePlatform":"Node.js","license":"https://opensource.org/licenses/MIT","url":url}
     faq = {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en" if en else "ko","mainEntity":[{"@type":"Question","name":qe if en else qk,"acceptedAnswer":{"@type":"Answer","text":ae if en else ak}} for qe,qk,ae,ak in FAQ]}
