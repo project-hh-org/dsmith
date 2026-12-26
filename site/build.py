@@ -1,8 +1,12 @@
-import json, os, re, sys
-# Rebuilds <head> (meta, hreflang, JSON-LD, FAQ) in public/index.html and writes public/ko.html.
-# Usage: python3 site/build.py [public-dir]
-D=os.path.join(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'public'),'')
-s=open(D+'index.html').read()
+import json, os, re
+from html.parser import HTMLParser
+# Builds public/index.html (English) and public/ko.html (Korean) from src/index.html, which
+# holds both languages side by side: lang="en" and lang="ko" elements. Each page gets only
+# its own language, plus its generated <head> (meta, hreflang, JSON-LD).
+# Usage: python3 site/build.py
+ROOT=os.path.dirname(os.path.abspath(__file__))
+D=os.path.join(ROOT,'public','')
+s=open(os.path.join(ROOT,'src','index.html'),encoding='utf-8').read()
 def rep(a,b,count=1):
     global s
     assert s.count(a)==count, (s.count(a), a[:80])
@@ -54,18 +58,68 @@ if 'id="faq"' not in s:
 
   /* benchmark */''')
 
-# 2. language logic: saved choice > page language (ko.html) > device language
-s=re.sub(r'    var lang = .*?;\n', '    var lang = saved === "ko" || saved === "en" ? saved : (root.getAttribute("data-page") === "ko" || (navigator.language || "").toLowerCase().indexOf("ko") === 0 ? "ko" : "en");\n', s, count=1)
+# 2. one language per page
+VOID={'area','base','br','col','embed','hr','img','input','link','meta','source','track','wbr'}
+class OneLanguage(HTMLParser):
+    """Drops elements marked with the other language; removes the lang marker from the rest."""
+    def __init__(self, lang):
+        super().__init__(convert_charrefs=False)
+        self.lang, self.out, self.skip = lang, [], 0
+    def handle_starttag(self, tag, attrs):
+        if self.skip:
+            self.skip += tag not in VOID
+            return
+        mark = dict(attrs).get('lang')
+        if mark in ('en','ko') and mark != self.lang:
+            self.skip = int(tag not in VOID)
+            return
+        self.out.append(re.sub(r' lang="(en|ko)"', '', self.get_starttag_text(), count=1))
+    def handle_startendtag(self, tag, attrs):
+        if not self.skip: self.out.append(self.get_starttag_text())
+    def handle_endtag(self, tag):
+        if self.skip: self.skip -= 1
+        else: self.out.append(f'</{tag}>')
+    def emit(self, text):
+        if not self.skip: self.out.append(text)
+    def handle_data(self, d): self.emit(d)
+    def handle_entityref(self, n): self.emit(f'&{n};')
+    def handle_charref(self, n): self.emit(f'&#{n};')
+    def handle_comment(self, d): self.emit(f'<!--{d}-->')
+def only(lang, html):
+    p = OneLanguage(lang); p.feed(html); p.close()
+    assert not p.skip, 'unclosed element in the other language'
+    return ''.join(p.out)
 
-# 3. head: rebuild between <head> and <meta name="theme-color">
+SWITCH = '<!-- lang-switch: filled in by build.py -->'
+def switch(lang):
+    if lang == 'en': return '<a class="lang-btn" id="lang-btn" href="/ko.html" hreflang="ko" lang="ko">한국어</a>'
+    return '<a class="lang-btn" id="lang-btn" href="/" hreflang="en" lang="en">English</a>'
+
+# Which page to show: saved choice > ko.html stays Korean > device language.
+# Coming to / from ko.html counts as choosing English even when storage is blocked.
+def redirect(lang):
+    pick = ('/\\/ko\\.html$/.test(document.referrer.split(/[?#]/)[0]) ? "en" : (navigator.language || "").toLowerCase().indexOf("ko") === 0 ? "ko" : "en"'
+            if lang == 'en' else '"ko"')
+    other, path = ('ko', '/ko.html') if lang == 'en' else ('en', '/')
+    return f'''<script>
+  (function () {{
+    var saved = null;
+    try {{ saved = localStorage.getItem("dsmith-lang"); }} catch (e) {{}}
+    var lang = saved === "ko" || saved === "en" ? saved : ({pick});
+    if (lang === "{other}") location.replace("{path}" + location.search + location.hash);
+  }})();
+</script>
+'''
+
+# 3. head: goes between <head> and <meta name="theme-color">
 head_start=s.index('<head>')+len('<head>'); head_end=s.index('<meta name="theme-color"')
 BASE='https://dsmith.project-hh.com/'
 def head(lang):
     en = lang=='en'
     url = BASE if en else BASE+'ko.html'
     title = 'dsmith · Keep AI-written code on your design system' if en else 'dsmith · AI가 쓴 코드도 디자인 시스템 위에'
-    desc = ('dsmith is an open-source CLI and MCP server that finds hardcoded colors, spacing, radius and font sizes in web and React Native codebases, drafts design tokens, migrates code to token references, and keeps AI-written code on your design system. Try it with npx dsmith audit.'
-            if en else 'dsmith는 웹·React Native 코드베이스의 하드코딩된 색, 간격, 모서리, 글자 크기를 찾아 디자인 토큰 초안을 만들고, 코드를 토큰 참조로 옮기고, AI가 쓴 코드도 디자인 시스템을 따르게 하는 오픈소스 CLI·MCP 서버입니다. npx dsmith audit로 바로 써 보세요.')
+    desc = ('Open-source CLI and MCP server that turns hardcoded colors, spacing and font sizes into design tokens and keeps AI-written code on your design system.'
+            if en else '하드코딩된 색, 간격, 글자 크기를 찾아 디자인 토큰으로 바꾸고, AI가 쓴 코드도 디자인 시스템을 따르게 하는 오픈소스 CLI·MCP 서버. 웹과 React Native 지원.')
     ogdesc = ('Find hardcoded style values, draft design tokens, migrate to token references, and stop AI agents from hardcoding styles. Open source CLI + MCP server.'
               if en else '하드코딩된 스타일 값을 찾고, 디자인 토큰 초안을 만들고, 토큰 참조로 옮기고, AI 에이전트가 스타일을 하드코딩하지 못하게 막습니다. 오픈소스 CLI + MCP 서버.')
     img = BASE+('preview-en.png' if en else 'preview-ko.png')
@@ -83,8 +137,8 @@ def head(lang):
       "image":img,
       "featureList":["Audit hardcoded colors, spacing, radius and font sizes","Draft W3C design tokens, CSS variables and TypeScript constants","Migrate hardcoded values to token references, reversibly","AGENTS.md rules that keep AI coding agents on the design system","ESLint plugin and pull-request check against new hardcoded values","Read-only MCP server with six design-system tools"],
       "keywords":"design tokens, design system, hardcoded styles, AGENTS.md, MCP server, Tailwind, React Native, ESLint, AI coding agents",
-      "publisher":{"@type":"Organization","name":"project-hh.com","url":"https://project-hh.com"},
-      "sameAs":["https://github.com/project-hh-org/dsmith","https://www.npmjs.com/package/dsmith","https://glama.ai/mcp/servers/@project-hh-org/dsmith","https://agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system","https://m8ven.ai/mcp/project-hh-org/dsmith"]
+      "publisher":{"@type":"Organization","name":"project-hh-org","url":"https://github.com/project-hh-org"},
+      "sameAs":["https://github.com/project-hh-org/dsmith","https://www.npmjs.com/package/dsmith","https://glama.ai/mcp/servers/project-hh-org/dsmith","https://www.agensi.io/skills/dsmith-keep-ai-agents-on-your-design-system","https://m8ven.ai/mcp/project-hh-org/dsmith"]
     }
     code = {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"dsmith","codeRepository":"https://github.com/project-hh-org/dsmith","programmingLanguage":"TypeScript","runtimePlatform":"Node.js","license":"https://opensource.org/licenses/MIT","url":url}
     faq = {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en" if en else "ko","mainEntity":[{"@type":"Question","name":qe if en else qk,"acceptedAnswer":{"@type":"Answer","text":ae if en else ak}} for qe,qk,ae,ak in FAQ]}
@@ -118,11 +172,13 @@ def head(lang):
 {ld(app)}
 {ld(code)}
 {ld(faq)}
-'''
-en_doc = s[:head_start]+head('en')+s[head_end:]
-en_doc = re.sub(r'<html[^>]*>', '<html lang="en" data-page="en">', en_doc, count=1)
-ko_doc = s[:head_start]+head('ko')+s[head_end:]
-ko_doc = re.sub(r'<html[^>]*>', '<html lang="ko" data-page="ko">', ko_doc, count=1)
-open(D+'index.html','w').write(en_doc)
-open(D+'ko.html','w').write(ko_doc)
-print('ok', len(en_doc), len(ko_doc))
+{redirect(lang)}'''
+def page(lang):
+    body = only(lang, s[head_end:])
+    assert body.count(SWITCH) == 1
+    top = re.sub(r'<html[^>]*>', f'<html lang="{lang}">', s[:head_start], count=1)
+    return top + head(lang) + body.replace(SWITCH, switch(lang))
+for lang, name in (('en','index.html'), ('ko','ko.html')):
+    doc = page(lang)
+    open(D+name,'w',encoding='utf-8').write(doc)
+    print(name, len(doc))
