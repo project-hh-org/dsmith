@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build (rebuild <head> and ko.html from index.html)
+      - name: Build (index.html and ko.html from src/index.html)
         run: |
           python3 site/build.py
           if ! git diff --quiet -- site/public; then

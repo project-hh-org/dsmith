@@ -5,16 +5,19 @@ The landing page for dsmith. Everything in `public/` is served from the S3 bucke
 
 ## Edit and publish
 
-1. Edit `public/index.html` (body, styles, script). Edit `llms.txt`, `robots.txt`,
-   `sitemap.xml` and `privacy.html` directly.
-2. Run `python3 site/build.py`. It rebuilds the `<head>` of `index.html` (meta tags,
-   hreflang, JSON-LD, FAQ) and writes `ko.html` from it. Running it twice changes nothing.
+1. Edit `src/index.html` (body, styles, script). It holds both languages side by side as
+   `lang="en"` and `lang="ko"` elements. Never edit `public/index.html` or `public/ko.html`:
+   they are generated. Edit `llms.txt`, `robots.txt`, `sitemap.xml`, `404.html` and
+   `privacy.html` directly in `public/`.
+2. Run `python3 site/build.py`. It writes `public/index.html` (English only) and
+   `public/ko.html` (Korean only) with their `<head>` (meta tags, hreflang, JSON-LD).
+   The FAQ text for JSON-LD lives in `build.py`; keep it in sync with the page.
 3. Commit and merge to `main`. The [Deploy site](../.github/workflows/deploy-site.yml)
    workflow uploads `public/` to S3 and invalidates `/*` on CloudFront.
    You can also run it by hand from the Actions tab (`workflow_dispatch`).
 
-The workflow runs `build.py` again before uploading, so a forgotten step 2 still ships a
-consistent `ko.html` (it prints a warning).
+The workflow runs `build.py` again before uploading, so a forgotten step 2 still ships
+up-to-date pages (it prints a warning).
 
 Uploads set the content type per extension (`.txt` as `text/plain; charset=utf-8`,
 `.xml` as `application/xml`). It never deletes objects in the bucket. To remove a page,

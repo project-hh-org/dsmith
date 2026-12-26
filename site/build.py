@@ -1,8 +1,12 @@
-import json, os, re, sys
-# Rebuilds <head> (meta, hreflang, JSON-LD, FAQ) in public/index.html and writes public/ko.html.
-# Usage: python3 site/build.py [public-dir]
-D=os.path.join(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'public'),'')
-s=open(D+'index.html').read()
+import json, os, re
+from html.parser import HTMLParser
+# Builds public/index.html (English) and public/ko.html (Korean) from src/index.html, which
+# holds both languages side by side: lang="en" and lang="ko" elements. Each page gets only
+# its own language, plus its generated <head> (meta, hreflang, JSON-LD).
+# Usage: python3 site/build.py
+ROOT=os.path.dirname(os.path.abspath(__file__))
+D=os.path.join(ROOT,'public','')
+s=open(os.path.join(ROOT,'src','index.html'),encoding='utf-8').read()
 def rep(a,b,count=1):
     global s
     assert s.count(a)==count, (s.count(a), a[:80])
@@ -54,10 +58,60 @@ if 'id="faq"' not in s:
 
   /* benchmark */''')
 
-# 2. language logic: saved choice > page language (ko.html) > device language
-s=re.sub(r'    var lang = .*?;\n', '    var lang = saved === "ko" || saved === "en" ? saved : (root.getAttribute("data-page") === "ko" || (navigator.language || "").toLowerCase().indexOf("ko") === 0 ? "ko" : "en");\n', s, count=1)
+# 2. one language per page
+VOID={'area','base','br','col','embed','hr','img','input','link','meta','source','track','wbr'}
+class OneLanguage(HTMLParser):
+    """Drops elements marked with the other language; removes the lang marker from the rest."""
+    def __init__(self, lang):
+        super().__init__(convert_charrefs=False)
+        self.lang, self.out, self.skip = lang, [], 0
+    def handle_starttag(self, tag, attrs):
+        if self.skip:
+            self.skip += tag not in VOID
+            return
+        mark = dict(attrs).get('lang')
+        if mark in ('en','ko') and mark != self.lang:
+            self.skip = int(tag not in VOID)
+            return
+        self.out.append(re.sub(r' lang="(en|ko)"', '', self.get_starttag_text(), count=1))
+    def handle_startendtag(self, tag, attrs):
+        if not self.skip: self.out.append(self.get_starttag_text())
+    def handle_endtag(self, tag):
+        if self.skip: self.skip -= 1
+        else: self.out.append(f'</{tag}>')
+    def emit(self, text):
+        if not self.skip: self.out.append(text)
+    def handle_data(self, d): self.emit(d)
+    def handle_entityref(self, n): self.emit(f'&{n};')
+    def handle_charref(self, n): self.emit(f'&#{n};')
+    def handle_comment(self, d): self.emit(f'<!--{d}-->')
+def only(lang, html):
+    p = OneLanguage(lang); p.feed(html); p.close()
+    assert not p.skip, 'unclosed element in the other language'
+    return ''.join(p.out)
 
-# 3. head: rebuild between <head> and <meta name="theme-color">
+SWITCH = '<!-- lang-switch: filled in by build.py -->'
+def switch(lang):
+    if lang == 'en': return '<a class="lang-btn" id="lang-btn" href="/ko.html" hreflang="ko" lang="ko">한국어</a>'
+    return '<a class="lang-btn" id="lang-btn" href="/" hreflang="en" lang="en">English</a>'
+
+# Which page to show: saved choice > ko.html stays Korean > device language.
+# Coming to / from ko.html counts as choosing English even when storage is blocked.
+def redirect(lang):
+    pick = ('/\\/ko\\.html$/.test(document.referrer.split(/[?#]/)[0]) ? "en" : (navigator.language || "").toLowerCase().indexOf("ko") === 0 ? "ko" : "en"'
+            if lang == 'en' else '"ko"')
+    other, path = ('ko', '/ko.html') if lang == 'en' else ('en', '/')
+    return f'''<script>
+  (function () {{
+    var saved = null;
+    try {{ saved = localStorage.getItem("dsmith-lang"); }} catch (e) {{}}
+    var lang = saved === "ko" || saved === "en" ? saved : ({pick});
+    if (lang === "{other}") location.replace("{path}" + location.search + location.hash);
+  }})();
+</script>
+'''
+
+# 3. head: goes between <head> and <meta name="theme-color">
 head_start=s.index('<head>')+len('<head>'); head_end=s.index('<meta name="theme-color"')
 BASE='https://dsmith.project-hh.com/'
 def head(lang):
@@ -118,11 +172,13 @@ def head(lang):
 {ld(app)}
 {ld(code)}
 {ld(faq)}
-'''
-en_doc = s[:head_start]+head('en')+s[head_end:]
-en_doc = re.sub(r'<html[^>]*>', '<html lang="en" data-page="en">', en_doc, count=1)
-ko_doc = s[:head_start]+head('ko')+s[head_end:]
-ko_doc = re.sub(r'<html[^>]*>', '<html lang="ko" data-page="ko">', ko_doc, count=1)
-open(D+'index.html','w').write(en_doc)
-open(D+'ko.html','w').write(ko_doc)
-print('ok', len(en_doc), len(ko_doc))
+{redirect(lang)}'''
+def page(lang):
+    body = only(lang, s[head_end:])
+    assert body.count(SWITCH) == 1
+    top = re.sub(r'<html[^>]*>', f'<html lang="{lang}">', s[:head_start], count=1)
+    return top + head(lang) + body.replace(SWITCH, switch(lang))
+for lang, name in (('en','index.html'), ('ko','ko.html')):
+    doc = page(lang)
+    open(D+name,'w',encoding='utf-8').write(doc)
+    print(name, len(doc))
